@@ -16,11 +16,19 @@
     "height": 560
   },
   {
+    "id": "win32-runner",
+    "name": "Win32Runner.exe",
+    "icon": "🪟",
+    "url": "Tools/win32-runner.html",
+    "width": 880,
+    "height": 600
+  },
+  {
     "id": "rat-exe",
     "name": "rat.exe",
     "icon": "🐀",
-    "url": "Tools/exe-runner.html?run=../programs/rat.exe",
-    "width": 800,
-    "height": 540
+    "url": "Tools/win32-runner.html?run=../programs/rat.exe",
+    "width": 880,
+    "height": 600
   }
 ]
