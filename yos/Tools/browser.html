@@ -3,81 +3,207 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Browser.exe — yos</title>
+  <title>Chrome.exe — yos</title>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
-      font-family: system-ui, -apple-system, sans-serif;
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
       background: #0f172a;
       color: #f8fafc;
       height: 100vh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      position: relative;
+    }
+    body.incognito {
+      --chrome-top: #1f1f23;
+      --chrome-bar: #2b2c30;
+      --chrome-border: rgba(255, 255, 255, 0.12);
+    }
+    body:not(.incognito) {
+      --chrome-top: #dee1e6;
+      --chrome-bar: #ffffff;
+      --chrome-border: rgba(15, 23, 42, 0.14);
     }
 
-    /* Toolbar Navigasi */
-    .nav-bar {
-      background: #1e293b;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.25);
-      padding: 8px 10px;
+    /* Tab Strip ala Chrome */
+    .tab-strip {
+      background: var(--chrome-top);
+      padding: 6px 8px 0;
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      flex-shrink: 0;
+    }
+    .tab-strip::-webkit-scrollbar { display: none; }
+
+    .incognito-badge {
+      background: #3c4043;
+      color: #e8eaed;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 3px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+      display: none;
+      align-items: center;
+      gap: 4px;
+    }
+    body.incognito .incognito-badge { display: inline-flex; }
+
+    .tab-group-pill {
+      font-size: 10.5px;
+      font-weight: 700;
+      padding: 2px 7px;
+      border-radius: 999px;
+      color: #fff;
+      white-space: nowrap;
+      flex-shrink: 0;
+    }
+
+    .tab-item {
       display: flex;
       align-items: center;
       gap: 6px;
+      min-width: 110px;
+      max-width: 195px;
+      height: 30px;
+      padding: 0 8px;
+      border-radius: 8px 8px 0 0;
+      font-size: 12px;
+      cursor: pointer;
+      color: inherit;
+      opacity: 0.78;
+      background: rgba(128, 128, 128, 0.12);
+      flex-shrink: 0;
     }
+    .tab-item.active {
+      opacity: 1;
+      background: var(--chrome-bar);
+      font-weight: 600;
+    }
+    .tab-title {
+      flex: 1;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .tab-close {
+      border: none;
+      background: transparent;
+      color: inherit;
+      font-size: 14px;
+      width: 18px;
+      height: 18px;
+      border-radius: 50%;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .tab-close:hover { background: rgba(239, 68, 68, 0.25); color: #ef4444; }
+
+    .new-tab-btn {
+      width: 26px;
+      height: 26px;
+      border: none;
+      border-radius: 50%;
+      background: transparent;
+      color: inherit;
+      font-size: 16px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .new-tab-btn:hover { background: rgba(128, 128, 128, 0.18); }
+
+    /* Toolbar Navigasi */
+    .nav-bar {
+      background: var(--chrome-bar);
+      color: #0f172a;
+      border-bottom: 1px solid var(--chrome-border);
+      padding: 6px 8px;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+      flex-shrink: 0;
+    }
+    body.incognito .nav-bar { color: #f1f5f9; }
 
     .nav-btn {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(148, 163, 184, 0.2);
-      color: #f8fafc;
-      height: 32px;
-      min-width: 32px;
-      padding: 0 9px;
-      border-radius: 7px;
+      background: transparent;
+      border: none;
+      color: inherit;
+      height: 30px;
+      min-width: 30px;
+      padding: 0 7px;
+      border-radius: 999px;
       font-size: 13px;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
-      gap: 4px;
     }
-    .nav-btn:hover:not(:disabled) { background: rgba(56, 189, 248, 0.22); border-color: #38bdf8; }
+    .nav-btn:hover:not(:disabled) { background: rgba(128, 128, 128, 0.16); }
     .nav-btn:disabled { opacity: 0.35; cursor: default; }
 
     .url-form {
       flex: 1;
       display: flex;
       align-items: center;
-      background: #0b1220;
-      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(128, 128, 128, 0.12);
+      border: 1px solid transparent;
       border-radius: 999px;
       padding: 0 12px;
-      height: 32px;
+      height: 30px;
+      min-width: 0;
     }
-    .url-form:focus-within { border-color: #38bdf8; }
-
+    .url-form:focus-within {
+      background: var(--chrome-bar);
+      border-color: #1a73e8;
+      box-shadow: 0 0 0 1px #1a73e8;
+    }
     .url-form input {
       width: 100%;
       background: transparent;
       border: none;
       outline: none;
-      color: #f8fafc;
+      color: inherit;
       font-size: 13px;
     }
 
-    /* Info Bar X-Frame */
-    .notice-bar {
-      background: #0b1220;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.15);
-      padding: 4px 12px;
-      font-size: 11.5px;
-      color: #94a3b8;
+    /* Bookmark Bar */
+    .bm-bar {
+      background: var(--chrome-bar);
+      color: #334155;
+      border-bottom: 1px solid var(--chrome-border);
+      padding: 3px 10px;
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+      gap: 6px;
+      overflow-x: auto;
+      scrollbar-width: none;
+      font-size: 11.5px;
+      flex-shrink: 0;
     }
-    .notice-bar.hidden { display: none; }
+    body.incognito .bm-bar { color: #cbd5e1; }
+    .bm-bar::-webkit-scrollbar { display: none; }
+    .bm-chip {
+      background: rgba(128, 128, 128, 0.1);
+      border: none;
+      color: inherit;
+      padding: 3px 8px;
+      border-radius: 999px;
+      font-size: 11px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .bm-chip:hover { background: rgba(26, 115, 232, 0.16); color: #1a73e8; }
 
     /* Area Konten */
     .viewport {
@@ -92,9 +218,10 @@
       height: 100%;
       border: none;
       display: block;
+      transform-origin: top left;
     }
 
-    /* Halaman Beranda Browser (Speed Dial) */
+    /* Halaman Beranda */
     #home-page {
       position: absolute;
       inset: 0;
@@ -104,25 +231,16 @@
       flex-direction: column;
       align-items: center;
       justify-content: center;
-      padding: 24px;
-      gap: 22px;
+      padding: 20px;
+      gap: 18px;
       overflow-y: auto;
+      z-index: 2;
     }
     #home-page.hidden { display: none; }
 
-    .brand {
-      text-align: center;
-    }
-    .brand h1 {
-      font-size: 28px;
-      color: #38bdf8;
-      letter-spacing: 0.5px;
-    }
-    .brand p {
-      font-size: 13px;
-      color: #cbd5e1;
-      margin-top: 4px;
-    }
+    .brand { text-align: center; }
+    .brand h1 { font-size: 26px; color: #38bdf8; }
+    .brand p { font-size: 12.5px; color: #cbd5e1; margin-top: 4px; }
 
     .home-search {
       width: 100%;
@@ -151,193 +269,781 @@
       font-size: 13px;
       cursor: pointer;
     }
-    .home-search button:hover { background: #7dd3fc; }
 
-    .bookmarks {
+    .shortcuts {
       width: 100%;
       max-width: 540px;
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(115px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(110px, 1fr));
       gap: 10px;
     }
-
-    .bm-card {
-      background: rgba(30, 41, 59, 0.8);
+    .sc-card {
+      background: rgba(30, 41, 59, 0.82);
       border: 1px solid rgba(148, 163, 184, 0.22);
       border-radius: 10px;
-      padding: 12px 8px;
+      padding: 11px 8px;
       text-align: center;
       cursor: pointer;
-      transition: transform 0.12s, border-color 0.15s;
     }
-    .bm-card:hover {
-      transform: translateY(-2px);
-      border-color: #38bdf8;
-      background: rgba(30, 41, 59, 1);
+    .sc-card:hover { border-color: #38bdf8; background: rgba(30, 41, 59, 1); }
+    .sc-card .ico { font-size: 22px; margin-bottom: 5px; }
+    .sc-card .title { font-size: 11.5px; font-weight: 600; color: #f8fafc; }
+
+    /* Chrome Three-Dot Menu */
+    #chrome-menu {
+      position: fixed;
+      top: 74px;
+      right: 10px;
+      width: 280px;
+      max-width: calc(100vw - 20px);
+      max-height: calc(100vh - 86px);
+      overflow-y: auto;
+      background: #ffffff;
+      color: #1f1f1f;
+      border: 1px solid rgba(0, 0, 0, 0.14);
+      border-radius: 12px;
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+      padding: 6px;
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+      font-size: 13px;
+      z-index: 50;
     }
-    .bm-card .ico { font-size: 24px; margin-bottom: 6px; }
-    .bm-card .title { font-size: 12px; font-weight: 600; color: #f8fafc; }
+    #chrome-menu.open { display: flex; }
+
+    .m-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 8px 10px;
+      border-radius: 8px;
+      cursor: pointer;
+      gap: 8px;
+    }
+    .m-row:hover { background: #f1f3f4; }
+    .m-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
+    .m-ico { width: 18px; text-align: center; font-size: 14px; flex-shrink: 0; }
+    .m-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .m-shortcut { font-size: 11px; color: #5f6368; flex-shrink: 0; }
+    .m-sep { height: 1px; background: #e8eaed; margin: 4px 4px; }
+
+    .profile-pill {
+      background: #d3e3fd;
+      color: #041e49;
+      font-size: 11px;
+      font-weight: 600;
+      padding: 2px 8px;
+      border-radius: 999px;
+      white-space: nowrap;
+    }
+
+    .zoom-box {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      padding: 6px 10px;
+      justify-content: space-between;
+    }
+    .zoom-ctrl {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .zoom-btn {
+      width: 26px;
+      height: 26px;
+      border: 1px solid #dadce0;
+      background: #fff;
+      color: #1f1f1f;
+      border-radius: 6px;
+      cursor: pointer;
+      font-weight: 700;
+    }
+    .zoom-btn:hover { background: #f1f3f4; }
+
+    /* Drawer Panel (History, Downloads, Bookmarks, Passwords, Tab Groups, Extensions) */
+    #panel-drawer {
+      position: fixed;
+      top: 74px;
+      right: 10px;
+      width: 320px;
+      max-width: calc(100vw - 20px);
+      max-height: calc(100vh - 86px);
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      border-radius: 12px;
+      box-shadow: 0 16px 36px rgba(0, 0, 0, 0.5);
+      display: none;
+      flex-direction: column;
+      z-index: 60;
+      overflow: hidden;
+    }
+    #panel-drawer.open { display: flex; }
+
+    .drawer-head {
+      padding: 10px 12px;
+      background: #0f172a;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 13px;
+      font-weight: 700;
+    }
+    .drawer-body {
+      padding: 10px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      font-size: 12px;
+    }
+    .d-card {
+      background: #0f172a;
+      border: 1px solid rgba(148, 163, 184, 0.18);
+      border-radius: 8px;
+      padding: 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+    .d-link {
+      color: #38bdf8;
+      cursor: pointer;
+      word-break: break-all;
+      font-weight: 600;
+    }
+    .d-link:hover { text-decoration: underline; }
+    .d-btn {
+      background: #38bdf8;
+      color: #0f172a;
+      border: none;
+      padding: 5px 9px;
+      border-radius: 6px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .d-btn.sec { background: #334155; color: #f8fafc; }
+    .d-input {
+      width: 100%;
+      background: #020617;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: #f8fafc;
+      padding: 6px 8px;
+      border-radius: 6px;
+      font-size: 12px;
+      outline: none;
+    }
   </style>
 </head>
 <body>
 
+  <!-- Tab Strip -->
+  <div class="tab-strip" id="tab-strip">
+    <span class="incognito-badge">🕶️ Incognito</span>
+    <div id="tabs-container" style="display:flex;align-items:center;gap:4px;"></div>
+    <button class="new-tab-btn" id="btn-new-tab" title="New tab (Ctrl+T)">+</button>
+  </div>
+
+  <!-- Toolbar Navigasi -->
   <div class="nav-bar">
-    <button class="nav-btn" id="btn-back" title="Kembali" disabled>←</button>
-    <button class="nav-btn" id="btn-forward" title="Maju" disabled>→</button>
-    <button class="nav-btn" id="btn-reload" title="Muat Ulang">↻</button>
-    <button class="nav-btn" id="btn-home" title="Beranda">🏠</button>
+    <button class="nav-btn" id="btn-back" title="Back" disabled>←</button>
+    <button class="nav-btn" id="btn-forward" title="Forward" disabled>→</button>
+    <button class="nav-btn" id="btn-reload" title="Reload">↻</button>
+    <button class="nav-btn" id="btn-home" title="Home">🏠</button>
 
     <form class="url-form" id="url-form">
-      <input type="text" id="url-input" placeholder="Cari di Bing atau ketik alamat URL (contoh: wikipedia.org)..." autocomplete="off" />
+      <input type="text" id="url-input" placeholder="Search Google or type a URL..." autocomplete="off" />
     </form>
 
-    <button class="nav-btn" id="btn-ext" title="Buka di Tab Browser Baru">↗ Tab</button>
-    <button class="nav-btn" id="btn-cloak" title="Buka di jendela about:blank">🕵️ Cloak</button>
+    <button class="nav-btn" id="btn-bookmark-star" title="Bookmark this tab">☆</button>
+    <button class="nav-btn" id="btn-menu-toggle" title="Customize and control yos Chrome">⋮</button>
   </div>
 
-  <div class="notice-bar hidden" id="notice-bar">
-    <span>Jika halaman menolak tampil (layar abu-abu/diblokir X-Frame), klik <b>↗ Tab</b> atau <b>🕵️ Cloak</b> di pojok kanan atas.</span>
-    <button class="nav-btn" style="height:22px;font-size:11px;" onclick="document.getElementById('notice-bar').classList.add('hidden')">Tutup</button>
-  </div>
+  <!-- Bookmark Bar -->
+  <div class="bm-bar" id="bm-bar"></div>
 
-  <div class="viewport">
+  <!-- Area Konten -->
+  <div class="viewport" id="viewport">
     <div id="home-page">
       <div class="brand">
-        <h1>🌐 yos Browser</h1>
-        <p>Jelajahi web atau jalankan pencarian langsung di dalam desktop</p>
+        <h1>🌐 yos Chrome</h1>
+        <p>Cari di Google atau buka situs langsung di dalam tab jendela ini</p>
       </div>
 
       <form class="home-search" id="home-form">
-        <input type="text" id="home-input" placeholder="Ketik kata kunci pencarian atau alamat web..." autocomplete="off" />
-        <button type="submit">Cari</button>
+        <input type="text" id="home-input" placeholder="Search Google or type a URL..." autocomplete="off" />
+        <button type="submit">Google</button>
       </form>
 
-      <div class="bookmarks">
-        <div class="bm-card" onclick="navigate('https://www.bing.com')">
+      <div class="shortcuts">
+        <div class="sc-card" onclick="navigateCurrent('https://www.google.com/webhp?igu=1', 'Google')">
           <div class="ico">🔎</div>
-          <div class="title">Bing Search</div>
+          <div class="title">Google Search</div>
         </div>
-        <div class="bm-card" onclick="navigate('https://id.m.wikipedia.org')">
+        <div class="sc-card" onclick="navigateCurrent('https://id.m.wikipedia.org', 'Wikipedia')">
           <div class="ico">📚</div>
-          <div class="title">Wikipedia ID</div>
+          <div class="title">Wikipedia</div>
         </div>
-        <div class="bm-card" onclick="navigate('https://archive.org')">
+        <div class="sc-card" onclick="navigateCurrent('https://archive.org', 'Internet Archive')">
           <div class="ico">🏛️</div>
-          <div class="title">Internet Archive</div>
+          <div class="title">Archive.org</div>
         </div>
-        <div class="bm-card" onclick="navigate('https://www.openstreetmap.org/export/embed.html')">
-          <div class="ico">🗺️</div>
-          <div class="title">Peta Dunia</div>
-        </div>
-        <div class="bm-card" onclick="navigate('https://www.w3schools.com')">
+        <div class="sc-card" onclick="navigateCurrent('https://www.w3schools.com', 'W3Schools')">
           <div class="ico">💻</div>
           <div class="title">W3Schools</div>
-        </div>
-        <div class="bm-card" onclick="navigate('https://dos.zone')">
-          <div class="ico">🕹️</div>
-          <div class="title">DOS Zone</div>
         </div>
       </div>
     </div>
 
-    <iframe id="web-frame" sandbox="allow-scripts allow-same-origin allow-forms allow-popups"></iframe>
+    <iframe id="web-frame" name="yos-chrome-frame" sandbox="allow-scripts allow-same-origin allow-forms"></iframe>
+  </div>
+
+  <!-- Menu Chrome (⋮) -->
+  <div id="chrome-menu">
+    <div class="m-row" data-act="new-tab">
+      <span class="m-left"><span class="m-ico">🗋</span><span class="m-label">New tab</span></span>
+      <span class="m-shortcut">Ctrl+T</span>
+    </div>
+    <div class="m-row" data-act="new-incognito">
+      <span class="m-left"><span class="m-ico">🕶️</span><span class="m-label">New Incognito tab</span></span>
+      <span class="m-shortcut">Ctrl+Shift+N</span>
+    </div>
+
+    <div class="m-sep"></div>
+
+    <div class="m-row" data-act="profile">
+      <span class="m-left"><span class="m-ico">👤</span><span class="m-label">yuditif</span></span>
+      <span class="profile-pill">Signed in</span>
+    </div>
+    <div class="m-row" data-act="passwords">
+      <span class="m-left"><span class="m-ico">🔑</span><span class="m-label">Passwords and autofill</span></span>
+      <span class="m-shortcut">›</span>
+    </div>
+    <div class="m-row" data-act="history">
+      <span class="m-left"><span class="m-ico">🕒</span><span class="m-label">History</span></span>
+      <span class="m-shortcut">›</span>
+    </div>
+    <div class="m-row" data-act="downloads">
+      <span class="m-left"><span class="m-ico">⬇️</span><span class="m-label">Downloads</span></span>
+      <span class="m-shortcut">Ctrl+J</span>
+    </div>
+    <div class="m-row" data-act="bookmarks">
+      <span class="m-left"><span class="m-ico">☆</span><span class="m-label">Bookmarks and lists</span></span>
+      <span class="m-shortcut">›</span>
+    </div>
+    <div class="m-row" data-act="tab-groups">
+      <span class="m-left"><span class="m-ico">⊞</span><span class="m-label">Tab groups</span></span>
+      <span class="m-shortcut">›</span>
+    </div>
+    <div class="m-row" data-act="extensions">
+      <span class="m-left"><span class="m-ico">🧩</span><span class="m-label">Extensions</span></span>
+      <span class="m-shortcut">›</span>
+    </div>
+    <div class="m-row" data-act="clear-data">
+      <span class="m-left"><span class="m-ico">🗑️</span><span class="m-label">Delete browsing data...</span></span>
+      <span class="m-shortcut">Ctrl+Shift+Del</span>
+    </div>
+
+    <div class="m-sep"></div>
+
+    <div class="zoom-box">
+      <span class="m-left"><span class="m-ico">🔍</span><span class="m-label">Zoom</span></span>
+      <div class="zoom-ctrl">
+        <button class="zoom-btn" id="zoom-out">−</button>
+        <span id="zoom-val" style="min-width:40px;text-align:center;font-size:12px;">100%</span>
+        <button class="zoom-btn" id="zoom-in">+</button>
+        <button class="zoom-btn" id="zoom-reset" title="Reset Zoom">⤢</button>
+      </div>
+    </div>
+
+    <div class="m-sep"></div>
+
+    <div class="m-row" data-act="print">
+      <span class="m-left"><span class="m-ico">🖨️</span><span class="m-label">Print...</span></span>
+      <span class="m-shortcut">Ctrl+P</span>
+    </div>
+    <div class="m-row" data-act="google-search-cur">
+      <span class="m-left"><span class="m-ico">✦</span><span class="m-label">Search on Google</span></span>
+    </div>
+  </div>
+
+  <!-- Drawer Panel Fitur Chrome -->
+  <div id="panel-drawer">
+    <div class="drawer-head">
+      <span id="drawer-title">Panel</span>
+      <button class="d-btn sec" id="drawer-close">✕</button>
+    </div>
+    <div class="drawer-body" id="drawer-body"></div>
   </div>
 
   <script>
+    const loadStore = (k, def) => {
+      try { return JSON.parse(localStorage.getItem(k) || "null") ?? def; } catch (_) { return def; }
+    };
+    const saveStore = (k, val) => {
+      try { localStorage.setItem(k, JSON.stringify(val)); } catch (_) {}
+    };
+
+    let incognito = false;
+    let zoomLevel = 100;
+    let tabs = [{ id: "t1", title: "New Tab", history: ["yos://home"], idx: 0, group: "" }];
+    let activeTabId = "t1";
+
+    let bookmarks = loadStore("yos_chr_bm", [
+      { title: "Google", url: "https://www.google.com/webhp?igu=1" },
+      { title: "Wikipedia", url: "https://id.m.wikipedia.org" }
+    ]);
+    let readingList = loadStore("yos_chr_rl", []);
+    let historyLog = loadStore("yos_chr_hist", []);
+    let downloadsLog = loadStore("yos_chr_dl", []);
+    let passwordsLog = loadStore("yos_chr_pw", []);
+    let tabGroups = loadStore("yos_chr_groups", {
+      Research: "#1a73e8",
+      Tools: "#188038",
+      Media: "#c5221f"
+    });
+    let extensionsState = loadStore("yos_chr_ext", {
+      darkMode: false,
+      blockPopups: true
+    });
+
+    const tabStrip = document.getElementById("tabs-container");
     const urlInput = document.getElementById("url-input");
     const homeInput = document.getElementById("home-input");
     const homePage = document.getElementById("home-page");
     const webFrame = document.getElementById("web-frame");
-    const noticeBar = document.getElementById("notice-bar");
-    const btnBack = document.getElementById("btn-back");
-    const btnForward = document.getElementById("btn-forward");
+    const bmBar = document.getElementById("bm-bar");
+    const menuEl = document.getElementById("chrome-menu");
+    const drawerEl = document.getElementById("panel-drawer");
+    const drawerTitle = document.getElementById("drawer-title");
+    const drawerBody = document.getElementById("drawer-body");
 
-    let historyStack = ["yos://home"];
-    let historyIndex = 0;
+    const activeTab = () => tabs.find((t) => t.id === activeTabId) || tabs[0];
 
-    function normalizeTarget(raw) {
+    function normalizeGoogleTarget(raw) {
       const text = raw.trim();
-      if (!text || text === "yos://home") return "yos://home";
-      if (/^https?:\/\//i.test(text)) return text;
-      if (!text.includes(" ") && text.includes(".")) return "https://" + text;
-      return "https://www.bing.com/search?q=" + encodeURIComponent(text);
+      if (!text || text === "yos://home") return { url: "yos://home", title: "New Tab" };
+      if (/^https?:\/\//i.test(text)) {
+        if (/^https?:\/\/(www\.)?google\.[^/]+\/?$/i.test(text)) {
+          return { url: "https://www.google.com/webhp?igu=1", title: "Google" };
+        }
+        return { url: text, title: new URL(text).hostname };
+      }
+      if (!text.includes(" ") && text.includes(".")) {
+        if (/^(www\.)?google\.[^/]+\/?$/i.test(text)) {
+          return { url: "https://www.google.com/webhp?igu=1", title: "Google" };
+        }
+        return { url: "https://" + text, title: text };
+      }
+      return {
+        url: "https://www.google.com/search?igu=1&q=" + encodeURIComponent(text),
+        title: `${text} - Google Search`
+      };
     }
 
-    function updateNavButtons() {
-      btnBack.disabled = historyIndex <= 0;
-      btnForward.disabled = historyIndex >= historyStack.length - 1;
+    function applyExtensionStyles() {
+      webFrame.style.filter = extensionsState.darkMode ? "invert(0.92) hue-rotate(180deg)" : "";
     }
 
-    function renderUrl(target) {
-      if (target === "yos://home") {
+    function applyZoom() {
+      document.getElementById("zoom-val").textContent = `${zoomLevel}%`;
+      const scale = zoomLevel / 100;
+      webFrame.style.transform = `scale(${scale})`;
+      webFrame.style.width = `${100 / scale}%`;
+      webFrame.style.height = `${100 / scale}%`;
+    }
+
+    function renderTabs() {
+      tabStrip.innerHTML = "";
+      const renderedGroups = new Set();
+
+      tabs.forEach((t) => {
+        if (t.group && !renderedGroups.has(t.group)) {
+          renderedGroups.add(t.group);
+          const pill = document.createElement("span");
+          pill.className = "tab-group-pill";
+          pill.style.background = tabGroups[t.group] || "#1a73e8";
+          pill.textContent = t.group;
+          tabStrip.appendChild(pill);
+        }
+
+        const el = document.createElement("div");
+        el.className = "tab-item" + (t.id === activeTabId ? " active" : "");
+        if (t.group && tabGroups[t.group]) {
+          el.style.borderBottom = `2px solid ${tabGroups[t.group]}`;
+        }
+        el.innerHTML = `<span class="tab-title">${t.title}</span><button class="tab-close" title="Close tab">×</button>`;
+        el.onclick = () => {
+          activeTabId = t.id;
+          syncActiveTabView();
+        };
+        el.querySelector(".tab-close").onclick = (e) => {
+          e.stopPropagation();
+          closeTab(t.id);
+        };
+        tabStrip.appendChild(el);
+      });
+    }
+
+    function renderBookmarksBar() {
+      bmBar.innerHTML = "";
+      if (!bookmarks.length) {
+        const empty = document.createElement("span");
+        empty.style.opacity = "0.65";
+        empty.textContent = "Bookmarks bar — klik ☆ di address bar untuk menyimpan halaman";
+        bmBar.appendChild(empty);
+        return;
+      }
+      bookmarks.forEach((b) => {
+        const btn = document.createElement("button");
+        btn.className = "bm-chip";
+        btn.textContent = `★ ${b.title}`;
+        btn.onclick = () => navigateCurrent(b.url, b.title);
+        bmBar.appendChild(btn);
+      });
+    }
+
+    function syncActiveTabView() {
+      const t = activeTab();
+      const curUrl = t.history[t.idx] || "yos://home";
+
+      document.getElementById("btn-back").disabled = t.idx <= 0;
+      document.getElementById("btn-forward").disabled = t.idx >= t.history.length - 1;
+
+      const isBookmarked = bookmarks.some((b) => b.url === curUrl);
+      document.getElementById("btn-bookmark-star").textContent = isBookmarked ? "★" : "☆";
+
+      if (curUrl === "yos://home") {
         homePage.classList.remove("hidden");
-        noticeBar.classList.add("hidden");
         webFrame.src = "about:blank";
         urlInput.value = "";
       } else {
         homePage.classList.add("hidden");
-        noticeBar.classList.remove("hidden");
-        urlInput.value = target;
-        webFrame.src = target;
+        urlInput.value = curUrl;
+        webFrame.src = curUrl;
       }
-      updateNavButtons();
+      applyExtensionStyles();
+      applyZoom();
+      renderTabs();
     }
 
-    function navigate(rawInput) {
-      const target = normalizeTarget(rawInput);
-      historyStack = historyStack.slice(0, historyIndex + 1);
-      historyStack.push(target);
-      historyIndex = historyStack.length - 1;
-      renderUrl(target);
+    function navigateCurrent(raw, customTitle = null) {
+      const t = activeTab();
+      const norm = normalizeGoogleTarget(raw);
+      t.history = t.history.slice(0, t.idx + 1);
+      t.history.push(norm.url);
+      t.idx = t.history.length - 1;
+      t.title = customTitle || norm.title;
+
+      if (!incognito && norm.url !== "yos://home") {
+        historyLog.unshift({ title: t.title, url: norm.url, time: new Date().toLocaleTimeString() });
+        historyLog = historyLog.slice(0, 60);
+        saveStore("yos_chr_hist", historyLog);
+      }
+
+      syncActiveTabView();
     }
 
-    document.getElementById("url-form").addEventListener("submit", (e) => {
+    function createTab(initialUrl = "yos://home", title = "New Tab") {
+      const id = "t-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6);
+      tabs.push({ id, title, history: [initialUrl], idx: 0, group: "" });
+      activeTabId = id;
+      syncActiveTabView();
+    }
+
+    function closeTab(id) {
+      if (tabs.length === 1) {
+        tabs[0] = { id: tabs[0].id, title: "New Tab", history: ["yos://home"], idx: 0, group: "" };
+        syncActiveTabView();
+        return;
+      }
+      const idx = tabs.findIndex((t) => t.id === id);
+      tabs.splice(idx, 1);
+      if (activeTabId === id) {
+        activeTabId = tabs[Math.max(0, idx - 1)].id;
+      }
+      syncActiveTabView();
+    }
+
+    document.getElementById("btn-new-tab").onclick = () => createTab();
+    document.getElementById("url-form").onsubmit = (e) => {
       e.preventDefault();
-      navigate(urlInput.value);
+      navigateCurrent(urlInput.value);
+    };
+    document.getElementById("home-form").onsubmit = (e) => {
+      e.preventDefault();
+      navigateCurrent(homeInput.value);
+    };
+    document.getElementById("btn-back").onclick = () => {
+      const t = activeTab();
+      if (t.idx > 0) { t.idx--; syncActiveTabView(); }
+    };
+    document.getElementById("btn-forward").onclick = () => {
+      const t = activeTab();
+      if (t.idx < t.history.length - 1) { t.idx++; syncActiveTabView(); }
+    };
+    document.getElementById("btn-reload").onclick = () => syncActiveTabView();
+    document.getElementById("btn-home").onclick = () => navigateCurrent("yos://home", "New Tab");
+
+    document.getElementById("btn-bookmark-star").onclick = () => {
+      const t = activeTab();
+      const curUrl = t.history[t.idx];
+      if (!curUrl || curUrl === "yos://home") return;
+      const existsIdx = bookmarks.findIndex((b) => b.url === curUrl);
+      if (existsIdx >= 0) bookmarks.splice(existsIdx, 1);
+      else bookmarks.push({ title: t.title, url: curUrl });
+      if (!incognito) saveStore("yos_chr_bm", bookmarks);
+      renderBookmarksBar();
+      syncActiveTabView();
+    };
+
+    document.getElementById("btn-menu-toggle").onclick = (e) => {
+      e.stopPropagation();
+      drawerEl.classList.remove("open");
+      menuEl.classList.toggle("open");
+    };
+
+    document.getElementById("zoom-in").onclick = () => {
+      zoomLevel = Math.min(175, zoomLevel + 10);
+      applyZoom();
+    };
+    document.getElementById("zoom-out").onclick = () => {
+      zoomLevel = Math.max(70, zoomLevel - 10);
+      applyZoom();
+    };
+    document.getElementById("zoom-reset").onclick = () => {
+      zoomLevel = 100;
+      applyZoom();
+    };
+
+    function openDrawer(title, renderFn) {
+      menuEl.classList.remove("open");
+      drawerTitle.textContent = title;
+      drawerBody.innerHTML = "";
+      renderFn(drawerBody);
+      drawerEl.classList.add("open");
+    }
+
+    document.getElementById("drawer-close").onclick = () => drawerEl.classList.remove("open");
+
+    menuEl.addEventListener("click", (e) => {
+      const row = e.target.closest("[data-act]");
+      if (!row) return;
+      const act = row.dataset.act;
+
+      if (act === "new-tab") {
+        menuEl.classList.remove("open");
+        createTab();
+      } else if (act === "new-incognito") {
+        menuEl.classList.remove("open");
+        incognito = !incognito;
+        document.body.classList.toggle("incognito", incognito);
+        createTab();
+      } else if (act === "print") {
+        menuEl.classList.remove("open");
+        window.print();
+      } else if (act === "google-search-cur") {
+        menuEl.classList.remove("open");
+        navigateCurrent(urlInput.value || "google");
+      } else if (act === "profile") {
+        openDrawer("Profile — yuditif", (box) => {
+          box.innerHTML = `<div class="d-card"><b>yuditif</b><span>Status: Signed in • yos Chrome</span><span>Mode: ${incognito ? "Incognito" : "Standard"}</span></div>`;
+        });
+      } else if (act === "history") {
+        openDrawer("History", (box) => {
+          const clr = document.createElement("button");
+          clr.className = "d-btn sec";
+          clr.textContent = "Clear History";
+          clr.onclick = () => { historyLog = []; saveStore("yos_chr_hist", historyLog); openDrawer("History", arguments[0]); };
+          box.appendChild(clr);
+          if (!historyLog.length) box.innerHTML += `<div class="d-card">Belum ada riwayat.</div>`;
+          historyLog.forEach((h) => {
+            const c = document.createElement("div");
+            c.className = "d-card";
+            c.innerHTML = `<span class="d-link">${h.title}</span><span style="opacity:.7">${h.url} • ${h.time}</span>`;
+            c.querySelector(".d-link").onclick = () => navigateCurrent(h.url, h.title);
+            box.appendChild(c);
+          });
+        });
+      } else if (act === "downloads") {
+        openDrawer("Downloads", (box) => {
+          const nameIn = document.createElement("input");
+          nameIn.className = "d-input";
+          nameIn.placeholder = "Nama file (contoh: catatan.txt)";
+          const txtIn = document.createElement("input");
+          txtIn.className = "d-input";
+          txtIn.placeholder = "Isi teks file...";
+          const dlBtn = document.createElement("button");
+          dlBtn.className = "d-btn";
+          dlBtn.textContent = "Download File";
+          dlBtn.onclick = () => {
+            const fname = (nameIn.value || "download.txt").trim();
+            const content = txtIn.value || `URL: ${activeTab().history[activeTab().idx]}`;
+            const blob = new Blob([content], { type: "text/plain" });
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = fname;
+            a.click();
+            if (!incognito) {
+              downloadsLog.unshift({ fname, time: new Date().toLocaleTimeString() });
+              saveStore("yos_chr_dl", downloadsLog);
+            }
+            openDrawer("Downloads", arguments[0]);
+          };
+          box.append(nameIn, txtIn, dlBtn);
+          downloadsLog.forEach((d) => {
+            const c = document.createElement("div");
+            c.className = "d-card";
+            c.textContent = `${d.fname} — ${d.time}`;
+            box.appendChild(c);
+          });
+        });
+      } else if (act === "bookmarks") {
+        openDrawer("Bookmarks and Reading List", (box) => {
+          const curUrl = activeTab().history[activeTab().idx];
+          const addRl = document.createElement("button");
+          addRl.className = "d-btn";
+          addRl.textContent = "Save Current Page to Reading List";
+          addRl.onclick = () => {
+            if (curUrl && curUrl !== "yos://home") {
+              readingList.unshift({ title: activeTab().title, url: curUrl });
+              saveStore("yos_chr_rl", readingList);
+            }
+            openDrawer("Bookmarks and Reading List", arguments[0]);
+          };
+          box.appendChild(addRl);
+
+          box.innerHTML += `<div style="font-weight:700;margin-top:4px;">Bookmarks (${bookmarks.length})</div>`;
+          bookmarks.forEach((b) => {
+            const c = document.createElement("div");
+            c.className = "d-card";
+            c.innerHTML = `<span class="d-link">${b.title}</span><span style="opacity:.7">${b.url}</span>`;
+            c.querySelector(".d-link").onclick = () => navigateCurrent(b.url, b.title);
+            box.appendChild(c);
+          });
+
+          box.innerHTML += `<div style="font-weight:700;margin-top:4px;">Reading List (${readingList.length})</div>`;
+          readingList.forEach((r) => {
+            const c = document.createElement("div");
+            c.className = "d-card";
+            c.innerHTML = `<span class="d-link">${r.title}</span><span style="opacity:.7">${r.url}</span>`;
+            c.querySelector(".d-link").onclick = () => navigateCurrent(r.url, r.title);
+            box.appendChild(c);
+          });
+        });
+      } else if (act === "passwords") {
+        openDrawer("Passwords and autofill", (box) => {
+          const siteIn = document.createElement("input");
+          siteIn.className = "d-input";
+          siteIn.placeholder = "Situs (contoh: github.com)";
+          const userIn = document.createElement("input");
+          userIn.className = "d-input";
+          userIn.placeholder = "Username / Email";
+          const passIn = document.createElement("input");
+          passIn.className = "d-input";
+          passIn.placeholder = "Password";
+          const saveBtn = document.createElement("button");
+          saveBtn.className = "d-btn";
+          saveBtn.textContent = "Save Credential";
+          saveBtn.onclick = () => {
+            if (!siteIn.value.trim() || !userIn.value.trim()) return;
+            passwordsLog.unshift({ site: siteIn.value.trim(), user: userIn.value.trim(), pass: passIn.value });
+            if (!incognito) saveStore("yos_chr_pw", passwordsLog);
+            openDrawer("Passwords and autofill", arguments[0]);
+          };
+          box.append(siteIn, userIn, passIn, saveBtn);
+          passwordsLog.forEach((p) => {
+            const c = document.createElement("div");
+            c.className = "d-card";
+            c.innerHTML = `<b>${p.site}</b><span>User: ${p.user}</span><span>Pass: ${"•".repeat(Math.max(4, p.pass.length))}</span>`;
+            box.appendChild(c);
+          });
+        });
+      } else if (act === "tab-groups") {
+        openDrawer("Tab groups", (box) => {
+          const t = activeTab();
+          const sel = document.createElement("select");
+          sel.className = "d-input";
+          const optNone = document.createElement("option");
+          optNone.value = "";
+          optNone.textContent = "No group";
+          sel.appendChild(optNone);
+          Object.keys(tabGroups).forEach((g) => {
+            const op = document.createElement("option");
+            op.value = g;
+            op.textContent = g;
+            if (t.group === g) op.selected = true;
+            sel.appendChild(op);
+          });
+          sel.onchange = () => {
+            t.group = sel.value;
+            renderTabs();
+          };
+          box.appendChild(sel);
+        });
+      } else if (act === "extensions") {
+        openDrawer("Extensions", (box) => {
+          const dm = document.createElement("button");
+          dm.className = "d-btn";
+          dm.textContent = `Dark Reader: ${extensionsState.darkMode ? "ON" : "OFF"}`;
+          dm.onclick = () => {
+            extensionsState.darkMode = !extensionsState.darkMode;
+            saveStore("yos_chr_ext", extensionsState);
+            applyExtensionStyles();
+            openDrawer("Extensions", arguments[0]);
+          };
+          box.appendChild(dm);
+        });
+      } else if (act === "clear-data") {
+        openDrawer("Delete browsing data", (box) => {
+          const btn = document.createElement("button");
+          btn.className = "d-btn";
+          btn.textContent = "Delete History, Downloads & Passwords";
+          btn.onclick = () => {
+            historyLog = [];
+            downloadsLog = [];
+            passwordsLog = [];
+            saveStore("yos_chr_hist", []);
+            saveStore("yos_chr_dl", []);
+            saveStore("yos_chr_pw", []);
+            openDrawer("Delete browsing data", arguments[0]);
+          };
+          box.appendChild(btn);
+        });
+      }
     });
 
-    document.getElementById("home-form").addEventListener("submit", (e) => {
-      e.preventDefault();
-      navigate(homeInput.value);
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest("#chrome-menu") && !e.target.closest("#btn-menu-toggle")) {
+        menuEl.classList.remove("open");
+      }
+      if (!e.target.closest("#panel-drawer") && !e.target.closest("#chrome-menu")) {
+        drawerEl.classList.remove("open");
+      }
     });
 
-    btnBack.onclick = () => {
-      if (historyIndex > 0) {
-        historyIndex--;
-        renderUrl(historyStack[historyIndex]);
+    document.addEventListener("keydown", (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "t") {
+        e.preventDefault();
+        createTab();
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "j") {
+        e.preventDefault();
+        menuEl.querySelector('[data-act="downloads"]').click();
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "p") {
+        e.preventDefault();
+        window.print();
+      } else if (e.key === "Escape") {
+        menuEl.classList.remove("open");
+        drawerEl.classList.remove("open");
       }
-    };
+    });
 
-    btnForward.onclick = () => {
-      if (historyIndex < historyStack.length - 1) {
-        historyIndex++;
-        renderUrl(historyStack[historyIndex]);
-      }
-    };
-
-    document.getElementById("btn-reload").onclick = () => {
-      renderUrl(historyStack[historyIndex]);
-    };
-
-    document.getElementById("btn-home").onclick = () => {
-      navigate("yos://home");
-    };
-
-    document.getElementById("btn-ext").onclick = () => {
-      const current = historyStack[historyIndex];
-      const target = current === "yos://home" ? "https://www.bing.com" : current;
-      window.open(target, "_blank", "noopener");
-    };
-
-    document.getElementById("btn-cloak").onclick = () => {
-      const current = historyStack[historyIndex];
-      const target = current === "yos://home" ? "https://www.bing.com" : current;
-      const win = window.open("about:blank", "_blank");
-      if (win) {
-        win.document.write(`<!DOCTYPE html><html><head><title>New Tab</title><style>body,html{margin:0;padding:0;height:100%;overflow:hidden;}iframe{border:none;width:100%;height:100%;}</style></head><body><iframe src="${target}"></iframe></body></html>`);
-        win.document.close();
-      }
-    };
+    renderBookmarksBar();
+    syncActiveTabView();
   </script>
 </body>
 </html>
