@@ -1,11 +1,27 @@
 [
   {
+    "id": "file-explorer",
+    "name": "FileExplorer.exe",
+    "icon": "📁",
+    "url": "Tools/file-explorer.html",
+    "width": 680,
+    "height": 440
+  },
+  {
     "id": "dos-runner",
     "name": "DosRunner.exe",
     "icon": "🖥️",
     "url": "Tools/exe-runner.html",
     "width": 840,
     "height": 560
+  },
+  {
+    "id": "program-builder",
+    "name": "ProgramBuilder.exe",
+    "icon": "🛠️",
+    "url": "Tools/program-builder.html",
+    "width": 500,
+    "height": 300
   },
   {
     "id": "demo-exe",
