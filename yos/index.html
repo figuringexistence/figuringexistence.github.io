@@ -7,7 +7,7 @@
   <style>
     :root {
       --bg: #0f172a;
-      --taskbar: rgba(15, 23, 42, 0.88);
+      --taskbar: rgba(15, 23, 42, 0.9);
       --win-bg: #1e293b;
       --win-header: #0b1220;
       --border: rgba(148, 163, 184, 0.25);
@@ -26,6 +26,100 @@
       display: flex;
       flex-direction: column;
     }
+
+    /* Layar Login (Lock Screen) */
+    #login-screen {
+      position: fixed;
+      inset: 0;
+      background: radial-gradient(circle at top right, rgba(30, 58, 138, 0.92), rgba(2, 6, 23, 0.97) 65%);
+      backdrop-filter: blur(18px);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 99999;
+      padding: 16px;
+    }
+    #login-screen.hidden { display: none; }
+
+    .login-card {
+      width: 100%;
+      max-width: 340px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 28px 24px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+      text-align: center;
+    }
+
+    .login-avatar {
+      width: 64px;
+      height: 64px;
+      margin: 0 auto;
+      border-radius: 50%;
+      background: rgba(56, 189, 248, 0.15);
+      border: 1px solid rgba(56, 189, 248, 0.4);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 28px;
+    }
+
+    .login-card h1 {
+      font-size: 20px;
+      font-weight: 700;
+      letter-spacing: 0.5px;
+      color: var(--accent);
+    }
+
+    .login-card p {
+      font-size: 12px;
+      color: #94a3b8;
+      margin-top: -8px;
+    }
+
+    .login-field {
+      width: 100%;
+      background: #1e293b;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 13px;
+      outline: none;
+      user-select: text;
+    }
+    .login-field:focus { border-color: var(--accent); }
+
+    .login-submit {
+      width: 100%;
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 2px;
+    }
+    .login-submit:hover { background: #7dd3fc; }
+
+    #login-error {
+      font-size: 12px;
+      color: #f87171;
+      min-height: 16px;
+    }
+
+    @keyframes shake {
+      0%, 100% { transform: translateX(0); }
+      25% { transform: translateX(-6px); }
+      75% { transform: translateX(6px); }
+    }
+    .shake { animation: shake 0.25s ease-in-out 2; }
 
     /* Area Desktop & Ikon .exe */
     #desktop {
@@ -117,8 +211,96 @@
     .win-body { flex: 1; background: #0f172a; position: relative; }
     .win-body iframe { width: 100%; height: 100%; border: none; display: block; }
 
-    /* Mencegah iframe menangkap kursor saat window sedang di-drag */
     body.dragging iframe { pointer-events: none; }
+
+    /* Start Menu */
+    #start-menu {
+      position: fixed;
+      bottom: 54px;
+      left: 12px;
+      width: 290px;
+      background: rgba(15, 23, 42, 0.96);
+      backdrop-filter: blur(16px);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      padding: 12px;
+      display: none;
+      flex-direction: column;
+      gap: 10px;
+      z-index: 10000;
+    }
+    #start-menu.open { display: flex; }
+
+    #start-search {
+      width: 100%;
+      background: #1e293b;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 13px;
+      outline: none;
+      user-select: text;
+    }
+    #start-search:focus { border-color: var(--accent); }
+
+    #start-apps {
+      max-height: 240px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .start-app-item {
+      background: transparent;
+      border: none;
+      color: var(--text);
+      padding: 8px 10px;
+      border-radius: 8px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-size: 13px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .start-app-item:hover { background: rgba(56, 189, 248, 0.18); }
+
+    .start-footer {
+      border-top: 1px solid var(--border);
+      padding-top: 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: #94a3b8;
+    }
+
+    .footer-actions { display: flex; gap: 6px; }
+
+    .sys-btn {
+      background: rgba(255, 255, 255, 0.08);
+      color: #cbd5e1;
+      border: 1px solid var(--border);
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .sys-btn:hover { background: rgba(255, 255, 255, 0.16); color: #fff; }
+
+    .restart-btn {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      padding: 4px 9px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .restart-btn:hover { background: #ef4444; color: #fff; }
 
     /* Taskbar */
     #taskbar {
@@ -142,6 +324,7 @@
       border-radius: 8px;
       cursor: pointer;
     }
+    #start-btn:hover { background: #7dd3fc; }
 
     #task-list { flex: 1; display: flex; gap: 6px; overflow-x: auto; }
     .task-item {
@@ -161,172 +344,93 @@
 </head>
 <body>
 
+  <!-- Layar Login Sebelum Masuk ke Desktop -->
+  <div id="login-screen">
+    <form class="login-card" id="login-form">
+      <div class="login-avatar">🖥️</div>
+      <h1>yos</h1>
+      <p>Masukkan username & password untuk masuk</p>
+      <input type="text" id="login-user" class="login-field" placeholder="Username" autocomplete="username" required />
+      <input type="password" id="login-pass" class="login-field" placeholder="Password" autocomplete="current-password" required />
+      <button type="submit" class="login-submit">Masuk</button>
+      <div id="login-error"></div>
+    </form>
+  </div>
+
   <main id="desktop"></main>
 
+  <div id="start-menu">
+    <input type="text" id="start-search" placeholder="Cari aplikasi .exe..." autocomplete="off" />
+    <div id="start-apps"></div>
+    <div class="start-footer">
+      <span>yos v1.0</span>
+      <div class="footer-actions">
+        <button class="sys-btn" id="lock-btn">🔒 Lock</button>
+        <button class="restart-btn" onclick="location.reload()">↻ Restart</button>
+      </div>
+    </div>
+  </div>
+
   <footer id="taskbar">
-    <button id="start-btn" onclick="location.reload()">yos</button>
+    <button id="start-btn">yos</button>
     <div id="task-list"></div>
     <div id="clock"></div>
   </footer>
 
   <script>
-    const FALLBACK_APPS = [
-      {
-        id: "dos-runner",
-        name: "DosRunner.exe",
-        icon: "🖥️",
-        url: "Tools/exe-runner.html",
-        width: 840,
-        height: 560
+    const AUTH_CONFIG = {
+      username: "yuditif",
+      password: "yuditif"
+    };
+
+    const loginScreen = document.getElementById("login-screen");
+    const loginForm = document.getElementById("login-form");
+    const loginCard = loginForm;
+    const loginUser = document.getElementById("login-user");
+    const loginPass = document.getElementById("login-pass");
+    const loginError = document.getElementById("login-error");
+
+    function checkSession() {
+      if (sessionStorage.getItem("yos_auth") === "1") {
+        loginScreen.classList.add("hidden");
+      } else {
+        loginScreen.classList.remove("hidden");
+        setTimeout(() => loginUser.focus(), 50);
       }
+    }
+
+    loginForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      const u = loginUser.value.trim();
+      const p = loginPass.value;
+
+      if (u === AUTH_CONFIG.username && p === AUTH_CONFIG.password) {
+        sessionStorage.setItem("yos_auth", "1");
+        loginError.textContent = "";
+        loginPass.value = "";
+        loginScreen.classList.add("hidden");
+      } else {
+        loginError.textContent = "Username atau password salah.";
+        loginCard.classList.remove("shake");
+        void loginCard.offsetWidth;
+        loginCard.classList.add("shake");
+        loginPass.value = "";
+        loginPass.focus();
+      }
+    });
+
+    document.getElementById("lock-btn").onclick = () => {
+      sessionStorage.removeItem("yos_auth");
+      startMenu.classList.remove("open");
+      checkSession();
+    };
+
+    const FALLBACK_APPS = [
+      { id: "file-explorer", name: "FileExplorer.exe", icon: "📁", url: "Tools/file-explorer.html", width: 680, height: 440 },
+      { id: "dos-runner", name: "DosRunner.exe", icon: "🖥️", url: "Tools/exe-runner.html", width: 840, height: 560 }
     ];
 
     const desktop = document.getElementById("desktop");
     const taskList = document.getElementById("task-list");
-    let topZ = 10;
-    const openWindows = new Map();
-
-    async function initDesktop() {
-      let apps = FALLBACK_APPS;
-      try {
-        const res = await fetch("apps.json");
-        if (res.ok) apps = await res.json();
-      } catch (_) {}
-
-      apps.forEach((app, idx) => {
-        const el = document.createElement("div");
-        el.className = "desktop-icon";
-        el.title = "Klik dua kali untuk menjalankan";
-        el.innerHTML = `<div class="ico">${app.icon || "📦"}</div><div class="label">${app.name}</div>`;
-        el.ondblclick = () => launchApp(app, idx);
-        el.ontouchend = (e) => { e.preventDefault(); launchApp(app, idx); };
-        desktop.appendChild(el);
-      });
-    }
-
-    function launchApp(app, offsetIdx = 0) {
-      if (openWindows.has(app.id)) {
-        const existing = openWindows.get(app.id);
-        existing.win.classList.remove("minimized");
-        focusWindow(app.id);
-        return;
-      }
-
-      const win = document.createElement("div");
-      win.className = "window";
-      win.style.width = `${app.width || 760}px`;
-      win.style.height = `${app.height || 500}px`;
-      win.style.left = `${40 + (offsetIdx * 24) % 160}px`;
-      win.style.top = `${30 + (offsetIdx * 24) % 120}px`;
-      win.style.zIndex = ++topZ;
-
-      win.innerHTML = `
-        <div class="win-header">
-          <div class="win-title"><span>${app.icon || "📦"}</span><span>${app.name}</span></div>
-          <div class="win-controls">
-            <button class="win-btn min" title="Minimize">_</button>
-            <button class="win-btn max" title="Maximize">□</button>
-            <button class="win-btn close" title="Close">×</button>
-          </div>
-        </div>
-        <div class="win-body">
-          <iframe src="${app.url}" loading="lazy"></iframe>
-        </div>
-      `;
-
-      win.addEventListener("mousedown", () => focusWindow(app.id));
-
-      win.querySelector(".min").onclick = (e) => {
-        e.stopPropagation();
-        win.classList.add("minimized");
-        updateTaskbar();
-      };
-      win.querySelector(".max").onclick = (e) => {
-        e.stopPropagation();
-        win.classList.toggle("maximized");
-      };
-      win.querySelector(".close").onclick = (e) => {
-        e.stopPropagation();
-        win.remove();
-        openWindows.delete(app.id);
-        updateTaskbar();
-      };
-
-      makeDraggable(win, win.querySelector(".win-header"));
-
-      desktop.appendChild(win);
-      openWindows.set(app.id, { app, win });
-      focusWindow(app.id);
-    }
-
-    function focusWindow(id) {
-      openWindows.forEach(({ win }) => {
-        win.style.zIndex = Math.min(Number(win.style.zIndex), topZ);
-      });
-      const target = openWindows.get(id);
-      if (target) {
-        target.win.style.zIndex = ++topZ;
-        updateTaskbar(id);
-      }
-    }
-
-    function updateTaskbar(activeId = null) {
-      taskList.innerHTML = "";
-      openWindows.forEach(({ app, win }, id) => {
-        const btn = document.createElement("button");
-        btn.className = "task-item" + (id === activeId && !win.classList.contains("minimized") ? " active" : "");
-        btn.textContent = `${app.icon || "📦"} ${app.name}`;
-        btn.onclick = () => {
-          if (win.classList.contains("minimized")) {
-            win.classList.remove("minimized");
-            focusWindow(id);
-          } else {
-            win.classList.add("minimized");
-            updateTaskbar();
-          }
-        };
-        taskList.appendChild(btn);
-      });
-    }
-
-    function makeDraggable(win, handle) {
-      let dragging = false, startX = 0, startY = 0, origX = 0, origY = 0;
-
-      handle.addEventListener("mousedown", (e) => {
-        if (e.target.closest(".win-controls") || win.classList.contains("maximized")) return;
-        dragging = true;
-        document.body.classList.add("dragging");
-        startX = e.clientX;
-        startY = e.clientY;
-        origX = win.offsetLeft;
-        origY = win.offsetTop;
-      });
-
-      window.addEventListener("mousemove", (e) => {
-        if (!dragging) return;
-        win.style.left = `${Math.max(0, origX + (e.clientX - startX))}px`;
-        win.style.top = `${Math.max(0, origY + (e.clientY - startY))}px`;
-      });
-
-      window.addEventListener("mouseup", () => {
-        if (dragging) {
-          dragging = false;
-          document.body.classList.remove("dragging");
-        }
-      });
-    }
-
-    function updateClock() {
-      const now = new Date();
-      document.getElementById("clock").textContent = now.toLocaleTimeString("id-ID", {
-        hour: "2-digit",
-        minute: "2-digit"
-      });
-    }
-
-    updateClock();
-    setInterval(updateClock, 1000);
-    initDesktop();
-  </script>
-</body>
-</html>
+    const startMenu = document.getElementById("start-menu");
+    const startBtn = document.getElementById("start-btn");
