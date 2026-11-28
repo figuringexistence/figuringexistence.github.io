@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yos — Web OS</title>
+  <style>
+    :root {
+      --bg: #0f172a;
+      --taskbar: rgba(15, 23, 42, 0.88);
+      --win-bg: #1e293b;
+      --win-header: #0b1220;
+      --border: rgba(148, 163, 184, 0.25);
+      --accent: #38bdf8;
+      --text: #f8fafc;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top right, #1e3a8a, var(--bg) 60%);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Area Desktop & Ikon .exe */
+    #desktop {
+      flex: 1;
+      padding: 18px;
+      display: grid;
+      grid-template-columns: repeat(auto-fill, 92px);
+      grid-auto-rows: 96px;
+      gap: 12px;
+      align-content: start;
+      position: relative;
+    }
+
+    .desktop-icon {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 8px 4px;
+      border-radius: 10px;
+      cursor: pointer;
+      text-align: center;
+      transition: background 0.15s;
+    }
+
+    .desktop-icon:hover { background: rgba(255, 255, 255, 0.12); }
+    .desktop-icon .ico { font-size: 30px; line-height: 1; }
+    .desktop-icon .label {
+      font-size: 12px;
+      word-break: break-word;
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+    }
+
+    /* Floating Window */
+    .window {
+      position: absolute;
+      background: var(--win-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      min-width: 320px;
+      min-height: 220px;
+      resize: both;
+    }
+
+    .window.maximized {
+      top: 0 !important;
+      left: 0 !important;
+      width: 100vw !important;
+      height: calc(100vh - 46px) !important;
+      border-radius: 0;
+      resize: none;
+    }
+
+    .window.minimized { display: none; }
+
+    .win-header {
+      height: 36px;
+      background: var(--win-header);
+      padding: 0 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      cursor: grab;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .win-header:active { cursor: grabbing; }
+    .win-title { font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+
+    .win-controls { display: flex; gap: 6px; }
+    .win-btn {
+      width: 24px;
+      height: 24px;
+      border: none;
+      border-radius: 6px;
+      background: rgba(255, 255, 255, 0.08);
+      color: var(--text);
+      cursor: pointer;
+      font-size: 13px;
+    }
+    .win-btn:hover { background: rgba(255, 255, 255, 0.2); }
+    .win-btn.close:hover { background: #ef4444; }
+
+    .win-body { flex: 1; background: #0f172a; position: relative; }
+    .win-body iframe { width: 100%; height: 100%; border: none; display: block; }
+
+    /* Mencegah iframe menangkap kursor saat window sedang di-drag */
+    body.dragging iframe { pointer-events: none; }
+
+    /* Taskbar */
+    #taskbar {
+      height: 46px;
+      background: var(--taskbar);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--border);
+      padding: 0 14px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      z-index: 9999;
+    }
+
+    #start-btn {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      font-weight: 700;
+      padding: 6px 14px;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+
+    #task-list { flex: 1; display: flex; gap: 6px; overflow-x: auto; }
+    .task-item {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 5px 12px;
+      border-radius: 6px;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .task-item.active { border-color: var(--accent); background: rgba(56, 189, 248, 0.2); }
+
+    #clock { font-size: 12px; color: #cbd5e1; }
+  </style>
+</head>
+<body>
+
+  <main id="desktop"></main>
+
+  <footer id="taskbar">
+    <button id="start-btn" onclick="location.reload()">Yos</button>
+    <div id="task-list"></div>
+    <div id="clock"></div>
+  </footer>
+
+  <script>
+    const FALLBACK_APPS = [
+      {
+        id: "dos-runner",
+        name: "DosRunner.exe",
+        icon: "🖥️",
+        url: "Tools/exe-runner.html",
+        width: 840,
+        height: 560
+      }
+    ];
+
+    const desktop = document.getElementById("desktop");
+    const taskList = document.getElementById("task-list");
+    let topZ = 10;
+    const openWindows = new Map();
+
+    // Muat daftar aplikasi dari apps.json (atau pakai fallback jika gagal fetch)
+    async function initDesktop() {
+      let apps = FALLBACK_APPS;
+      try {
+        const res = await fetch("apps.json");
+        if (res.ok) apps = await res.json();
+      } catch (_) {}
+
+      apps.forEach((app, idx) => {
+        const el = document.createElement("div");
+        el.className = "desktop-icon";
+        el.title = "Klik dua kali untuk menjalankan";
+        el.innerHTML = `<div class="ico">${app.icon || "📦"}</div><div class="label">${app.name}</div>`;
+        el.ondblclick = () => launchApp(app, idx);
+        el.ontouchend = (e) => { e.preventDefault(); launchApp(app, idx); };
+        desktop.appendChild(el);
+      });
+    }
+
+    // Buka aplikasi di jendela mengambang
+    function launchApp(app, offsetIdx = 0) {
+      if (openWindows.has(app.id)) {
+        const existing = openWindows.get(app.id);
+        existing.win.classList.remove("minimized");
+        focusWindow(app.id);
+        return;
+      }
+
+      const win = document.createElement("div");
+      win.className = "window";
+      win.style.width = `${app.width || 760}px`;
+      win.style.height = `${app.height || 500}px`;
+      win.style.left = `${40 + (offsetIdx * 24) % 160}px`;
+      win.style.top = `${30 + (offsetIdx * 24) % 120}px`;
+      win.style.zIndex = ++topZ;
+
+      win.innerHTML = `
+        <div class="win-header">
+          <div class="win-title"><span>${app.icon || "📦"}</span><span>${app.name}</span></div>
+          <div class="win-controls">
+            <button class="win-btn min" title="Minimize">_</button>
+            <button class="win-btn max" title="Maximize">□</button>
+            <button class="win-btn close" title="Close">×</button>
+          </div>
+        </div>
+        <div class="win-body">
+          <iframe src="${app.url}" loading="lazy"></iframe>
+        </div>
+      `;
+
+      win.addEventListener("mousedown", () => focusWindow(app.id));
+
+      win.querySelector(".min").onclick = (e) => {
+        e.stopPropagation();
+        win.classList.add("minimized");
+        updateTaskbar();
+      };
+      win.querySelector(".max").onclick = (e) => {
+        e.stopPropagation();
+        win.classList.toggle("maximized");
+      };
+      win.querySelector(".close").onclick = (e) => {
+        e.stopPropagation();
+        win.remove();
+        openWindows.delete(app.id);
+        updateTaskbar();
+      };
+
+      makeDraggable(win, win.querySelector(".win-header"));
+
+      desktop.appendChild(win);
+      openWindows.set(app.id, { app, win });
+      focusWindow(app.id);
+    }
+
+    function focusWindow(id) {
+      openWindows.forEach(({ win }) => {
+        win.style.zIndex = Math.min(Number(win.style.zIndex), topZ);
+      });
+      const target = openWindows.get(id);
+      if (target) {
+        target.win.style.zIndex = ++topZ;
+        updateTaskbar(id);
+      }
+    }
+
+    function updateTaskbar(activeId = null) {
+      taskList.innerHTML = "";
+      openWindows.forEach(({ app, win }, id) => {
+        const btn = document.createElement("button");
+        btn.className = "task-item" + (id === activeId && !win.classList.contains("minimized") ? " active" : "");
+        btn.textContent = `${app.icon || "📦"} ${app.name}`;
+        btn.onclick = () => {
+          if (win.classList.contains("minimized")) {
+            win.classList.remove("minimized");
+            focusWindow(id);
+          } else {
+            win.classList.add("minimized");
+            updateTaskbar();
+          }
+        };
+        taskList.appendChild(btn);
+      });
+    }
+
+    function makeDraggable(win, handle) {
+      let dragging = false, startX = 0, startY = 0, origX = 0, origY = 0;
+
+      handle.addEventListener("mousedown", (e) => {
+        if (e.target.closest(".win-controls") || win.classList.contains("maximized")) return;
+        dragging = true;
+        document.body.classList.add("dragging");
+        startX = e.clientX;
+        startY = e.clientY;
+        origX = win.offsetLeft;
+        origY = win.offsetTop;
+      });
+
+      window.addEventListener("mousemove", (e) => {
+        if (!dragging) return;
+        win.style.left = `${Math.max(0, origX + (e.clientX - startX))}px`;
+        win.style.top = `${Math.max(0, origY + (e.clientY - startY))}px`;
+      });
+
+      window.addEventListener("mouseup", () => {
+        if (dragging) {
+          dragging = false;
+          document.body.classList.remove("dragging");
+        }
+      });
+    }
+
+    function updateClock() {
+      const now = new Date();
+      document.getElementById("clock").textContent = now.toLocaleTimeString("id-ID", {
+        hour: "2-digit",
+        minute: "2-digit"
+      });
+    }
+
+    updateClock();
+    setInterval(updateClock, 1000);
+    initDesktop();
+  </script>
+</body>
+</html>
