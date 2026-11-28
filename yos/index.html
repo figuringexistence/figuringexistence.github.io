@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Yos — Web OS</title>
+  <title>yos — Web OS</title>
   <style>
     :root {
       --bg: #0f172a;
@@ -164,7 +164,7 @@
   <main id="desktop"></main>
 
   <footer id="taskbar">
-    <button id="start-btn" onclick="location.reload()">Yos</button>
+    <button id="start-btn" onclick="location.reload()">yos</button>
     <div id="task-list"></div>
     <div id="clock"></div>
   </footer>
@@ -186,7 +186,6 @@
     let topZ = 10;
     const openWindows = new Map();
 
-    // Muat daftar aplikasi dari apps.json (atau pakai fallback jika gagal fetch)
     async function initDesktop() {
       let apps = FALLBACK_APPS;
       try {
@@ -205,7 +204,6 @@
       });
     }
 
-    // Buka aplikasi di jendela mengambang
     function launchApp(app, offsetIdx = 0) {
       if (openWindows.has(app.id)) {
         const existing = openWindows.get(app.id);
