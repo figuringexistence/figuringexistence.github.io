@@ -1,0 +1,18 @@
+[
+  {
+    "id": "dos-runner",
+    "name": "DosRunner.exe",
+    "icon": "🖥️",
+    "url": "Tools/exe-runner.html",
+    "width": 840,
+    "height": 560
+  },
+  {
+    "id": "demo-exe",
+    "name": "Demo.exe",
+    "icon": "👾",
+    "url": "Tools/exe-runner.html?run=../programs/demo.exe",
+    "width": 800,
+    "height": 540
+  }
+]
