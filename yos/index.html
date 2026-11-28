@@ -2,28 +2,43 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
   <title>yos — Web OS</title>
   <style>
     :root {
       --bg: #0f172a;
+      --wallpaper: radial-gradient(circle at top right, #1e3a8a, #0f172a 60%);
       --win-bg: #1e293b;
       --win-header: #0b1220;
       --border: rgba(148, 163, 184, 0.25);
       --accent: #38bdf8;
       --text: #f8fafc;
+      --icon-col: 92px;
+      --icon-row: 96px;
+      --icon-size: 30px;
+      --taskbar-h: 48px;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; user-select: none; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
 
     body {
-      font-family: system-ui, -apple-system, sans-serif;
-      background: radial-gradient(circle at top right, #1e3a8a, var(--bg) 60%);
+      font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+      background: var(--wallpaper);
+      background-size: cover;
+      background-position: center;
       color: var(--text);
       height: 100vh;
+      height: 100dvh;
       overflow: hidden;
       display: flex;
       flex-direction: column;
+      transition: background 0.35s ease;
     }
 
     /* Layar Login (Lock Screen) */
@@ -46,7 +61,7 @@
       background: rgba(15, 23, 42, 0.85);
       border: 1px solid var(--border);
       border-radius: 16px;
-      padding: 28px 24px;
+      padding: 26px 22px;
       box-shadow: 0 25px 60px rgba(0, 0, 0, 0.7);
       display: flex;
       flex-direction: column;
@@ -85,9 +100,9 @@
       background: #1e293b;
       border: 1px solid var(--border);
       color: var(--text);
-      padding: 10px 12px;
+      padding: 11px 12px;
       border-radius: 8px;
-      font-size: 13px;
+      font-size: 14px;
       outline: none;
       user-select: text;
     }
@@ -98,14 +113,14 @@
       background: var(--accent);
       color: #0f172a;
       border: none;
-      padding: 10px;
+      padding: 11px;
       border-radius: 8px;
-      font-size: 13px;
+      font-size: 14px;
       font-weight: 700;
       cursor: pointer;
       margin-top: 2px;
     }
-    .login-submit:hover { background: #7dd3fc; }
+    .login-submit:hover { filter: brightness(1.1); }
 
     #login-error {
       font-size: 12px;
@@ -123,14 +138,19 @@
     /* Area Desktop & Ikon .exe */
     #desktop {
       flex: 1;
-      padding: 18px;
+      padding: 16px;
       display: grid;
-      grid-template-columns: repeat(auto-fill, 92px);
-      grid-auto-rows: 96px;
-      gap: 12px;
+      grid-template-columns: repeat(auto-fill, minmax(var(--icon-col), 1fr));
+      grid-auto-rows: var(--icon-row);
+      gap: 10px;
       align-content: start;
+      overflow-y: auto;
+      overflow-x: hidden;
       position: relative;
+      transition: opacity 0.12s ease;
     }
+    #desktop.refreshing { opacity: 0.2; }
+    #desktop.hide-icons .desktop-icon { display: none; }
 
     .desktop-icon {
       display: flex;
@@ -142,16 +162,143 @@
       border-radius: 10px;
       cursor: pointer;
       text-align: center;
-      transition: background 0.15s;
+      border: 1px solid transparent;
+      transition: background 0.15s, border-color 0.15s;
     }
 
     .desktop-icon:hover { background: rgba(255, 255, 255, 0.12); }
-    .desktop-icon .ico { font-size: 30px; line-height: 1; }
+    .desktop-icon.selected {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: rgba(56, 189, 248, 0.55);
+    }
+    .desktop-icon .ico { font-size: var(--icon-size); line-height: 1; }
     .desktop-icon .label {
       font-size: 12px;
+      line-height: 1.25;
       word-break: break-word;
-      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.85);
+      text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
     }
+
+    /* Windows 11 Style Context Menu */
+    #ctx-menu {
+      position: fixed;
+      width: 248px;
+      max-width: calc(100vw - 16px);
+      max-height: calc(100dvh - var(--taskbar-h) - 16px);
+      overflow-y: auto;
+      background: rgba(248, 250, 252, 0.95);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      border-radius: 12px;
+      box-shadow: 0 18px 45px rgba(0, 0, 0, 0.42);
+      padding: 6px;
+      color: #0f172a;
+      font-size: 13px;
+      z-index: 95000;
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+    }
+    #ctx-menu.open { display: flex; }
+
+    .ctx-item {
+      position: relative;
+      display: flex;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+      padding: 8px 10px;
+      border-radius: 7px;
+      cursor: pointer;
+      color: #0f172a;
+      transition: background 0.1s;
+    }
+    .ctx-item:hover, .ctx-item.sub-open { background: rgba(15, 23, 42, 0.08); }
+    .ctx-item.disabled { opacity: 0.42; pointer-events: none; }
+    .ctx-item.extra-opt { display: none; }
+    #ctx-menu.expanded .ctx-item.extra-opt { display: flex; }
+
+    .ctx-ico {
+      width: 18px;
+      text-align: center;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
+    .ctx-label { flex: 1; white-space: nowrap; }
+    .ctx-hint {
+      font-size: 11.5px;
+      color: #64748b;
+      margin-left: 8px;
+    }
+
+    .ctx-divider {
+      height: 1px;
+      background: rgba(15, 23, 42, 0.1);
+      margin: 4px 6px;
+      flex-shrink: 0;
+    }
+
+    /* Submenu Desktop vs Mobile Accordion */
+    .ctx-submenu {
+      position: absolute;
+      top: -6px;
+      left: calc(100% - 2px);
+      width: 205px;
+      background: rgba(248, 250, 252, 0.98);
+      backdrop-filter: blur(22px);
+      border: 1px solid rgba(15, 23, 42, 0.14);
+      border-radius: 10px;
+      box-shadow: 0 14px 35px rgba(0, 0, 0, 0.35);
+      padding: 6px;
+      display: none;
+      flex-direction: column;
+      gap: 2px;
+      z-index: 95010;
+    }
+    #ctx-menu.flip-sub .ctx-submenu {
+      left: auto;
+      right: calc(100% - 2px);
+    }
+    @media (hover: hover) {
+      .ctx-item.has-sub:hover > .ctx-submenu { display: flex; }
+    }
+    .ctx-item.has-sub.sub-open > .ctx-submenu { display: flex; }
+
+    @media (max-width: 600px) {
+      .ctx-submenu {
+        position: static;
+        width: 100%;
+        margin-top: 6px;
+        box-shadow: none;
+        background: rgba(15, 23, 42, 0.05);
+        border: none;
+      }
+      .ctx-item.has-sub:hover > .ctx-submenu { display: none; }
+      .ctx-item.has-sub.sub-open > .ctx-submenu { display: flex; }
+    }
+
+    /* Toast Notifikasi Desktop */
+    #desktop-toast {
+      position: fixed;
+      bottom: 60px;
+      left: 50%;
+      transform: translateX(-50%) translateY(8px);
+      max-width: calc(100vw - 24px);
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid rgba(56, 189, 248, 0.45);
+      color: #f8fafc;
+      padding: 9px 14px;
+      border-radius: 10px;
+      font-size: 12.5px;
+      text-align: center;
+      box-shadow: 0 10px 28px rgba(0, 0, 0, 0.45);
+      z-index: 90000;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.2s, transform 0.2s;
+    }
+    #desktop-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
 
     /* Floating Window */
     .window {
@@ -163,8 +310,10 @@
       display: flex;
       flex-direction: column;
       overflow: hidden;
-      min-width: 320px;
-      min-height: 220px;
+      min-width: 280px;
+      min-height: 200px;
+      max-width: 100vw;
+      max-height: calc(100dvh - var(--taskbar-h));
       resize: both;
     }
 
@@ -172,15 +321,18 @@
       top: 0 !important;
       left: 0 !important;
       width: 100vw !important;
-      height: calc(100vh - 48px) !important;
+      height: calc(100dvh - var(--taskbar-h)) !important;
       border-radius: 0;
+      border-left: none;
+      border-right: none;
+      border-top: none;
       resize: none;
     }
 
     .window.minimized { display: none; }
 
     .win-header {
-      height: 36px;
+      height: 38px;
       background: var(--win-header);
       padding: 0 10px;
       display: flex;
@@ -188,38 +340,59 @@
       justify-content: space-between;
       cursor: grab;
       border-bottom: 1px solid var(--border);
+      touch-action: none;
+      flex-shrink: 0;
     }
 
     .win-header:active { cursor: grabbing; }
-    .win-title { font-size: 13px; font-weight: 600; display: flex; align-items: center; gap: 8px; }
+    .win-title {
+      font-size: 13px;
+      font-weight: 600;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
 
-    .win-controls { display: flex; gap: 6px; }
+    .win-controls { display: flex; gap: 6px; flex-shrink: 0; }
     .win-btn {
-      width: 24px;
-      height: 24px;
+      width: 28px;
+      height: 28px;
       border: none;
       border-radius: 6px;
       background: rgba(255, 255, 255, 0.08);
       color: var(--text);
       cursor: pointer;
-      font-size: 13px;
+      font-size: 14px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
     }
     .win-btn:hover { background: rgba(255, 255, 255, 0.2); }
     .win-btn.close:hover { background: #ef4444; }
 
-    .win-body { flex: 1; background: #0f172a; position: relative; }
+    .win-body {
+      flex: 1;
+      background: #0f172a;
+      position: relative;
+      overflow: auto;
+      -webkit-overflow-scrolling: touch;
+    }
     .win-body iframe { width: 100%; height: 100%; border: none; display: block; }
 
     body.dragging iframe { pointer-events: none; }
 
-    /* Start Menu (Muncul di Tengah Atas Taskbar) */
+    /* Start Menu */
     #start-menu {
       position: fixed;
-      bottom: 58px;
+      bottom: 56px;
       left: 50%;
       transform: translateX(-50%);
-      width: 340px;
-      max-width: calc(100vw - 24px);
+      width: 380px;
+      max-width: calc(100vw - 16px);
+      max-height: calc(100dvh - 70px);
       background: rgba(244, 247, 252, 0.96);
       backdrop-filter: blur(20px);
       border: 1px solid rgba(15, 23, 42, 0.14);
@@ -239,16 +412,18 @@
       background: #ffffff;
       border: 1px solid rgba(15, 23, 42, 0.15);
       color: #0f172a;
-      padding: 8px 12px;
+      padding: 9px 14px;
       border-radius: 999px;
-      font-size: 13px;
+      font-size: 13.5px;
       outline: none;
       user-select: text;
     }
     #start-search:focus { border-color: #0067c0; }
 
     #start-apps {
-      max-height: 250px;
+      flex: 1;
+      min-height: 120px;
+      max-height: 270px;
       overflow-y: auto;
       display: grid;
       grid-template-columns: repeat(3, 1fr);
@@ -288,7 +463,7 @@
       background: rgba(15, 23, 42, 0.06);
       color: #0f172a;
       border: 1px solid rgba(15, 23, 42, 0.12);
-      padding: 4px 10px;
+      padding: 5px 10px;
       border-radius: 6px;
       font-size: 12px;
       cursor: pointer;
@@ -299,33 +474,49 @@
       background: rgba(239, 68, 68, 0.12);
       color: #b91c1c;
       border: 1px solid rgba(239, 68, 68, 0.28);
-      padding: 4px 10px;
+      padding: 5px 10px;
       border-radius: 6px;
       font-size: 12px;
       cursor: pointer;
     }
     .restart-btn:hover { background: #ef4444; color: #fff; }
 
-    /* Iframe Taskbar Terpisah */
     #taskbar-frame {
       width: 100%;
-      height: 48px;
+      height: var(--taskbar-h);
       border: none;
       display: block;
       z-index: 9999;
       flex-shrink: 0;
     }
+
+    /* Penyesuaian Layar HP & Tablet Kecil */
+    @media (max-width: 640px) {
+      :root {
+        --icon-col: 80px;
+        --icon-row: 88px;
+        --icon-size: 28px;
+      }
+      #desktop {
+        padding: 12px 10px;
+        gap: 8px;
+      }
+      .win-btn {
+        width: 32px;
+        height: 32px;
+      }
+    }
   </style>
 </head>
 <body>
 
-  <!-- Layar Login Sebelum Masuk ke Desktop -->
+  <!-- Layar Login -->
   <div id="login-screen">
     <form class="login-card" id="login-form">
       <div class="login-avatar">🖥️</div>
       <h1>yos</h1>
       <p>Masukkan username & password untuk masuk</p>
-      <input type="text" id="login-user" class="login-field" placeholder="Username" autocomplete="username" required />
+      <input type="text" id="login-user" class="login-field" placeholder="Username" autocapitalize="none" autocomplete="username" required />
       <input type="password" id="login-pass" class="login-field" placeholder="Password" autocomplete="current-password" required />
       <button type="submit" class="login-submit">Masuk</button>
       <div id="login-error"></div>
@@ -333,6 +524,105 @@
   </div>
 
   <main id="desktop"></main>
+
+  <!-- Context Menu Klik Kanan / Tahan Layar Desktop -->
+  <div id="ctx-menu" role="menu">
+    <div class="ctx-item has-sub" data-sub="view">
+      <span class="ctx-ico">⊞</span>
+      <span class="ctx-label">View</span>
+      <span class="ctx-hint">›</span>
+      <div class="ctx-submenu">
+        <div class="ctx-item" data-action="view-large"><span class="ctx-ico" id="chk-large"></span><span class="ctx-label">Large icons</span></div>
+        <div class="ctx-item" data-action="view-medium"><span class="ctx-ico" id="chk-medium">•</span><span class="ctx-label">Medium icons</span></div>
+        <div class="ctx-item" data-action="view-small"><span class="ctx-ico" id="chk-small"></span><span class="ctx-label">Small icons</span></div>
+        <div class="ctx-divider"></div>
+        <div class="ctx-item" data-action="toggle-icons"><span class="ctx-ico" id="chk-show-icons">✓</span><span class="ctx-label">Show desktop icons</span></div>
+      </div>
+    </div>
+
+    <div class="ctx-item has-sub" data-sub="sort">
+      <span class="ctx-ico">⇅</span>
+      <span class="ctx-label">Sort by</span>
+      <span class="ctx-hint">›</span>
+      <div class="ctx-submenu">
+        <div class="ctx-item" data-action="sort-name"><span class="ctx-ico" id="chk-sort-name"></span><span class="ctx-label">Name</span></div>
+        <div class="ctx-item" data-action="sort-type"><span class="ctx-ico" id="chk-sort-type"></span><span class="ctx-label">Item type</span></div>
+        <div class="ctx-item" data-action="sort-default"><span class="ctx-ico" id="chk-sort-default">•</span><span class="ctx-label">Default order</span></div>
+      </div>
+    </div>
+
+    <div class="ctx-item" data-action="refresh">
+      <span class="ctx-ico">↻</span>
+      <span class="ctx-label">Refresh</span>
+    </div>
+
+    <div class="ctx-divider"></div>
+
+    <div class="ctx-item disabled" id="ctx-undo-rename" data-action="undo-rename">
+      <span class="ctx-ico">↩</span>
+      <span class="ctx-label">Undo Rename</span>
+      <span class="ctx-hint">Ctrl+Z</span>
+    </div>
+
+    <div class="ctx-item has-sub" data-sub="new">
+      <span class="ctx-ico">⊕</span>
+      <span class="ctx-label">New</span>
+      <span class="ctx-hint">›</span>
+      <div class="ctx-submenu">
+        <div class="ctx-item" data-action="new-folder"><span class="ctx-ico">📁</span><span class="ctx-label">Folder</span></div>
+        <div class="ctx-item" data-action="new-shortcut"><span class="ctx-ico">🔗</span><span class="ctx-label">Shortcut (.exe / URL)</span></div>
+        <div class="ctx-item" data-action="new-text"><span class="ctx-ico">📄</span><span class="ctx-label">Text Document</span></div>
+      </div>
+    </div>
+
+    <div class="ctx-divider"></div>
+
+    <div class="ctx-item" data-action="explore-bg">
+      <span class="ctx-ico">🖼️</span>
+      <span class="ctx-label">Explore background</span>
+    </div>
+
+    <div class="ctx-item" data-action="next-bg">
+      <span class="ctx-ico">⏭️</span>
+      <span class="ctx-label">Next background</span>
+    </div>
+
+    <div class="ctx-item" data-action="display-settings">
+      <span class="ctx-ico">🖥️</span>
+      <span class="ctx-label">Display settings</span>
+    </div>
+
+    <div class="ctx-item" data-action="personalize">
+      <span class="ctx-ico">🖌️</span>
+      <span class="ctx-label">Personalize</span>
+    </div>
+
+    <div class="ctx-divider"></div>
+
+    <div class="ctx-item" data-action="open-terminal">
+      <span class="ctx-ico">>_</span>
+      <span class="ctx-label">Open in Terminal</span>
+    </div>
+
+    <div class="ctx-divider"></div>
+
+    <div class="ctx-item" id="ctx-more-btn" data-action="more-options">
+      <span class="ctx-ico">⧉</span>
+      <span class="ctx-label" id="ctx-more-label">Show more options</span>
+    </div>
+
+    <div class="ctx-item extra-opt" data-action="rename-selected">
+      <span class="ctx-ico">✏️</span>
+      <span class="ctx-label">Rename selected icon</span>
+      <span class="ctx-hint">F2</span>
+    </div>
+    <div class="ctx-item extra-opt" data-action="lock-os">
+      <span class="ctx-ico">🔒</span>
+      <span class="ctx-label">Lock yos</span>
+    </div>
+  </div>
+
+  <div id="desktop-toast"></div>
 
   <div id="start-menu">
     <input type="text" id="start-search" placeholder="Cari aplikasi .exe..." autocomplete="off" />
@@ -354,14 +644,42 @@
       password: "yuditif"
     };
 
+    const GITHUB_REPO = "";
+
+    const CORE_APPS = [
+      { id: "file-explorer", name: "FileExplorer.exe", icon: "📁", url: "Tools/file-explorer.html", width: 680, height: 440 },
+      { id: "browser", name: "Browser.exe", icon: "🌐", url: "Tools/browser.html", width: 920, height: 580 },
+      { id: "dos-runner", name: "DosRunner.exe", icon: "🖥️", url: "Tools/exe-runner.html", width: 840, height: 560 },
+      { id: "win32-runner", name: "Win32Runner.exe", icon: "🪟", url: "Tools/win32-runner.html", width: 880, height: 600 }
+    ];
+
+    const WALLPAPERS = [
+      { name: "Windows Bloom Blue", desc: "Latar bawaan biru gradien yos", css: "radial-gradient(circle at top right, #1e3a8a, #0f172a 60%)" },
+      { name: "Emerald Aurora", desc: "Gradien hijau zamrud malam", css: "radial-gradient(circle at 20% 20%, #065f46, #020617 70%)" },
+      { name: "Midnight Violet", desc: "Nuansa ungu gelap elegan", css: "radial-gradient(circle at top left, #4c1d95, #090d16 68%)" },
+      { name: "Sunset Ember", desc: "Gradien merah hangat & slate", css: "radial-gradient(circle at bottom right, #7f1d1d, #0f172a 65%)" },
+      { name: "Cyber Teal", desc: "Biru kehijauan terang", css: "linear-gradient(135deg, #0f172a 0%, #0e7490 50%, #1e293b 100%)" }
+    ];
+
     const loginScreen = document.getElementById("login-screen");
     const loginForm = document.getElementById("login-form");
     const loginUser = document.getElementById("login-user");
     const loginPass = document.getElementById("login-pass");
     const loginError = document.getElementById("login-error");
 
+    function getAuth() {
+      try { return sessionStorage.getItem("yos_auth") === "1"; } catch (_) { return false; }
+    }
+
+    function setAuth(val) {
+      try {
+        if (val) sessionStorage.setItem("yos_auth", "1");
+        else sessionStorage.removeItem("yos_auth");
+      } catch (_) {}
+    }
+
     function checkSession() {
-      if (sessionStorage.getItem("yos_auth") === "1") {
+      if (getAuth()) {
         loginScreen.classList.add("hidden");
       } else {
         loginScreen.classList.remove("hidden");
@@ -371,11 +689,14 @@
 
     loginForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      if (loginUser.value.trim() === AUTH_CONFIG.username && loginPass.value === AUTH_CONFIG.password) {
-        sessionStorage.setItem("yos_auth", "1");
+      const inputUser = loginUser.value.trim().toLowerCase();
+      const inputPass = loginPass.value.trim();
+
+      if (inputUser === AUTH_CONFIG.username.toLowerCase() && inputPass === AUTH_CONFIG.password) {
         loginError.textContent = "";
         loginPass.value = "";
         loginScreen.classList.add("hidden");
+        setAuth(true);
       } else {
         loginError.textContent = "Username atau password salah.";
         loginForm.classList.remove("shake");
@@ -386,26 +707,52 @@
       }
     });
 
-    const FALLBACK_APPS = [
-      { id: "file-explorer", name: "FileExplorer.exe", icon: "📁", url: "Tools/file-explorer.html", width: 680, height: 440 },
-      { id: "dos-runner", name: "DosRunner.exe", icon: "🖥️", url: "Tools/exe-runner.html", width: 840, height: 560 }
-    ];
-
     const desktop = document.getElementById("desktop");
     const startMenu = document.getElementById("start-menu");
     const startSearch = document.getElementById("start-search");
     const startApps = document.getElementById("start-apps");
     const taskbarFrame = document.getElementById("taskbar-frame");
+    const ctxMenu = document.getElementById("ctx-menu");
+    const toastEl = document.getElementById("desktop-toast");
 
-    let registeredApps = FALLBACK_APPS;
+    let registeredApps = [...CORE_APPS];
     let topZ = 10;
     let activeWindowId = null;
+    let selectedAppId = null;
+    let currentSort = "default";
+    let showIcons = true;
+    let bgIndex = Number(localStorage.getItem("yos_bg_idx") || 0) % WALLPAPERS.length;
+    let customShortcuts = JSON.parse(localStorage.getItem("yos_custom_apps") || "[]");
+    let customNames = JSON.parse(localStorage.getItem("yos_custom_names") || "{}");
+    let renameHistory = [];
+    let longPressTriggered = false;
     const openWindows = new Map();
 
+    const isTouchDevice = () => window.matchMedia("(pointer: coarse)").matches || "ontouchstart" in window;
+
+    let toastTimer = null;
+    function showToast(msg) {
+      toastEl.textContent = msg;
+      toastEl.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
+    }
+
+    function applyWallpaper(idx) {
+      bgIndex = ((idx % WALLPAPERS.length) + WALLPAPERS.length) % WALLPAPERS.length;
+      localStorage.setItem("yos_bg_idx", String(bgIndex));
+      document.documentElement.style.setProperty("--wallpaper", WALLPAPERS[bgIndex].css);
+    }
+    applyWallpaper(bgIndex);
+
+    const savedAccent = localStorage.getItem("yos_accent");
+    if (savedAccent) document.documentElement.style.setProperty("--accent", savedAccent);
+
     document.getElementById("lock-btn").onclick = () => {
-      sessionStorage.removeItem("yos_auth");
+      setAuth(false);
       startMenu.classList.remove("open");
-      checkSession();
+      loginScreen.classList.remove("hidden");
+      setTimeout(() => loginUser.focus(), 50);
     };
 
     function syncTaskbar() {
@@ -417,35 +764,191 @@
       }));
       taskbarFrame.contentWindow.postMessage({
         type: "yos:sync-state",
-        apps: registeredApps,
+        apps: getSortedApps(),
         windows
       }, "*");
     }
 
-    async function initDesktop() {
+    function detectGitHubRepo() {
+      if (GITHUB_REPO && GITHUB_REPO.includes("/")) return GITHUB_REPO;
+      const host = window.location.hostname;
+      if (host.endsWith(".github.io")) {
+        const owner = host.split(".")[0];
+        const seg = window.location.pathname.split("/").filter(Boolean)[0];
+        return `${owner}/${seg || host}`;
+      }
+      return null;
+    }
+
+    async function detectExeUrl(fileName) {
+      const relPath = `programs/${fileName}`;
       try {
-        const res = await fetch("apps.json");
-        if (res.ok) registeredApps = await res.json();
+        const res = await fetch(relPath, { headers: { Range: "bytes=0-1023" } });
+        if (res.ok) {
+          const buf = await res.arrayBuffer();
+          const view = new DataView(buf);
+          if (buf.byteLength >= 64 && view.getUint16(0, true) === 0x5A4D) {
+            const peOffset = view.getUint32(0x3C, true);
+            if (peOffset > 0 && peOffset + 4 <= buf.byteLength && view.getUint32(peOffset, true) === 0x00004550) {
+              return `Tools/win32-runner.html?run=../programs/${fileName}`;
+            }
+            return `Tools/exe-runner.html?run=../programs/${fileName}`;
+          }
+        }
+      } catch (_) {}
+      return `Tools/win32-runner.html?run=../programs/${fileName}`;
+    }
+
+    async function autoDiscoverFromGitHub(currentApps) {
+      const repo = detectGitHubRepo();
+      if (!repo) return currentApps;
+
+      const list = [...currentApps];
+      const hasUrl = (target) => list.some((a) => (a.url || "").toLowerCase().includes(target.toLowerCase()));
+
+      try {
+        const res = await fetch(`https://api.github.com/repos/${repo}/contents/programs`);
+        if (res.ok) {
+          const files = await res.json();
+          if (Array.isArray(files)) {
+            for (const f of files) {
+              if (f.type !== "file" || f.name.startsWith(".")) continue;
+              const lower = f.name.toLowerCase();
+              if (!lower.endsWith(".exe") && !lower.endsWith(".zip")) continue;
+              if (hasUrl(`programs/${f.name}`)) continue;
+
+              const runnerUrl = lower.endsWith(".zip")
+                ? `Tools/exe-runner.html?run=../programs/${f.name}`
+                : await detectExeUrl(f.name);
+
+              list.push({
+                id: "prog-" + f.name.replace(/[^a-zA-Z0-9]/g, "-").toLowerCase(),
+                name: f.name,
+                icon: lower.includes("rat") ? "🐀" : "👾",
+                url: runnerUrl,
+                width: 880,
+                height: 600
+              });
+            }
+          }
+        }
       } catch (_) {}
 
-      registeredApps.forEach((app, idx) => {
+      try {
+        const res = await fetch(`https://api.github.com/repos/${repo}/contents/Tools`);
+        if (res.ok) {
+          const files = await res.json();
+          if (Array.isArray(files)) {
+            for (const f of files) {
+              if (f.type !== "file" || !f.name.toLowerCase().endsWith(".html")) continue;
+              if (hasUrl(`Tools/${f.name}`)) continue;
+
+              const baseName = f.name.replace(/\.html$/i, "")
+                .split("-")
+                .map((w) => w.charAt(0).toUpperCase() + w.slice(1))
+                .join("") + ".exe";
+
+              list.push({
+                id: "tool-" + f.name.replace(/[^a-zA-Z0-9]/g, "-").toLowerCase(),
+                name: baseName,
+                icon: "🛠️",
+                url: `Tools/${f.name}`,
+                width: 800,
+                height: 540
+              });
+            }
+          }
+        }
+      } catch (_) {}
+
+      return list;
+    }
+
+    function getSortedApps() {
+      const list = registeredApps.map((app) => ({
+        ...app,
+        name: customNames[app.id] || app.name
+      }));
+      if (currentSort === "name") {
+        list.sort((a, b) => a.name.localeCompare(b.name));
+      } else if (currentSort === "type") {
+        list.sort((a, b) => (a.url || "").localeCompare(b.url || ""));
+      }
+      return list;
+    }
+
+    function renderDesktopIcons() {
+      desktop.innerHTML = "";
+      const list = getSortedApps();
+      list.forEach((app, idx) => {
         const el = document.createElement("div");
-        el.className = "desktop-icon";
-        el.title = "Klik dua kali untuk menjalankan";
+        el.className = "desktop-icon" + (app.id === selectedAppId ? " selected" : "");
+        el.dataset.appId = app.id;
+        el.title = isTouchDevice() ? "Ketuk untuk membuka • Tahan untuk opsi" : "Klik dua kali untuk menjalankan";
         el.innerHTML = `<div class="ico">${app.icon || "📦"}</div><div class="label">${app.name}</div>`;
-        el.ondblclick = () => launchApp(app, idx);
-        el.ontouchend = (e) => { e.preventDefault(); launchApp(app, idx); };
+
+        el.onclick = (e) => {
+          e.stopPropagation();
+          if (longPressTriggered) {
+            longPressTriggered = false;
+            return;
+          }
+          selectedAppId = app.id;
+          renderDesktopIcons();
+          if (isTouchDevice()) {
+            launchApp(app, idx);
+          }
+        };
+
+        el.ondblclick = () => {
+          if (!isTouchDevice()) launchApp(app, idx);
+        };
+
         desktop.appendChild(el);
       });
+    }
 
+    async function initDesktop() {
+      let merged = [...CORE_APPS];
+
+      try {
+        const res = await fetch("apps.json?v=" + Date.now());
+        if (res.ok) {
+          const jsonApps = await res.json();
+          if (Array.isArray(jsonApps)) {
+            jsonApps.forEach((item) => {
+              const idx = merged.findIndex((a) => a.id === item.id || a.url === item.url);
+              if (idx >= 0) merged[idx] = { ...merged[idx], ...item };
+              else merged.push(item);
+            });
+          }
+        }
+      } catch (_) {}
+
+      customShortcuts.forEach((sc) => {
+        if (!merged.some((a) => a.id === sc.id)) merged.push(sc);
+      });
+
+      registeredApps = merged;
+      window.registeredApps = getSortedApps();
+      renderDesktopIcons();
       renderStartApps("");
       syncTaskbar();
+
+      const discovered = await autoDiscoverFromGitHub(registeredApps);
+      if (discovered.length !== registeredApps.length) {
+        registeredApps = discovered;
+        window.registeredApps = getSortedApps();
+        renderDesktopIcons();
+        renderStartApps(startSearch.value);
+        syncTaskbar();
+      }
     }
 
     function renderStartApps(keyword) {
       startApps.innerHTML = "";
       const q = keyword.toLowerCase();
-      registeredApps
+      getSortedApps()
         .filter((a) => a.name.toLowerCase().includes(q))
         .forEach((app, idx) => {
           const btn = document.createElement("button");
@@ -462,7 +965,461 @@
 
     startSearch.oninput = (e) => renderStartApps(e.target.value);
     startMenu.onclick = (e) => e.stopPropagation();
-    document.addEventListener("click", () => startMenu.classList.remove("open"));
+
+    /* === CONTEXT MENU KLIK KANAN & LONG-PRESS HP === */
+    function closeContextMenu() {
+      ctxMenu.classList.remove("open", "expanded", "flip-sub");
+      ctxMenu.querySelectorAll(".sub-open").forEach((el) => el.classList.remove("sub-open"));
+      document.getElementById("ctx-more-label").textContent = "Show more options";
+    }
+
+    function openContextMenuAt(clientX, clientY, targetEl) {
+      startMenu.classList.remove("open");
+
+      const iconEl = targetEl?.closest?.(".desktop-icon");
+      if (iconEl) {
+        selectedAppId = iconEl.dataset.appId;
+        renderDesktopIcons();
+      } else {
+        selectedAppId = null;
+        renderDesktopIcons();
+      }
+
+      const undoBtn = document.getElementById("ctx-undo-rename");
+      undoBtn.classList.toggle("disabled", renameHistory.length === 0);
+
+      ctxMenu.classList.remove("expanded", "flip-sub");
+      document.getElementById("ctx-more-label").textContent = "Show more options";
+      ctxMenu.classList.add("open");
+
+      const menuW = Math.min(248, window.innerWidth - 16);
+      const menuH = ctxMenu.offsetHeight || 390;
+      const maxX = Math.max(8, window.innerWidth - menuW - 8);
+      const maxY = Math.max(8, window.innerHeight - 48 - menuH - 8);
+
+      const posX = Math.max(8, Math.min(clientX, maxX));
+      const posY = Math.max(8, Math.min(clientY, maxY));
+
+      ctxMenu.style.left = `${posX}px`;
+      ctxMenu.style.top = `${posY}px`;
+
+      if (posX + menuW + 210 > window.innerWidth) {
+        ctxMenu.classList.add("flip-sub");
+      }
+    }
+
+    desktop.addEventListener("contextmenu", (e) => {
+      e.preventDefault();
+      e.stopPropagation();
+      openContextMenuAt(e.clientX, e.clientY, e.target);
+    });
+
+    // Long-press 500ms di HP/Tablet untuk membuka menu klik kanan desktop
+    let lpTimer = null;
+    let lpStart = { x: 0, y: 0 };
+
+    desktop.addEventListener("touchstart", (e) => {
+      if (e.touches.length !== 1) return;
+      const t = e.touches[0];
+      lpStart = { x: t.clientX, y: t.clientY };
+      longPressTriggered = false;
+      clearTimeout(lpTimer);
+      lpTimer = setTimeout(() => {
+        longPressTriggered = true;
+        openContextMenuAt(t.clientX, t.clientY, e.target);
+      }, 500);
+    }, { passive: true });
+
+    desktop.addEventListener("touchmove", (e) => {
+      if (!lpTimer || e.touches.length !== 1) return;
+      const t = e.touches[0];
+      if (Math.hypot(t.clientX - lpStart.x, t.clientY - lpStart.y) > 12) {
+        clearTimeout(lpTimer);
+        lpTimer = null;
+      }
+    }, { passive: true });
+
+    desktop.addEventListener("touchend", () => {
+      clearTimeout(lpTimer);
+      lpTimer = null;
+    });
+
+    ctxMenu.addEventListener("click", (e) => {
+      e.stopPropagation();
+      const subParent = e.target.closest(".ctx-item.has-sub");
+      if (subParent && !e.target.closest(".ctx-submenu")) {
+        ctxMenu.querySelectorAll(".has-sub").forEach((el) => {
+          if (el !== subParent) el.classList.remove("sub-open");
+        });
+        subParent.classList.toggle("sub-open");
+        return;
+      }
+
+      const item = e.target.closest("[data-action]");
+      if (!item) return;
+      const action = item.dataset.action;
+
+      if (action === "more-options") {
+        const expanded = ctxMenu.classList.toggle("expanded");
+        document.getElementById("ctx-more-label").textContent = expanded ? "Show fewer options" : "Show more options";
+        return;
+      }
+
+      closeContextMenu();
+      handleDesktopAction(action);
+    });
+
+    function setIconSize(size) {
+      const map = {
+        large: ["110px", "114px", "38px"],
+        medium: ["88px", "94px", "30px"],
+        small: ["74px", "78px", "22px"]
+      };
+      const [col, row, ico] = map[size];
+      document.documentElement.style.setProperty("--icon-col", col);
+      document.documentElement.style.setProperty("--icon-row", row);
+      document.documentElement.style.setProperty("--icon-size", ico);
+
+      document.getElementById("chk-large").textContent = size === "large" ? "•" : "";
+      document.getElementById("chk-medium").textContent = size === "medium" ? "•" : "";
+      document.getElementById("chk-small").textContent = size === "small" ? "•" : "";
+    }
+
+    function setSortMode(mode) {
+      currentSort = mode;
+      document.getElementById("chk-sort-name").textContent = mode === "name" ? "•" : "";
+      document.getElementById("chk-sort-type").textContent = mode === "type" ? "•" : "";
+      document.getElementById("chk-sort-default").textContent = mode === "default" ? "•" : "";
+      renderDesktopIcons();
+      renderStartApps(startSearch.value);
+    }
+
+    function renameDesktopIcon(appId) {
+      const target = registeredApps.find((a) => a.id === appId);
+      if (!target) {
+        showToast("Pilih satu ikon di desktop terlebih dahulu untuk mengganti nama.");
+        return;
+      }
+      const oldName = customNames[appId] || target.name;
+      const nextName = prompt("Masukkan nama baru untuk ikon:", oldName);
+      if (!nextName || !nextName.trim() || nextName.trim() === oldName) return;
+
+      renameHistory.push({ appId, oldName, newName: nextName.trim() });
+      customNames[appId] = nextName.trim();
+      localStorage.setItem("yos_custom_names", JSON.stringify(customNames));
+      renderDesktopIcons();
+      renderStartApps(startSearch.value);
+      syncTaskbar();
+      showToast(`Nama diubah menjadi "${nextName.trim()}"`);
+    }
+
+    function undoRename() {
+      const last = renameHistory.pop();
+      if (!last) return;
+      customNames[last.appId] = last.oldName;
+      localStorage.setItem("yos_custom_names", JSON.stringify(customNames));
+      renderDesktopIcons();
+      renderStartApps(startSearch.value);
+      syncTaskbar();
+      showToast(`Undo Rename: kembali ke "${last.oldName}"`);
+    }
+
+    function handleDesktopAction(action) {
+      switch (action) {
+        case "view-large": setIconSize("large"); break;
+        case "view-medium": setIconSize("medium"); break;
+        case "view-small": setIconSize("small"); break;
+        case "toggle-icons":
+          showIcons = !showIcons;
+          desktop.classList.toggle("hide-icons", !showIcons);
+          document.getElementById("chk-show-icons").textContent = showIcons ? "✓" : "";
+          break;
+        case "sort-name": setSortMode("name"); break;
+        case "sort-type": setSortMode("type"); break;
+        case "sort-default": setSortMode("default"); break;
+        case "refresh":
+          desktop.classList.add("refreshing");
+          setTimeout(() => {
+            initDesktop();
+            desktop.classList.remove("refreshing");
+            showToast("Desktop diperbarui");
+          }, 150);
+          break;
+        case "undo-rename":
+          undoRename();
+          break;
+        case "rename-selected":
+          renameDesktopIcon(selectedAppId);
+          break;
+        case "new-folder":
+          launchApp(CORE_APPS[0]);
+          break;
+        case "new-shortcut": {
+          const title = prompt("Nama aplikasi shortcut (contoh: Game.exe):", "AppBaru.exe");
+          if (!title || !title.trim()) return;
+          const targetUrl = prompt("Masukkan path file atau URL:", "Tools/win32-runner.html");
+          if (!targetUrl || !targetUrl.trim()) return;
+          const newApp = {
+            id: "custom-" + Date.now(),
+            name: title.trim(),
+            icon: "📦",
+            url: targetUrl.trim(),
+            width: 860,
+            height: 560
+          };
+          customShortcuts.push(newApp);
+          localStorage.setItem("yos_custom_apps", JSON.stringify(customShortcuts));
+          registeredApps.push(newApp);
+          renderDesktopIcons();
+          renderStartApps(startSearch.value);
+          syncTaskbar();
+          showToast(`Shortcut "${newApp.name}" ditambahkan ke desktop`);
+          break;
+        }
+        case "new-text":
+          openBuiltInWindow("notepad-" + Date.now(), "Notepad.exe — Dokumen Baru.txt", "📝", 560, 400, () => `
+            <div style="display:flex;flex-direction:column;height:100%;background:#0f172a;">
+              <div style="padding:8px 10px;background:#1e293b;border-bottom:1px solid rgba(148,163,184,0.2);display:flex;justify-content:space-between;align-items:center;font-size:12px;">
+                <span>Dokumen Teks</span>
+                <button onclick="const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([this.closest('.win-body').querySelector('textarea').value]));a.download='catatan.txt';a.click();" style="background:#38bdf8;color:#0f172a;border:none;padding:5px 10px;border-radius:5px;font-weight:700;cursor:pointer;">💾 Simpan .TXT</button>
+              </div>
+              <textarea style="flex:1;width:100%;background:#0b1220;color:#f8fafc;border:none;padding:12px;font-family:monospace;font-size:14px;outline:none;resize:none;user-select:text;" placeholder="Ketik catatan di sini..."></textarea>
+            </div>
+          `);
+          break;
+        case "explore-bg":
+          showToast(`Wallpaper aktif: ${WALLPAPERS[bgIndex].name} — ${WALLPAPERS[bgIndex].desc}`);
+          break;
+        case "next-bg":
+          applyWallpaper(bgIndex + 1);
+          showToast(`Background diganti: ${WALLPAPERS[bgIndex].name}`);
+          break;
+        case "display-settings":
+          openBuiltInWindow("display-settings", "Display Settings", "🖥️", 460, 340, () => `
+            <div style="padding:18px;display:flex;flex-direction:column;gap:14px;font-size:13px;color:#e2e8f0;">
+              <h3 style="color:#38bdf8;font-size:16px;">Pengaturan Layar yos</h3>
+              <div>
+                <div style="margin-bottom:6px;color:#94a3b8;">Ukuran Ikon Desktop</div>
+                <div style="display:flex;gap:8px;flex-wrap:wrap;">
+                  <button onclick="window.setIconSize('large')" style="padding:7px 14px;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#fff;cursor:pointer;">Large</button>
+                  <button onclick="window.setIconSize('medium')" style="padding:7px 14px;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#fff;cursor:pointer;">Medium</button>
+                  <button onclick="window.setIconSize('small')" style="padding:7px 14px;border-radius:6px;border:1px solid #334155;background:#1e293b;color:#fff;cursor:pointer;">Small</button>
+                </div>
+              </div>
+              <div>
+                <div style="margin-bottom:6px;color:#94a3b8;">Resolusi Layar Aktif</div>
+                <div style="background:#1e293b;padding:8px 12px;border-radius:8px;font-family:monospace;color:#7dd3fc;">${window.innerWidth} × ${window.innerHeight} px</div>
+              </div>
+            </div>
+          `);
+          break;
+        case "personalize":
+          openBuiltInWindow("personalize", "Personalize", "🖌️", 500, 420, () => `
+            <div style="padding:18px;display:flex;flex-direction:column;gap:14px;font-size:13px;color:#e2e8f0;">
+              <h3 style="color:#38bdf8;font-size:16px;">Personalisasi Tema & Background</h3>
+              <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;">
+                ${WALLPAPERS.map((w, i) => `
+                  <button onclick="window.applyWallpaper(${i})" style="text-align:left;padding:10px;border-radius:8px;border:1px solid rgba(148,163,184,0.25);background:${w.css};color:#fff;cursor:pointer;">
+                    <div style="font-weight:700;font-size:12.5px;">${w.name}</div>
+                    <div style="font-size:11px;opacity:0.85;">${w.desc}</div>
+                  </button>
+                `).join("")}
+              </div>
+              <div>
+                <div style="margin-bottom:6px;color:#94a3b8;">Warna Aksen Sistem</div>
+                <div style="display:flex;gap:10px;flex-wrap:wrap;">
+                  ${["#38bdf8", "#a855f7", "#10b981", "#f59e0b", "#f43f5e"].map((col) => `
+                    <button onclick="document.documentElement.style.setProperty('--accent','${col}');localStorage.setItem('yos_accent','${col}')" style="width:32px;height:32px;border-radius:50%;border:2px solid #fff;background:${col};cursor:pointer;"></button>
+                  `).join("")}
+                </div>
+              </div>
+            </div>
+          `);
+          break;
+        case "open-terminal":
+          openTerminalWindow();
+          break;
+        case "lock-os":
+          document.getElementById("lock-btn").click();
+          break;
+      }
+    }
+
+    window.setIconSize = setIconSize;
+    window.applyWallpaper = applyWallpaper;
+
+    /* === RESPONSIVE WINDOW POSITIONING & TOUCH DRAG === */
+    function fitWindowToViewport(win, desiredW, desiredH, offsetIdx = 0) {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight - 48;
+
+      if (vw <= 768) {
+        win.classList.add("maximized");
+        win.style.width = `${vw}px`;
+        win.style.height = `${vh}px`;
+        win.style.left = "0px";
+        win.style.top = "0px";
+        return;
+      }
+
+      const w = Math.min(desiredW || 760, vw - 24);
+      const h = Math.min(desiredH || 500, vh - 24);
+      const left = Math.max(8, Math.min(40 + (offsetIdx * 24) % 160, vw - w - 8));
+      const top = Math.max(8, Math.min(30 + (offsetIdx * 24) % 120, vh - h - 8));
+
+      win.style.width = `${w}px`;
+      win.style.height = `${h}px`;
+      win.style.left = `${left}px`;
+      win.style.top = `${top}px`;
+    }
+
+    window.addEventListener("resize", () => {
+      const vw = window.innerWidth;
+      const vh = window.innerHeight - 48;
+      openWindows.forEach(({ win }) => {
+        if (win.classList.contains("maximized")) return;
+        const rect = win.getBoundingClientRect();
+        const clampedW = Math.min(rect.width, vw - 12);
+        const clampedH = Math.min(rect.height, vh - 12);
+        win.style.width = `${clampedW}px`;
+        win.style.height = `${clampedH}px`;
+        win.style.left = `${Math.max(0, Math.min(win.offsetLeft, vw - clampedW))}px`;
+        win.style.top = `${Math.max(0, Math.min(win.offsetTop, vh - clampedH))}px`;
+      });
+    });
+
+    function openBuiltInWindow(id, title, icon, width, height, htmlBuilder) {
+      if (openWindows.has(id)) {
+        const existing = openWindows.get(id);
+        existing.win.classList.remove("minimized");
+        focusWindow(id);
+        return;
+      }
+
+      const appMeta = { id, name: title, icon, width, height };
+      if (!registeredApps.some((a) => a.id === id)) {
+        registeredApps.push(appMeta);
+      }
+
+      const win = document.createElement("div");
+      win.className = "window";
+      win.style.zIndex = ++topZ;
+      fitWindowToViewport(win, width, height, 1);
+
+      win.innerHTML = `
+        <div class="win-header">
+          <div class="win-title"><span>${icon}</span><span>${title}</span></div>
+          <div class="win-controls">
+            <button class="win-btn min" title="Minimize">_</button>
+            <button class="win-btn max" title="Maximize">□</button>
+            <button class="win-btn close" title="Close">×</button>
+          </div>
+        </div>
+        <div class="win-body">${htmlBuilder()}</div>
+      `;
+
+      win.addEventListener("mousedown", () => focusWindow(id));
+      win.addEventListener("touchstart", () => focusWindow(id), { passive: true });
+      win.querySelector(".min").onclick = (e) => {
+        e.stopPropagation();
+        win.classList.add("minimized");
+        if (activeWindowId === id) activeWindowId = null;
+        syncTaskbar();
+      };
+      win.querySelector(".max").onclick = (e) => {
+        e.stopPropagation();
+        win.classList.toggle("maximized");
+      };
+      win.querySelector(".close").onclick = (e) => {
+        e.stopPropagation();
+        win.remove();
+        openWindows.delete(id);
+        registeredApps = registeredApps.filter((a) => a.id !== id);
+        if (activeWindowId === id) activeWindowId = null;
+        syncTaskbar();
+      };
+
+      makeDraggable(win, win.querySelector(".win-header"));
+      desktop.appendChild(win);
+      openWindows.set(id, { app: appMeta, win });
+      focusWindow(id);
+    }
+
+    function openTerminalWindow() {
+      const termId = "yos-terminal";
+      openBuiltInWindow(termId, "Terminal.exe — yos", ">_", 640, 400, () => `
+        <div id="term-box" style="height:100%;background:#020617;color:#e2e8f0;font-family:monospace;font-size:13px;padding:12px;display:flex;flex-direction:column;overflow-y:auto;user-select:text;">
+          <div id="term-out" style="white-space:pre-wrap;line-height:1.5;margin-bottom:8px;">yos Web OS [Version 1.0.2026]\nKetik 'help' untuk melihat daftar perintah.\n</div>
+          <form id="term-form" style="display:flex;align-items:center;gap:6px;">
+            <span style="color:#38bdf8;">yuditif@yos:~$</span>
+            <input id="term-in" type="text" autocomplete="off" autocapitalize="none" style="flex:1;min-width:80px;background:transparent;border:none;outline:none;color:#f8fafc;font-family:monospace;font-size:13px;user-select:text;" />
+          </form>
+        </div>
+      `);
+
+      const winObj = openWindows.get(termId);
+      if (!winObj) return;
+      const out = winObj.win.querySelector("#term-out");
+      const form = winObj.win.querySelector("#term-form");
+      const input = winObj.win.querySelector("#term-in");
+      setTimeout(() => input?.focus(), 50);
+
+      form.onsubmit = (e) => {
+        e.preventDefault();
+        const raw = input.value.trim();
+        input.value = "";
+        out.textContent += `\nyuditif@yos:~$ ${raw}\n`;
+        const [cmd, ...args] = raw.split(" ");
+        const c = (cmd || "").toLowerCase();
+
+        if (c === "help") {
+          out.textContent += "Perintah tersedia: help, dir, open [nama], bg, cls, whoami, exit\n";
+        } else if (c === "dir" || c === "ls") {
+          out.textContent += getSortedApps().map((a) => ` - ${a.name}`).join("\n") + "\n";
+        } else if (c === "whoami") {
+          out.textContent += "yuditif (Administrator)\n";
+        } else if (c === "bg") {
+          applyWallpaper(bgIndex + 1);
+          out.textContent += `Wallpaper diganti ke: ${WALLPAPERS[bgIndex].name}\n`;
+        } else if (c === "cls" || c === "clear") {
+          out.textContent = "";
+        } else if (c === "open") {
+          const q = args.join(" ").toLowerCase();
+          const found = getSortedApps().find((a) => a.name.toLowerCase().includes(q));
+          if (found) {
+            launchApp(found);
+            out.textContent += `Menjalankan ${found.name}...\n`;
+          } else {
+            out.textContent += `Aplikasi '${q}' tidak ditemukan.\n`;
+          }
+        } else if (c === "exit") {
+          winObj.win.querySelector(".close").click();
+        } else if (raw) {
+          out.textContent += `'${cmd}' tidak dikenali. Ketik 'help'.\n`;
+        }
+        winObj.win.querySelector("#term-box").scrollTop = 99999;
+      };
+    }
+
+    document.addEventListener("click", () => {
+      startMenu.classList.remove("open");
+      closeContextMenu();
+    });
+
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape") {
+        closeContextMenu();
+        startMenu.classList.remove("open");
+      } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
+        if (!["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName)) {
+          e.preventDefault();
+          undoRename();
+        }
+      } else if (e.key === "F2" && selectedAppId) {
+        e.preventDefault();
+        renameDesktopIcon(selectedAppId);
+      }
+    });
 
     function launchApp(app, offsetIdx = 0) {
       if (openWindows.has(app.id)) {
@@ -474,11 +1431,8 @@
 
       const win = document.createElement("div");
       win.className = "window";
-      win.style.width = `${app.width || 760}px`;
-      win.style.height = `${app.height || 500}px`;
-      win.style.left = `${40 + (offsetIdx * 24) % 160}px`;
-      win.style.top = `${30 + (offsetIdx * 24) % 120}px`;
       win.style.zIndex = ++topZ;
+      fitWindowToViewport(win, app.width, app.height, offsetIdx);
 
       win.innerHTML = `
         <div class="win-header">
@@ -495,6 +1449,7 @@
       `;
 
       win.addEventListener("mousedown", () => focusWindow(app.id));
+      win.addEventListener("touchstart", () => focusWindow(app.id), { passive: true });
 
       win.querySelector(".min").onclick = (e) => {
         e.stopPropagation();
@@ -535,7 +1490,6 @@
       }
     }
 
-    // Menerima perintah dari taskbar.html
     window.addEventListener("message", (e) => {
       const data = e.data;
       if (!data || typeof data !== "object") return;
@@ -543,6 +1497,7 @@
       if (data.type === "yos:taskbar-ready") {
         syncTaskbar();
       } else if (data.type === "yos:toggle-start") {
+        closeContextMenu();
         startMenu.classList.toggle("open");
         if (startMenu.classList.contains("open")) {
           startSearch.value = "";
@@ -550,12 +1505,14 @@
           startSearch.focus();
         }
       } else if (data.type === "yos:search-apps") {
+        closeContextMenu();
         startMenu.classList.add("open");
         startSearch.value = data.query || "";
         renderStartApps(data.query || "");
       } else if (data.type === "yos:taskbar-app-click") {
+        closeContextMenu();
         startMenu.classList.remove("open");
-        const app = registeredApps.find((a) => a.id === data.appId);
+        const app = getSortedApps().find((a) => a.id === data.appId);
         if (!app) return;
 
         if (!openWindows.has(app.id)) {
@@ -576,31 +1533,50 @@
       }
     });
 
+    // Mendukung Drag dengan Mouse maupun Sentuhan Jari (Touch)
     function makeDraggable(win, handle) {
       let dragging = false, startX = 0, startY = 0, origX = 0, origY = 0;
 
-      handle.addEventListener("mousedown", (e) => {
-        if (e.target.closest(".win-controls") || win.classList.contains("maximized")) return;
+      const beginDrag = (clientX, clientY, target) => {
+        if (target.closest(".win-controls") || win.classList.contains("maximized")) return;
         dragging = true;
         document.body.classList.add("dragging");
-        startX = e.clientX;
-        startY = e.clientY;
+        startX = clientX;
+        startY = clientY;
         origX = win.offsetLeft;
         origY = win.offsetTop;
-      });
+      };
 
-      window.addEventListener("mousemove", (e) => {
+      const moveDrag = (clientX, clientY) => {
         if (!dragging) return;
-        win.style.left = `${Math.max(0, origX + (e.clientX - startX))}px`;
-        win.style.top = `${Math.max(0, origY + (e.clientY - startY))}px`;
-      });
+        const maxLeft = Math.max(0, window.innerWidth - 80);
+        const maxTop = Math.max(0, window.innerHeight - 88);
+        win.style.left = `${Math.max(0, Math.min(origX + (clientX - startX), maxLeft))}px`;
+        win.style.top = `${Math.max(0, Math.min(origY + (clientY - startY), maxTop))}px`;
+      };
 
-      window.addEventListener("mouseup", () => {
+      const endDrag = () => {
         if (dragging) {
           dragging = false;
           document.body.classList.remove("dragging");
         }
-      });
+      };
+
+      handle.addEventListener("mousedown", (e) => beginDrag(e.clientX, e.clientY, e.target));
+      window.addEventListener("mousemove", (e) => moveDrag(e.clientX, e.clientY));
+      window.addEventListener("mouseup", endDrag);
+
+      handle.addEventListener("touchstart", (e) => {
+        if (e.touches.length === 1) {
+          beginDrag(e.touches[0].clientX, e.touches[0].clientY, e.target);
+        }
+      }, { passive: true });
+      window.addEventListener("touchmove", (e) => {
+        if (dragging && e.touches.length === 1) {
+          moveDrag(e.touches[0].clientX, e.touches[0].clientY);
+        }
+      }, { passive: true });
+      window.addEventListener("touchend", endDrag);
     }
 
     checkSession();
