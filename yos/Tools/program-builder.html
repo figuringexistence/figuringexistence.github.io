@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ProgramBuilder.exe — yos</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+    }
+    .card {
+      width: 100%;
+      max-width: 460px;
+      background: #1e293b;
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 12px;
+      padding: 22px;
+      display: flex;
+      flex-direction: column;
+      gap: 14px;
+    }
+    h2 { font-size: 18px; color: #38bdf8; }
+    p { font-size: 13px; color: #cbd5e1; line-height: 1.55; }
+    code { background: #0b1220; padding: 2px 6px; border-radius: 4px; color: #7dd3fc; }
+    .btn {
+      background: #38bdf8;
+      color: #0f172a;
+      border: none;
+      padding: 10px 14px;
+      border-radius: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn:hover { background: #7dd3fc; }
+    .note { font-size: 12px; color: #94a3b8; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h2>Generator demo.exe (x86 MZ Binary)</h2>
+    <p>
+      Klik tombol di bawah untuk mengunduh file binary <code>demo.exe</code> asli, lalu pindahkan file tersebut ke dalam folder <code>yos/programs/demo.exe</code>.
+    </p>
+    <button class="btn" id="download-exe">⬇️ Download demo.exe (137 Bytes)</button>
+    <div class="note" id="msg">Siap membuat binary x86 16-bit untuk pengujian DosRunner.exe.</div>
+  </div>
+
+  <script>
+    document.getElementById("download-exe").onclick = () => {
+      // Header MZ DOS (32 byte) + instruksi mesin x86 16-bit
+      const headerAndCode = [
+        0x4D, 0x5A, 0x89, 0x00, 0x01, 0x00, 0x00, 0x00,
+        0x02, 0x00, 0x00, 0x00, 0xFF, 0xFF, 0x00, 0x00,
+        0x00, 0x01, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x1E, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00, 0x00,
+        0x0E, 0x1F, 0xB4, 0x09, 0xBA, 0x12, 0x00, 0xCD,
+        0x21, 0xB4, 0x00, 0xCD, 0x16, 0xB8, 0x00, 0x4C,
+        0xCD, 0x21
+      ];
+
+      const text = "Halo dari yos! Program demo.exe berhasil jalan.\r\nTekan tombol apa saja untuk keluar...$";
+      const textBytes = Array.from(text, (ch) => ch.charCodeAt(0));
+      const binary = new Uint8Array([...headerAndCode, ...textBytes]);
+
+      const blob = new Blob([binary], { type: "application/x-msdownload" });
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(blob);
+      a.download = "demo.exe";
+      a.click();
+      URL.revokeObjectURL(a.href);
+
+      document.getElementById("msg").textContent = "File demo.exe terunduh. Simpan ke folder yos/programs/demo.exe.";
+    };
+  </script>
+</body>
+</html>
