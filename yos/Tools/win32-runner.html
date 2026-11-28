@@ -71,16 +71,17 @@
 
     .guide {
       position: absolute;
-      max-width: 480px;
-      background: rgba(15, 23, 42, 0.94);
+      max-width: 500px;
+      background: rgba(15, 23, 42, 0.95);
       border: 1px solid rgba(148, 163, 184, 0.3);
       border-radius: 10px;
       padding: 18px;
       font-size: 13px;
       line-height: 1.55;
     }
-    .guide h3 { color: #38bdf8; margin-bottom: 6px; font-size: 16px; }
+    .guide h3 { color: #38bdf8; margin-bottom: 8px; font-size: 16px; }
     .guide code { background: #1e293b; padding: 2px 5px; border-radius: 4px; color: #7dd3fc; }
+    .warn { color: #fca5a5; margin-top: 8px; font-weight: 600; }
   </style>
 </head>
 <body>
@@ -99,9 +100,9 @@
   <div id="screen_container">
     <div class="guide" id="guide">
       <h3>yos Win32Runner.exe (v86 Static)</h3>
-      <p>
+      <p id="guide-text">
         Klik <b>Boot OS Default</b> untuk menjalankan image OS di <code>emu/os.img</code>, atau klik <b>Muat .IMG / .ISO</b> dari perangkatmu.<br><br>
-        Jika dijalankan lewat parameter <code>?run=../programs/nama.exe</code>, file <code>.exe</code> (≤ 1,4 MB) otomatis dipasang di drive floppy <b><code>A:\</code></b> di dalam OS.
+        Program 32-bit yang dijalankan lewat <code>?run=../programs/nama.exe</code> (≤ 1,4 MB) otomatis dipasang ke drive floppy <b><code>A:\</code></b> di dalam OS.
       </p>
     </div>
     <div id="text_screen"></div>
@@ -111,17 +112,38 @@
   <script>
     const statusEl = document.getElementById("status");
     const guideEl = document.getElementById("guide");
+    const guideText = document.getElementById("guide-text");
     let emulator = null;
+
+    // Deteksi arsitektur header MZ / PE pada file .exe
+    function detectExeArch(arrayBuffer) {
+      if (arrayBuffer.byteLength < 64) return { type: "UNKNOWN", label: "Bukan file .exe valid" };
+      const view = new DataView(arrayBuffer);
+
+      // Cek signature "MZ" (0x5A4D)
+      if (view.getUint16(0, true) !== 0x5A4D) {
+        return { type: "UNKNOWN", label: "Header MZ tidak ditemukan" };
+      }
+
+      const peOffset = view.getUint32(0x3C, true);
+      if (peOffset > 0 && peOffset + 6 <= arrayBuffer.byteLength && view.getUint32(peOffset, true) === 0x00004550) {
+        const machine = view.getUint16(peOffset + 4, true);
+        if (machine === 0x014C) return { type: "WIN32", label: "Windows 32-bit (x86 PE)" };
+        if (machine === 0x8664) return { type: "WIN64", label: "Windows 64-bit (x64 PE32+)" };
+        return { type: "PE_OTHER", label: `Windows PE (0x${machine.toString(16)})` };
+      }
+
+      return { type: "DOS16", label: "MS-DOS 16-bit (MZ)" };
+    }
 
     // Membuat image Floppy FAT12 (1.44 MB) di memori berisi file .exe
     function buildFloppyWithExe(fileName, arrayBuffer) {
       const MAX_BYTES = 2847 * 512; // ~1.45 MB
       if (arrayBuffer.byteLength > MAX_BYTES) return null;
 
-      const img = new Uint8Array(1474560); // 2880 sektor * 512 byte
+      const img = new Uint8Array(1474560);
       const view = new DataView(img.buffer);
 
-      // Boot Sector FAT12 standar
       img.set([0xEB, 0x3C, 0x90], 0);
       img.set(Array.from("MSDOS5.0", c => c.charCodeAt(0)), 3);
       view.setUint16(11, 512, true);
@@ -141,20 +163,17 @@
       img[510] = 0x55;
       img[511] = 0xAA;
 
-      // Format nama file ke 8.3 DOS (contoh: RAT.EXE -> "RAT     EXE")
       const clean = fileName.toUpperCase().replace(/[^A-Z0-9._-]/g, "_");
       const dotIdx = clean.lastIndexOf(".");
       const base = (dotIdx > 0 ? clean.slice(0, dotIdx) : clean).padEnd(8, " ").slice(0, 8);
       const ext = (dotIdx > 0 ? clean.slice(dotIdx + 1) : "EXE").padEnd(3, " ").slice(0, 3);
 
-      // Entri Root Directory di sektor 19 (offset 19 * 512 = 9728)
       const rootOffset = 19 * 512;
       img.set(Array.from(base + ext, c => c.charCodeAt(0)), rootOffset);
-      img[rootOffset + 11] = 0x20; // Archive attribute
-      view.setUint16(rootOffset + 26, 2, true); // Start cluster = 2
+      img[rootOffset + 11] = 0x20;
+      view.setUint16(rootOffset + 26, 2, true);
       view.setUint32(rootOffset + 28, arrayBuffer.byteLength, true);
 
-      // Isi FAT1 (sektor 1) dan FAT2 (sektor 10)
       const clusters = Math.max(1, Math.ceil(arrayBuffer.byteLength / 512));
       for (const fatStart of [1 * 512, 10 * 512]) {
         img[fatStart] = 0xF0;
@@ -175,7 +194,6 @@
         }
       }
 
-      // Salin isi file .exe mulai dari sektor 33 (cluster 2)
       img.set(new Uint8Array(arrayBuffer), 33 * 512);
       return { buffer: img.buffer, dosName: `${base.trim()}.${ext.trim()}` };
     }
@@ -186,31 +204,44 @@
       if (!runPath) return null;
 
       const fileName = runPath.split("/").pop() || "APP.EXE";
-      statusEl.textContent = `Menyiapkan ${fileName} ke drive A:\\...`;
+      statusEl.textContent = `Memeriksa arsitektur ${fileName}...`;
+
       const res = await fetch(runPath);
       if (!res.ok) throw new Error(`File ${fileName} tidak ditemukan (${res.status})`);
       const buf = await res.arrayBuffer();
+      const arch = detectExeArch(buf);
+
+      if (arch.type === "WIN64") {
+        throw new Error(`${fileName} adalah aplikasi ${arch.label}. Emulator static v86 hanya mendukung x86 32-bit.`);
+      }
+      if (arch.type === "DOS16") {
+        throw new Error(`${fileName} adalah program ${arch.label}. Jalankan melalui DosRunner.exe.`);
+      }
+
       const floppy = buildFloppyWithExe(fileName, buf);
-      if (!floppy) throw new Error(`${fileName} > 1,4 MB; masukkan langsung ke dalam os.img.`);
-      return floppy;
+      if (!floppy) throw new Error(`${fileName} (${arch.label}) > 1,4 MB; masukkan langsung ke dalam emu/os.img.`);
+      return { ...floppy, archLabel: arch.label };
     }
 
     async function startVM(diskConfig) {
+      let floppyInfo = null;
+      try {
+        floppyInfo = await getInjectedFloppy();
+      } catch (err) {
+        statusEl.textContent = "Tidak dapat menjalankan file";
+        guideEl.style.display = "block";
+        guideText.innerHTML = `<div class="warn">${err.message}</div>`;
+        return;
+      }
+
       if (typeof V86 === "undefined" && typeof V86Starter === "undefined") {
-        statusEl.textContent = "Error: File emu/libv86.js belum ada di folder emu/.";
+        statusEl.textContent = "Error: Aset emu/libv86.js belum lengkap";
+        guideEl.style.display = "block";
+        guideText.innerHTML = `<div class="warn">File <code>emu/libv86.js</code> belum ditemukan. Unduh rilis <code>v86</code> dan taruh <code>libv86.js</code>, <code>v86.wasm</code>, <code>seabios.bin</code>, <code>vgabios.bin</code>, serta <code>os.img</code> ke folder <code>yos/emu/</code>.</div>`;
         return;
       }
 
       guideEl.style.display = "none";
-      let floppyInfo = null;
-
-      try {
-        floppyInfo = await getInjectedFloppy();
-      } catch (err) {
-        statusEl.textContent = err.message;
-        return;
-      }
-
       statusEl.textContent = "Memulai mesin virtual x86...";
       const Engine = window.V86 || window.V86Starter;
 
@@ -233,7 +264,7 @@
 
       emulator.add_listener("emulator-ready", () => {
         statusEl.textContent = floppyInfo
-          ? `VM aktif — buka drive A:\\${floppyInfo.dosName} di dalam OS`
+          ? `${floppyInfo.archLabel} siap — buka drive A:\\${floppyInfo.dosName} di dalam OS`
           : "VM aktif — klik layar untuk mengunci mouse/keyboard";
       });
     }
@@ -253,7 +284,6 @@
       if (emulator) emulator.screen_go_fullscreen();
     };
 
-    // Jika dibuka dengan ?run=..., otomatis mulai boot OS Default
     if (new URLSearchParams(window.location.search).has("run")) {
       startVM({ hda: { url: "../emu/os.img", async: true } });
     }
