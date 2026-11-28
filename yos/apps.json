@@ -8,12 +8,28 @@
     "height": 440
   },
   {
+    "id": "browser",
+    "name": "Browser.exe",
+    "icon": "🌐",
+    "url": "Tools/browser.html",
+    "width": 920,
+    "height": 580
+  },
+  {
     "id": "dos-runner",
     "name": "DosRunner.exe",
     "icon": "🖥️",
     "url": "Tools/exe-runner.html",
     "width": 840,
     "height": 560
+  },
+  {
+    "id": "win32-runner",
+    "name": "Win32Runner.exe",
+    "icon": "🪟",
+    "url": "Tools/win32-runner.html",
+    "width": 880,
+    "height": 600
   },
   {
     "id": "rat-exe",
