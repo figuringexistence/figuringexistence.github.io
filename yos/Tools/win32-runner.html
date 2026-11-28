@@ -4,7 +4,6 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Win32Runner.exe — yos x86 VM</title>
-  <script src="../emu/libv86.js"></script>
   <style>
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -16,7 +15,6 @@
       flex-direction: column;
       overflow: hidden;
     }
-
     .toolbar {
       background: #1e293b;
       border-bottom: 1px solid rgba(148, 163, 184, 0.25);
@@ -27,9 +25,7 @@
       gap: 8px;
       flex-wrap: wrap;
     }
-
     .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
-
     .btn {
       background: #38bdf8;
       color: #0f172a;
@@ -42,10 +38,7 @@
     }
     .btn:hover { background: #7dd3fc; }
     .btn.secondary { background: #334155; color: #f8fafc; }
-    .btn.secondary:hover { background: #475569; }
-
     #status { font-size: 12px; color: #94a3b8; }
-
     #screen_container {
       flex: 1;
       display: flex;
@@ -54,25 +47,14 @@
       background: #000;
       overflow: auto;
       position: relative;
+      padding: 12px;
     }
-
-    #screen_container canvas {
-      max-width: 100%;
-      max-height: 100%;
-      image-rendering: pixelated;
-    }
-
-    #text_screen {
-      white-space: pre;
-      font: 14px monospace;
-      line-height: 14px;
-      color: #e2e8f0;
-    }
-
+    #screen_container canvas { max-width: 100%; max-height: 100%; image-rendering: pixelated; }
     .guide {
       position: absolute;
       max-width: 500px;
-      background: rgba(15, 23, 42, 0.95);
+      width: 100%;
+      background: rgba(15, 23, 42, 0.96);
       border: 1px solid rgba(148, 163, 184, 0.3);
       border-radius: 10px;
       padding: 18px;
@@ -82,10 +64,10 @@
     .guide h3 { color: #38bdf8; margin-bottom: 8px; font-size: 16px; }
     .guide code { background: #1e293b; padding: 2px 5px; border-radius: 4px; color: #7dd3fc; }
     .warn { color: #fca5a5; margin-top: 8px; font-weight: 600; }
+    .ok { color: #86efac; margin-top: 8px; font-weight: 600; }
   </style>
 </head>
 <body>
-
   <div class="toolbar">
     <div class="controls">
       <button class="btn" id="boot-default">▶️ Boot OS Default</button>
@@ -94,15 +76,14 @@
       <button class="btn secondary" id="fullscreen-btn">⛶ Fullscreen</button>
       <button class="btn secondary" onclick="location.reload()">🔄 Reset</button>
     </div>
-    <span id="status">Emulator x86 Win32 siap</span>
+    <span id="status">Memeriksa file...</span>
   </div>
 
   <div id="screen_container">
     <div class="guide" id="guide">
-      <h3>yos Win32Runner.exe (v86 Static)</h3>
+      <h3>yos Win32Runner.exe</h3>
       <p id="guide-text">
-        Klik <b>Boot OS Default</b> untuk menjalankan image OS di <code>emu/os.img</code>, atau klik <b>Muat .IMG / .ISO</b> dari perangkatmu.<br><br>
-        Program 32-bit yang dijalankan lewat <code>?run=../programs/nama.exe</code> (≤ 1,4 MB) otomatis dipasang ke drive floppy <b><code>A:\</code></b> di dalam OS.
+        Klik <b>Muat .IMG / .ISO</b> untuk memilih disk image Windows 95/98 atau ReactOS dari perangkatmu, atau taruh file <code>os.img</code> di folder <code>emu/</code> lalu klik <b>Boot OS Default</b>.
       </p>
     </div>
     <div id="text_screen"></div>
@@ -114,33 +95,46 @@
     const guideEl = document.getElementById("guide");
     const guideText = document.getElementById("guide-text");
     let emulator = null;
+    let pendingFloppy = null;
 
-    // Deteksi arsitektur header MZ / PE pada file .exe
+    const CDN_BASE = "https://copy.sh/v86";
+
+    async function pickAsset(localPath, cdnUrl) {
+      try {
+        const res = await fetch(localPath, { method: "HEAD" });
+        if (res.ok) return localPath;
+      } catch (_) {}
+      return cdnUrl;
+    }
+
+    function loadScript(src) {
+      return new Promise((resolve, reject) => {
+        if (window.V86 || window.V86Starter) return resolve();
+        const s = document.createElement("script");
+        s.src = src;
+        s.onload = resolve;
+        s.onerror = () => reject(new Error("Gagal memuat engine emulator v86"));
+        document.head.appendChild(s);
+      });
+    }
+
     function detectExeArch(arrayBuffer) {
       if (arrayBuffer.byteLength < 64) return { type: "UNKNOWN", label: "Bukan file .exe valid" };
       const view = new DataView(arrayBuffer);
-
-      // Cek signature "MZ" (0x5A4D)
-      if (view.getUint16(0, true) !== 0x5A4D) {
-        return { type: "UNKNOWN", label: "Header MZ tidak ditemukan" };
-      }
+      if (view.getUint16(0, true) !== 0x5A4D) return { type: "UNKNOWN", label: "Header MZ tidak ditemukan" };
 
       const peOffset = view.getUint32(0x3C, true);
       if (peOffset > 0 && peOffset + 6 <= arrayBuffer.byteLength && view.getUint32(peOffset, true) === 0x00004550) {
         const machine = view.getUint16(peOffset + 4, true);
-        if (machine === 0x014C) return { type: "WIN32", label: "Windows 32-bit (x86 PE)" };
-        if (machine === 0x8664) return { type: "WIN64", label: "Windows 64-bit (x64 PE32+)" };
+        if (machine === 0x014C) return { type: "WIN32", label: "Windows 32-bit (x86)" };
+        if (machine === 0x8664) return { type: "WIN64", label: "Windows 64-bit (x64)" };
         return { type: "PE_OTHER", label: `Windows PE (0x${machine.toString(16)})` };
       }
-
-      return { type: "DOS16", label: "MS-DOS 16-bit (MZ)" };
+      return { type: "DOS16", label: "MS-DOS 16-bit" };
     }
 
-    // Membuat image Floppy FAT12 (1.44 MB) di memori berisi file .exe
     function buildFloppyWithExe(fileName, arrayBuffer) {
-      const MAX_BYTES = 2847 * 512; // ~1.45 MB
-      if (arrayBuffer.byteLength > MAX_BYTES) return null;
-
+      if (arrayBuffer.byteLength > 2847 * 512) return null;
       const img = new Uint8Array(1474560);
       const view = new DataView(img.buffer);
 
@@ -179,7 +173,6 @@
         img[fatStart] = 0xF0;
         img[fatStart + 1] = 0xFF;
         img[fatStart + 2] = 0xFF;
-
         for (let i = 0; i < clusters; i++) {
           const c = 2 + i;
           const next = (i === clusters - 1) ? 0xFFF : (c + 1);
@@ -198,78 +191,84 @@
       return { buffer: img.buffer, dosName: `${base.trim()}.${ext.trim()}` };
     }
 
-    async function getInjectedFloppy() {
-      const params = new URLSearchParams(window.location.search);
-      const runPath = params.get("run");
-      if (!runPath) return null;
+    async function inspectTargetExe() {
+      const runPath = new URLSearchParams(window.location.search).get("run");
+      if (!runPath) {
+        statusEl.textContent = "Siap memuat OS Windows x86";
+        return;
+      }
 
       const fileName = runPath.split("/").pop() || "APP.EXE";
-      statusEl.textContent = `Memeriksa arsitektur ${fileName}...`;
+      try {
+        const res = await fetch(runPath);
+        if (!res.ok) throw new Error(`File ${fileName} tidak ditemukan (${res.status})`);
+        const buf = await res.arrayBuffer();
+        const arch = detectExeArch(buf);
 
-      const res = await fetch(runPath);
-      if (!res.ok) throw new Error(`File ${fileName} tidak ditemukan (${res.status})`);
-      const buf = await res.arrayBuffer();
-      const arch = detectExeArch(buf);
+        if (arch.type === "WIN64") {
+          statusEl.textContent = "Tidak didukung di web static (64-bit)";
+          guideText.innerHTML = `<div class="warn">File <code>${fileName}</code> berarsitektur <b>${arch.label}</b>. Web static di GitHub Pages hanya mendukung emulator x86 32-bit; file 64-bit membutuhkan server/VPS Windows + noVNC.</div>`;
+          return;
+        }
 
-      if (arch.type === "WIN64") {
-        throw new Error(`${fileName} adalah aplikasi ${arch.label}. Emulator static v86 hanya mendukung x86 32-bit.`);
+        if (arch.type === "WIN32") {
+          pendingFloppy = buildFloppyWithExe(fileName, buf);
+          statusEl.textContent = `${fileName} (${arch.label}) siap — muat OS untuk menjalankan`;
+          guideText.innerHTML = `<div class="ok">✅ Terdeteksi: <code>${fileName}</code> adalah aplikasi <b>${arch.label}</b>.</div><br>Klik <b>Muat .IMG / .ISO</b> di atas dan pilih image OS Windows 95/98 atau ReactOS. File <code>${fileName}</code> otomatis masuk ke drive <code>A:\\</code> di dalam OS tersebut.`;
+        } else {
+          statusEl.textContent = `Arsitektur: ${arch.label}`;
+          guideText.innerHTML = `<div class="warn">Terdeteksi: <code>${fileName}</code> (${arch.label}).</div>`;
+        }
+      } catch (err) {
+        statusEl.textContent = "Gagal membaca file";
+        guideText.innerHTML = `<div class="warn">${err.message}</div>`;
       }
-      if (arch.type === "DOS16") {
-        throw new Error(`${fileName} adalah program ${arch.label}. Jalankan melalui DosRunner.exe.`);
-      }
-
-      const floppy = buildFloppyWithExe(fileName, buf);
-      if (!floppy) throw new Error(`${fileName} (${arch.label}) > 1,4 MB; masukkan langsung ke dalam emu/os.img.`);
-      return { ...floppy, archLabel: arch.label };
     }
 
     async function startVM(diskConfig) {
-      let floppyInfo = null;
-      try {
-        floppyInfo = await getInjectedFloppy();
-      } catch (err) {
-        statusEl.textContent = "Tidak dapat menjalankan file";
-        guideEl.style.display = "block";
-        guideText.innerHTML = `<div class="warn">${err.message}</div>`;
-        return;
-      }
-
-      if (typeof V86 === "undefined" && typeof V86Starter === "undefined") {
-        statusEl.textContent = "Error: Aset emu/libv86.js belum lengkap";
-        guideEl.style.display = "block";
-        guideText.innerHTML = `<div class="warn">File <code>emu/libv86.js</code> belum ditemukan. Unduh rilis <code>v86</code> dan taruh <code>libv86.js</code>, <code>v86.wasm</code>, <code>seabios.bin</code>, <code>vgabios.bin</code>, serta <code>os.img</code> ke folder <code>yos/emu/</code>.</div>`;
-        return;
-      }
-
       guideEl.style.display = "none";
-      statusEl.textContent = "Memulai mesin virtual x86...";
-      const Engine = window.V86 || window.V86Starter;
+      statusEl.textContent = "Memuat engine v86...";
 
+      const jsUrl = await pickAsset("../emu/libv86.js", `${CDN_BASE}/build/libv86.js`);
+      const wasmUrl = await pickAsset("../emu/v86.wasm", `${CDN_BASE}/build/v86.wasm`);
+      const biosUrl = await pickAsset("../emu/seabios.bin", `${CDN_BASE}/bios/seabios.bin`);
+      const vgaUrl = await pickAsset("../emu/vgabios.bin", `${CDN_BASE}/bios/vgabios.bin`);
+
+      try {
+        await loadScript(jsUrl);
+      } catch (err) {
+        statusEl.textContent = err.message;
+        return;
+      }
+
+      const Engine = window.V86 || window.V86Starter;
       const vmOptions = {
-        wasm_path: "../emu/v86.wasm",
+        wasm_path: wasmUrl,
         memory_size: 256 * 1024 * 1024,
         vga_memory_size: 8 * 1024 * 1024,
         screen_container: document.getElementById("screen_container"),
-        bios: { url: "../emu/seabios.bin" },
-        vga_bios: { url: "../emu/vgabios.bin" },
+        bios: { url: biosUrl },
+        vga_bios: { url: vgaUrl },
         autostart: true,
         ...diskConfig
       };
 
-      if (floppyInfo) {
-        vmOptions.fda = { buffer: floppyInfo.buffer };
-      }
-
+      if (pendingFloppy) vmOptions.fda = { buffer: pendingFloppy.buffer };
       emulator = new Engine(vmOptions);
 
       emulator.add_listener("emulator-ready", () => {
-        statusEl.textContent = floppyInfo
-          ? `${floppyInfo.archLabel} siap — buka drive A:\\${floppyInfo.dosName} di dalam OS`
-          : "VM aktif — klik layar untuk mengunci mouse/keyboard";
+        statusEl.textContent = pendingFloppy
+          ? `OS berjalan — buka My Computer > Drive A:\\${pendingFloppy.dosName}`
+          : "OS berjalan — klik layar untuk mengunci mouse/keyboard";
       });
     }
 
-    document.getElementById("boot-default").onclick = () => {
+    document.getElementById("boot-default").onclick = async () => {
+      const osCheck = await fetch("../emu/os.img", { method: "HEAD" }).catch(() => ({ ok: false }));
+      if (!osCheck.ok) {
+        guideText.innerHTML = `<div class="warn">File <code>emu/os.img</code> belum ada di repository. Gunakan tombol <b>Muat .IMG / .ISO</b> di atas untuk memilih file image OS dari perangkatmu.</div>`;
+        return;
+      }
       startVM({ hda: { url: "../emu/os.img", async: true } });
     };
 
@@ -284,9 +283,7 @@
       if (emulator) emulator.screen_go_fullscreen();
     };
 
-    if (new URLSearchParams(window.location.search).has("run")) {
-      startVM({ hda: { url: "../emu/os.img", async: true } });
-    }
+    inspectTargetExe();
   </script>
 </body>
 </html>
