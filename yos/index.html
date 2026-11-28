@@ -7,7 +7,6 @@
   <style>
     :root {
       --bg: #0f172a;
-      --taskbar: rgba(15, 23, 42, 0.9);
       --win-bg: #1e293b;
       --win-header: #0b1220;
       --border: rgba(148, 163, 184, 0.25);
@@ -173,7 +172,7 @@
       top: 0 !important;
       left: 0 !important;
       width: 100vw !important;
-      height: calc(100vh - 46px) !important;
+      height: calc(100vh - 48px) !important;
       border-radius: 0;
       resize: none;
     }
@@ -213,18 +212,21 @@
 
     body.dragging iframe { pointer-events: none; }
 
-    /* Start Menu */
+    /* Start Menu (Muncul di Tengah Atas Taskbar) */
     #start-menu {
       position: fixed;
-      bottom: 54px;
-      left: 12px;
-      width: 290px;
-      background: rgba(15, 23, 42, 0.96);
-      backdrop-filter: blur(16px);
-      border: 1px solid var(--border);
+      bottom: 58px;
+      left: 50%;
+      transform: translateX(-50%);
+      width: 340px;
+      max-width: calc(100vw - 24px);
+      background: rgba(244, 247, 252, 0.96);
+      backdrop-filter: blur(20px);
+      border: 1px solid rgba(15, 23, 42, 0.14);
       border-radius: 12px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
-      padding: 12px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.45);
+      color: #0f172a;
+      padding: 14px;
       display: none;
       flex-direction: column;
       gap: 10px;
@@ -234,112 +236,85 @@
 
     #start-search {
       width: 100%;
-      background: #1e293b;
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 8px 10px;
-      border-radius: 8px;
+      background: #ffffff;
+      border: 1px solid rgba(15, 23, 42, 0.15);
+      color: #0f172a;
+      padding: 8px 12px;
+      border-radius: 999px;
       font-size: 13px;
       outline: none;
       user-select: text;
     }
-    #start-search:focus { border-color: var(--accent); }
+    #start-search:focus { border-color: #0067c0; }
 
     #start-apps {
-      max-height: 240px;
+      max-height: 250px;
       overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 6px;
     }
 
     .start-app-item {
       background: transparent;
       border: none;
-      color: var(--text);
-      padding: 8px 10px;
+      color: #0f172a;
+      padding: 10px 6px;
       border-radius: 8px;
       display: flex;
+      flex-direction: column;
       align-items: center;
-      gap: 10px;
-      font-size: 13px;
+      gap: 6px;
+      font-size: 12px;
       cursor: pointer;
-      text-align: left;
+      text-align: center;
     }
-    .start-app-item:hover { background: rgba(56, 189, 248, 0.18); }
+    .start-app-item:hover { background: rgba(0, 103, 192, 0.1); }
+    .start-app-item .s-ico { font-size: 24px; }
 
     .start-footer {
-      border-top: 1px solid var(--border);
-      padding-top: 8px;
+      border-top: 1px solid rgba(15, 23, 42, 0.1);
+      padding-top: 10px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       font-size: 12px;
-      color: #94a3b8;
+      color: #475569;
     }
 
     .footer-actions { display: flex; gap: 6px; }
 
     .sys-btn {
-      background: rgba(255, 255, 255, 0.08);
-      color: #cbd5e1;
-      border: 1px solid var(--border);
-      padding: 4px 9px;
+      background: rgba(15, 23, 42, 0.06);
+      color: #0f172a;
+      border: 1px solid rgba(15, 23, 42, 0.12);
+      padding: 4px 10px;
       border-radius: 6px;
       font-size: 12px;
       cursor: pointer;
     }
-    .sys-btn:hover { background: rgba(255, 255, 255, 0.16); color: #fff; }
+    .sys-btn:hover { background: rgba(15, 23, 42, 0.12); }
 
     .restart-btn {
-      background: rgba(239, 68, 68, 0.18);
-      color: #fca5a5;
-      border: 1px solid rgba(239, 68, 68, 0.35);
-      padding: 4px 9px;
+      background: rgba(239, 68, 68, 0.12);
+      color: #b91c1c;
+      border: 1px solid rgba(239, 68, 68, 0.28);
+      padding: 4px 10px;
       border-radius: 6px;
       font-size: 12px;
       cursor: pointer;
     }
     .restart-btn:hover { background: #ef4444; color: #fff; }
 
-    /* Taskbar */
-    #taskbar {
-      height: 46px;
-      background: var(--taskbar);
-      backdrop-filter: blur(12px);
-      border-top: 1px solid var(--border);
-      padding: 0 14px;
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      z-index: 9999;
-    }
-
-    #start-btn {
-      background: var(--accent);
-      color: #0f172a;
+    /* Iframe Taskbar Terpisah */
+    #taskbar-frame {
+      width: 100%;
+      height: 48px;
       border: none;
-      font-weight: 700;
-      padding: 6px 14px;
-      border-radius: 8px;
-      cursor: pointer;
+      display: block;
+      z-index: 9999;
+      flex-shrink: 0;
     }
-    #start-btn:hover { background: #7dd3fc; }
-
-    #task-list { flex: 1; display: flex; gap: 6px; overflow-x: auto; }
-    .task-item {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid var(--border);
-      color: var(--text);
-      padding: 5px 12px;
-      border-radius: 6px;
-      font-size: 12px;
-      cursor: pointer;
-      white-space: nowrap;
-    }
-    .task-item.active { border-color: var(--accent); background: rgba(56, 189, 248, 0.2); }
-
-    #clock { font-size: 12px; color: #cbd5e1; }
   </style>
 </head>
 <body>
@@ -363,7 +338,7 @@
     <input type="text" id="start-search" placeholder="Cari aplikasi .exe..." autocomplete="off" />
     <div id="start-apps"></div>
     <div class="start-footer">
-      <span>yos v1.0</span>
+      <span>yuditif • yos</span>
       <div class="footer-actions">
         <button class="sys-btn" id="lock-btn">🔒 Lock</button>
         <button class="restart-btn" onclick="location.reload()">↻ Restart</button>
@@ -371,11 +346,7 @@
     </div>
   </div>
 
-  <footer id="taskbar">
-    <button id="start-btn">yos</button>
-    <div id="task-list"></div>
-    <div id="clock"></div>
-  </footer>
+  <iframe id="taskbar-frame" src="taskbar.html" title="Taskbar"></iframe>
 
   <script>
     const AUTH_CONFIG = {
@@ -385,7 +356,6 @@
 
     const loginScreen = document.getElementById("login-screen");
     const loginForm = document.getElementById("login-form");
-    const loginCard = loginForm;
     const loginUser = document.getElementById("login-user");
     const loginPass = document.getElementById("login-pass");
     const loginError = document.getElementById("login-error");
@@ -401,29 +371,20 @@
 
     loginForm.addEventListener("submit", (e) => {
       e.preventDefault();
-      const u = loginUser.value.trim();
-      const p = loginPass.value;
-
-      if (u === AUTH_CONFIG.username && p === AUTH_CONFIG.password) {
+      if (loginUser.value.trim() === AUTH_CONFIG.username && loginPass.value === AUTH_CONFIG.password) {
         sessionStorage.setItem("yos_auth", "1");
         loginError.textContent = "";
         loginPass.value = "";
         loginScreen.classList.add("hidden");
       } else {
         loginError.textContent = "Username atau password salah.";
-        loginCard.classList.remove("shake");
-        void loginCard.offsetWidth;
-        loginCard.classList.add("shake");
+        loginForm.classList.remove("shake");
+        void loginForm.offsetWidth;
+        loginForm.classList.add("shake");
         loginPass.value = "";
         loginPass.focus();
       }
     });
-
-    document.getElementById("lock-btn").onclick = () => {
-      sessionStorage.removeItem("yos_auth");
-      startMenu.classList.remove("open");
-      checkSession();
-    };
 
     const FALLBACK_APPS = [
       { id: "file-explorer", name: "FileExplorer.exe", icon: "📁", url: "Tools/file-explorer.html", width: 680, height: 440 },
@@ -431,6 +392,219 @@
     ];
 
     const desktop = document.getElementById("desktop");
-    const taskList = document.getElementById("task-list");
     const startMenu = document.getElementById("start-menu");
-    const startBtn = document.getElementById("start-btn");
+    const startSearch = document.getElementById("start-search");
+    const startApps = document.getElementById("start-apps");
+    const taskbarFrame = document.getElementById("taskbar-frame");
+
+    let registeredApps = FALLBACK_APPS;
+    let topZ = 10;
+    let activeWindowId = null;
+    const openWindows = new Map();
+
+    document.getElementById("lock-btn").onclick = () => {
+      sessionStorage.removeItem("yos_auth");
+      startMenu.classList.remove("open");
+      checkSession();
+    };
+
+    function syncTaskbar() {
+      if (!taskbarFrame.contentWindow) return;
+      const windows = Array.from(openWindows.entries()).map(([id, { win }]) => ({
+        id,
+        focused: id === activeWindowId && !win.classList.contains("minimized"),
+        minimized: win.classList.contains("minimized")
+      }));
+      taskbarFrame.contentWindow.postMessage({
+        type: "yos:sync-state",
+        apps: registeredApps,
+        windows
+      }, "*");
+    }
+
+    async function initDesktop() {
+      try {
+        const res = await fetch("apps.json");
+        if (res.ok) registeredApps = await res.json();
+      } catch (_) {}
+
+      registeredApps.forEach((app, idx) => {
+        const el = document.createElement("div");
+        el.className = "desktop-icon";
+        el.title = "Klik dua kali untuk menjalankan";
+        el.innerHTML = `<div class="ico">${app.icon || "📦"}</div><div class="label">${app.name}</div>`;
+        el.ondblclick = () => launchApp(app, idx);
+        el.ontouchend = (e) => { e.preventDefault(); launchApp(app, idx); };
+        desktop.appendChild(el);
+      });
+
+      renderStartApps("");
+      syncTaskbar();
+    }
+
+    function renderStartApps(keyword) {
+      startApps.innerHTML = "";
+      const q = keyword.toLowerCase();
+      registeredApps
+        .filter((a) => a.name.toLowerCase().includes(q))
+        .forEach((app, idx) => {
+          const btn = document.createElement("button");
+          btn.className = "start-app-item";
+          btn.innerHTML = `<span class="s-ico">${app.icon || "📦"}</span><span>${app.name}</span>`;
+          btn.onclick = () => {
+            startMenu.classList.remove("open");
+            taskbarFrame.contentWindow?.postMessage({ type: "yos:clear-search" }, "*");
+            launchApp(app, idx);
+          };
+          startApps.appendChild(btn);
+        });
+    }
+
+    startSearch.oninput = (e) => renderStartApps(e.target.value);
+    startMenu.onclick = (e) => e.stopPropagation();
+    document.addEventListener("click", () => startMenu.classList.remove("open"));
+
+    function launchApp(app, offsetIdx = 0) {
+      if (openWindows.has(app.id)) {
+        const existing = openWindows.get(app.id);
+        existing.win.classList.remove("minimized");
+        focusWindow(app.id);
+        return;
+      }
+
+      const win = document.createElement("div");
+      win.className = "window";
+      win.style.width = `${app.width || 760}px`;
+      win.style.height = `${app.height || 500}px`;
+      win.style.left = `${40 + (offsetIdx * 24) % 160}px`;
+      win.style.top = `${30 + (offsetIdx * 24) % 120}px`;
+      win.style.zIndex = ++topZ;
+
+      win.innerHTML = `
+        <div class="win-header">
+          <div class="win-title"><span>${app.icon || "📦"}</span><span>${app.name}</span></div>
+          <div class="win-controls">
+            <button class="win-btn min" title="Minimize">_</button>
+            <button class="win-btn max" title="Maximize">□</button>
+            <button class="win-btn close" title="Close">×</button>
+          </div>
+        </div>
+        <div class="win-body">
+          <iframe src="${app.url}" loading="lazy"></iframe>
+        </div>
+      `;
+
+      win.addEventListener("mousedown", () => focusWindow(app.id));
+
+      win.querySelector(".min").onclick = (e) => {
+        e.stopPropagation();
+        win.classList.add("minimized");
+        if (activeWindowId === app.id) activeWindowId = null;
+        syncTaskbar();
+      };
+      win.querySelector(".max").onclick = (e) => {
+        e.stopPropagation();
+        win.classList.toggle("maximized");
+      };
+      win.querySelector(".close").onclick = (e) => {
+        e.stopPropagation();
+        win.remove();
+        openWindows.delete(app.id);
+        if (activeWindowId === app.id) activeWindowId = null;
+        syncTaskbar();
+      };
+
+      makeDraggable(win, win.querySelector(".win-header"));
+
+      desktop.appendChild(win);
+      openWindows.set(app.id, { app, win });
+      focusWindow(app.id);
+    }
+
+    window.launchApp = launchApp;
+
+    function focusWindow(id) {
+      openWindows.forEach(({ win }) => {
+        win.style.zIndex = Math.min(Number(win.style.zIndex), topZ);
+      });
+      const target = openWindows.get(id);
+      if (target) {
+        target.win.style.zIndex = ++topZ;
+        activeWindowId = id;
+        syncTaskbar();
+      }
+    }
+
+    // Menerima perintah dari taskbar.html
+    window.addEventListener("message", (e) => {
+      const data = e.data;
+      if (!data || typeof data !== "object") return;
+
+      if (data.type === "yos:taskbar-ready") {
+        syncTaskbar();
+      } else if (data.type === "yos:toggle-start") {
+        startMenu.classList.toggle("open");
+        if (startMenu.classList.contains("open")) {
+          startSearch.value = "";
+          renderStartApps("");
+          startSearch.focus();
+        }
+      } else if (data.type === "yos:search-apps") {
+        startMenu.classList.add("open");
+        startSearch.value = data.query || "";
+        renderStartApps(data.query || "");
+      } else if (data.type === "yos:taskbar-app-click") {
+        startMenu.classList.remove("open");
+        const app = registeredApps.find((a) => a.id === data.appId);
+        if (!app) return;
+
+        if (!openWindows.has(app.id)) {
+          launchApp(app);
+        } else {
+          const { win } = openWindows.get(app.id);
+          if (win.classList.contains("minimized")) {
+            win.classList.remove("minimized");
+            focusWindow(app.id);
+          } else if (activeWindowId === app.id) {
+            win.classList.add("minimized");
+            activeWindowId = null;
+            syncTaskbar();
+          } else {
+            focusWindow(app.id);
+          }
+        }
+      }
+    });
+
+    function makeDraggable(win, handle) {
+      let dragging = false, startX = 0, startY = 0, origX = 0, origY = 0;
+
+      handle.addEventListener("mousedown", (e) => {
+        if (e.target.closest(".win-controls") || win.classList.contains("maximized")) return;
+        dragging = true;
+        document.body.classList.add("dragging");
+        startX = e.clientX;
+        startY = e.clientY;
+        origX = win.offsetLeft;
+        origY = win.offsetTop;
+      });
+
+      window.addEventListener("mousemove", (e) => {
+        if (!dragging) return;
+        win.style.left = `${Math.max(0, origX + (e.clientX - startX))}px`;
+        win.style.top = `${Math.max(0, origY + (e.clientY - startY))}px`;
+      });
+
+      window.addEventListener("mouseup", () => {
+        if (dragging) {
+          dragging = false;
+          document.body.classList.remove("dragging");
+        }
+      });
+    }
+
+    checkSession();
+    initDesktop();
+  </script>
+</body>
+</html>
