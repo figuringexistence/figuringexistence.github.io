@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Win32Runner.exe — yos x86 VM</title>
+  <script src="../emu/libv86.js"></script>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      font-family: system-ui, -apple-system, sans-serif;
+      background: #020617;
+      color: #f8fafc;
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .toolbar {
+      background: #1e293b;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.25);
+      padding: 8px 12px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .controls { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+
+    .btn {
+      background: #38bdf8;
+      color: #0f172a;
+      border: none;
+      padding: 6px 11px;
+      border-radius: 6px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .btn:hover { background: #7dd3fc; }
+    .btn.secondary { background: #334155; color: #f8fafc; }
+    .btn.secondary:hover { background: #475569; }
+
+    #status { font-size: 12px; color: #94a3b8; }
+
+    #screen_container {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: #000;
+      overflow: auto;
+      position: relative;
+    }
+
+    #screen_container canvas {
+      max-width: 100%;
+      max-height: 100%;
+      image-rendering: pixelated;
+    }
+
+    #text_screen {
+      white-space: pre;
+      font: 14px monospace;
+      line-height: 14px;
+      color: #e2e8f0;
+    }
+
+    .guide {
+      position: absolute;
+      max-width: 480px;
+      background: rgba(15, 23, 42, 0.94);
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      border-radius: 10px;
+      padding: 18px;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    .guide h3 { color: #38bdf8; margin-bottom: 6px; font-size: 16px; }
+    .guide code { background: #1e293b; padding: 2px 5px; border-radius: 4px; color: #7dd3fc; }
+  </style>
+</head>
+<body>
+
+  <div class="toolbar">
+    <div class="controls">
+      <button class="btn" id="boot-default">▶️ Boot OS Default</button>
+      <input type="file" id="img-input" accept=".img,.iso" hidden />
+      <button class="btn secondary" onclick="document.getElementById('img-input').click()">💿 Muat .IMG / .ISO</button>
+      <button class="btn secondary" id="fullscreen-btn">⛶ Fullscreen</button>
+      <button class="btn secondary" onclick="location.reload()">🔄 Reset</button>
+    </div>
+    <span id="status">Emulator x86 Win32 siap</span>
+  </div>
+
+  <div id="screen_container">
+    <div class="guide" id="guide">
+      <h3>yos Win32Runner.exe (v86 Static)</h3>
+      <p>
+        Klik <b>Boot OS Default</b> untuk menjalankan image OS di <code>emu/os.img</code>, atau klik <b>Muat .IMG / .ISO</b> dari perangkatmu.<br><br>
+        Jika dijalankan lewat parameter <code>?run=../programs/nama.exe</code>, file <code>.exe</code> (≤ 1,4 MB) otomatis dipasang di drive floppy <b><code>A:\</code></b> di dalam OS.
+      </p>
+    </div>
+    <div id="text_screen"></div>
+    <canvas style="display: none;"></canvas>
+  </div>
+
+  <script>
+    const statusEl = document.getElementById("status");
+    const guideEl = document.getElementById("guide");
+    let emulator = null;
+
+    // Membuat image Floppy FAT12 (1.44 MB) di memori berisi file .exe
+    function buildFloppyWithExe(fileName, arrayBuffer) {
+      const MAX_BYTES = 2847 * 512; // ~1.45 MB
+      if (arrayBuffer.byteLength > MAX_BYTES) return null;
+
+      const img = new Uint8Array(1474560); // 2880 sektor * 512 byte
+      const view = new DataView(img.buffer);
+
+      // Boot Sector FAT12 standar
+      img.set([0xEB, 0x3C, 0x90], 0);
+      img.set(Array.from("MSDOS5.0", c => c.charCodeAt(0)), 3);
+      view.setUint16(11, 512, true);
+      img[13] = 1;
+      view.setUint16(14, 1, true);
+      img[16] = 2;
+      view.setUint16(17, 224, true);
+      view.setUint16(19, 2880, true);
+      img[21] = 0xF0;
+      view.setUint16(22, 9, true);
+      view.setUint16(24, 18, true);
+      view.setUint16(26, 2, true);
+      img[38] = 0x29;
+      view.setUint32(39, 0x20261128, true);
+      img.set(Array.from("YOS_DISK   ", c => c.charCodeAt(0)), 43);
+      img.set(Array.from("FAT12   ", c => c.charCodeAt(0)), 54);
+      img[510] = 0x55;
+      img[511] = 0xAA;
+
+      // Format nama file ke 8.3 DOS (contoh: RAT.EXE -> "RAT     EXE")
+      const clean = fileName.toUpperCase().replace(/[^A-Z0-9._-]/g, "_");
+      const dotIdx = clean.lastIndexOf(".");
+      const base = (dotIdx > 0 ? clean.slice(0, dotIdx) : clean).padEnd(8, " ").slice(0, 8);
+      const ext = (dotIdx > 0 ? clean.slice(dotIdx + 1) : "EXE").padEnd(3, " ").slice(0, 3);
+
+      // Entri Root Directory di sektor 19 (offset 19 * 512 = 9728)
+      const rootOffset = 19 * 512;
+      img.set(Array.from(base + ext, c => c.charCodeAt(0)), rootOffset);
+      img[rootOffset + 11] = 0x20; // Archive attribute
+      view.setUint16(rootOffset + 26, 2, true); // Start cluster = 2
+      view.setUint32(rootOffset + 28, arrayBuffer.byteLength, true);
+
+      // Isi FAT1 (sektor 1) dan FAT2 (sektor 10)
+      const clusters = Math.max(1, Math.ceil(arrayBuffer.byteLength / 512));
+      for (const fatStart of [1 * 512, 10 * 512]) {
+        img[fatStart] = 0xF0;
+        img[fatStart + 1] = 0xFF;
+        img[fatStart + 2] = 0xFF;
+
+        for (let i = 0; i < clusters; i++) {
+          const c = 2 + i;
+          const next = (i === clusters - 1) ? 0xFFF : (c + 1);
+          const off = fatStart + Math.floor(c * 1.5);
+          if (c % 2 === 0) {
+            img[off] = next & 0xFF;
+            img[off + 1] = (img[off + 1] & 0xF0) | ((next >> 8) & 0x0F);
+          } else {
+            img[off] = (img[off] & 0x0F) | ((next & 0x0F) << 4);
+            img[off + 1] = (next >> 4) & 0xFF;
+          }
+        }
+      }
+
+      // Salin isi file .exe mulai dari sektor 33 (cluster 2)
+      img.set(new Uint8Array(arrayBuffer), 33 * 512);
+      return { buffer: img.buffer, dosName: `${base.trim()}.${ext.trim()}` };
+    }
+
+    async function getInjectedFloppy() {
+      const params = new URLSearchParams(window.location.search);
+      const runPath = params.get("run");
+      if (!runPath) return null;
+
+      const fileName = runPath.split("/").pop() || "APP.EXE";
+      statusEl.textContent = `Menyiapkan ${fileName} ke drive A:\\...`;
+      const res = await fetch(runPath);
+      if (!res.ok) throw new Error(`File ${fileName} tidak ditemukan (${res.status})`);
+      const buf = await res.arrayBuffer();
+      const floppy = buildFloppyWithExe(fileName, buf);
+      if (!floppy) throw new Error(`${fileName} > 1,4 MB; masukkan langsung ke dalam os.img.`);
+      return floppy;
+    }
+
+    async function startVM(diskConfig) {
+      if (typeof V86 === "undefined" && typeof V86Starter === "undefined") {
+        statusEl.textContent = "Error: File emu/libv86.js belum ada di folder emu/.";
+        return;
+      }
+
+      guideEl.style.display = "none";
+      let floppyInfo = null;
+
+      try {
+        floppyInfo = await getInjectedFloppy();
+      } catch (err) {
+        statusEl.textContent = err.message;
+        return;
+      }
+
+      statusEl.textContent = "Memulai mesin virtual x86...";
+      const Engine = window.V86 || window.V86Starter;
+
+      const vmOptions = {
+        wasm_path: "../emu/v86.wasm",
+        memory_size: 256 * 1024 * 1024,
+        vga_memory_size: 8 * 1024 * 1024,
+        screen_container: document.getElementById("screen_container"),
+        bios: { url: "../emu/seabios.bin" },
+        vga_bios: { url: "../emu/vgabios.bin" },
+        autostart: true,
+        ...diskConfig
+      };
+
+      if (floppyInfo) {
+        vmOptions.fda = { buffer: floppyInfo.buffer };
+      }
+
+      emulator = new Engine(vmOptions);
+
+      emulator.add_listener("emulator-ready", () => {
+        statusEl.textContent = floppyInfo
+          ? `VM aktif — buka drive A:\\${floppyInfo.dosName} di dalam OS`
+          : "VM aktif — klik layar untuk mengunci mouse/keyboard";
+      });
+    }
+
+    document.getElementById("boot-default").onclick = () => {
+      startVM({ hda: { url: "../emu/os.img", async: true } });
+    };
+
+    document.getElementById("img-input").addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const isIso = file.name.toLowerCase().endsWith(".iso");
+      startVM(isIso ? { cdrom: { buffer: file } } : { hda: { buffer: file } });
+    });
+
+    document.getElementById("fullscreen-btn").onclick = () => {
+      if (emulator) emulator.screen_go_fullscreen();
+    };
+
+    // Jika dibuka dengan ?run=..., otomatis mulai boot OS Default
+    if (new URLSearchParams(window.location.search).has("run")) {
+      startVM({ hda: { url: "../emu/os.img", async: true } });
+    }
+  </script>
+</body>
+</html>
