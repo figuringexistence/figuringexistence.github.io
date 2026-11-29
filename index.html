@@ -1,841 +1,461 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="scroll-smooth">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>yos Desktop</title>
-  <style>
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-      user-select: none;
-    }
+    <meta name="google-site-verification" content="NhavkPcoH3JTNQtwmyxVNkhhpH7G1bFqN-ewi6UMvHs" />
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7225836198965940"
+     crossorigin="anonymous"></script>
 
-    :root {
-      --dock-h: 68px;
-      --accent: #38bdf8;
-    }
-
-    html, body {
-      width: 100%;
-      height: 100dvh;
-      overflow: hidden;
-      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
-      color: #f8fafc;
-      background: radial-gradient(circle at 20% 20%, #1e3a8a 0%, #0f172a 55%, #020617 100%);
-      background-size: cover;
-      background-position: center;
-      background-repeat: no-repeat;
-    }
-
-    #wallpaper-layer {
-      position: fixed;
-      inset: 0;
-      z-index: 0;
-      background-size: cover;
-      background-position: center;
-      background-repeat: no-repeat;
-      pointer-events: none;
-    }
-
-    #desktop {
-      position: relative;
-      z-index: 1;
-      width: 100%;
-      height: calc(100dvh - var(--dock-h));
-      padding: 18px 18px 76px;
-      display: grid;
-      grid-template-columns: repeat(auto-fill, 92px);
-      grid-auto-rows: 96px;
-      gap: 10px;
-      align-content: start;
-      overflow-y: auto;
-    }
-
-    body.icon-large #desktop {
-      grid-template-columns: repeat(auto-fill, 108px);
-      grid-auto-rows: 112px;
-    }
-
-    body.icon-small #desktop {
-      grid-template-columns: repeat(auto-fill, 78px);
-      grid-auto-rows: 80px;
-    }
-
-    .desk-icon {
-      width: 92px;
-      height: 92px;
-      border-radius: 10px;
-      border: 1px solid transparent;
-      background: transparent;
-      color: #f8fafc;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      justify-content: center;
-      gap: 6px;
-      padding: 6px;
-      cursor: pointer;
-      text-align: center;
-      text-shadow: 0 1px 4px rgba(0, 0, 0, 0.85);
-    }
-
-    body.icon-large .desk-icon { width: 108px; height: 108px; }
-    body.icon-small .desk-icon { width: 78px; height: 78px; }
-
-    .desk-icon:hover {
-      background: rgba(255, 255, 255, 0.12);
-      border-color: rgba(255, 255, 255, 0.22);
-    }
-
-    .ico-box {
-      width: 40px;
-      height: 40px;
-      border-radius: 10px;
-      background: rgba(15, 23, 42, 0.45);
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      font-size: 24px;
-    }
-
-    body.icon-large .desk-icon .ico-box { width: 48px; height: 48px; font-size: 28px; }
-    body.icon-small .desk-icon .ico-box { width: 30px; height: 30px; font-size: 17px; }
-
-    .label {
-      font-size: 11.5px;
-      line-height: 1.25;
-      max-width: 100%;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      display: -webkit-box;
-      -webkit-line-clamp: 2;
-      -webkit-box-orient: vertical;
-      word-break: break-word;
-    }
-
-    body.icon-large .desk-icon .label { font-size: 12px; }
-    body.icon-small .desk-icon .label { font-size: 10.5px; }
-
-    #windows-layer {
-      position: fixed;
-      inset: 0;
-      z-index: 20;
-      pointer-events: none;
-    }
-
-    .window {
-      position: fixed;
-      pointer-events: auto;
-      min-width: 280px;
-      min-height: 180px;
-      background: #0f172a;
-      border: 1px solid rgba(148, 163, 184, 0.3);
-      border-radius: 12px;
-      box-shadow: 0 22px 55px rgba(0, 0, 0, 0.55);
-      display: flex;
-      flex-direction: column;
-      overflow: hidden;
-    }
-
-    .window.minimized { display: none; }
-
-    .window.maximized {
-      top: 0 !important;
-      left: 0 !important;
-      width: 100% !important;
-      height: calc(100dvh - var(--dock-h)) !important;
-      border-radius: 0;
-    }
-
-    .win-header {
-      height: 36px;
-      background: #1e293b;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.2);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      padding: 0 10px;
-      cursor: grab;
-      flex-shrink: 0;
-    }
-    .win-header:active { cursor: grabbing; }
-
-    .win-title {
-      display: flex;
-      align-items: center;
-      gap: 7px;
-      font-size: 12.5px;
-      font-weight: 600;
-      color: #f1f5f9;
-      overflow: hidden;
-      text-overflow: ellipsis;
-      white-space: nowrap;
-    }
-
-    .win-controls { display: flex; align-items: center; gap: 5px; }
-    .win-btn {
-      width: 24px;
-      height: 24px;
-      border-radius: 6px;
-      border: none;
-      background: rgba(255, 255, 255, 0.08);
-      color: #e2e8f0;
-      font-size: 12px;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-    }
-    .win-btn:hover { background: rgba(255, 255, 255, 0.18); }
-    .win-btn.close:hover { background: #ef4444; color: #fff; }
-
-    .win-body { flex: 1; position: relative; background: #0b1220; overflow: hidden; }
-    .win-body iframe { width: 100%; height: 100%; border: none; display: block; }
-
-    #start-menu {
-      position: fixed;
-      left: 50%;
-      bottom: calc(var(--dock-h) + 8px);
-      transform: translateX(-50%);
-      width: min(440px, calc(100vw - 24px));
-      max-height: calc(100dvh - var(--dock-h) - 24px);
-      background: rgba(15, 23, 42, 0.94);
-      backdrop-filter: blur(20px);
-      border: 1px solid rgba(148, 163, 184, 0.28);
-      border-radius: 14px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
-      z-index: 9000;
-      display: none;
-      flex-direction: column;
-      overflow: hidden;
-    }
-    #start-menu.open { display: flex; }
-
-    .sm-top { padding: 12px; border-bottom: 1px solid rgba(148, 163, 184, 0.16); }
-    .sm-top input {
-      width: 100%;
-      background: rgba(2, 6, 23, 0.8);
-      border: 1px solid rgba(148, 163, 184, 0.28);
-      color: #f8fafc;
-      padding: 8px 12px;
-      border-radius: 8px;
-      font-size: 13px;
-      outline: none;
-      user-select: text;
-    }
-
-    .sm-list {
-      flex: 1;
-      overflow-y: auto;
-      padding: 8px;
-      display: flex;
-      flex-direction: column;
-      gap: 4px;
-    }
-
-    .sm-item {
-      display: flex;
-      align-items: center;
-      gap: 10px;
-      padding: 8px 10px;
-      border-radius: 8px;
-      border: none;
-      background: transparent;
-      color: #f1f5f9;
-      font-size: 13px;
-      cursor: pointer;
-      text-align: left;
-    }
-    .sm-item:hover { background: rgba(56, 189, 248, 0.18); }
-
-    .sm-foot {
-      padding: 10px 12px;
-      background: rgba(2, 6, 23, 0.65);
-      border-top: 1px solid rgba(148, 163, 184, 0.16);
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
-      font-size: 12px;
-    }
-
-    .sm-foot button {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      color: #f8fafc;
-      padding: 5px 10px;
-      border-radius: 7px;
-      font-size: 12px;
-      cursor: pointer;
-    }
-    .sm-foot button:hover { border-color: var(--accent); }
-
-    #ctx-menu {
-      position: fixed;
-      z-index: 9600;
-      min-width: 205px;
-      background: rgba(15, 23, 42, 0.96);
-      backdrop-filter: blur(18px);
-      border: 1px solid rgba(148, 163, 184, 0.28);
-      border-radius: 10px;
-      padding: 6px;
-      box-shadow: 0 16px 40px rgba(0, 0, 0, 0.55);
-      display: none;
-      flex-direction: column;
-      gap: 2px;
-    }
-    #ctx-menu.open { display: flex; }
-
-    .ctx-btn {
-      width: 100%;
-      border: none;
-      background: transparent;
-      color: #f1f5f9;
-      padding: 7px 10px;
-      border-radius: 7px;
-      font-size: 12.5px;
-      text-align: left;
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-      justify-content: space-between;
-    }
-    .ctx-btn:hover { background: rgba(56, 189, 248, 0.2); }
-    .ctx-sep { height: 1px; background: rgba(148, 163, 184, 0.16); margin: 4px 0; }
-
-    #wallpaper-modal {
-      position: fixed;
-      inset: 0;
-      z-index: 9800;
-      background: rgba(2, 6, 23, 0.65);
-      display: none;
-      align-items: center;
-      justify-content: center;
-      padding: 16px;
-    }
-    #wallpaper-modal.open { display: flex; }
-
-    .wp-card {
-      width: min(420px, 100%);
-      background: #0f172a;
-      border: 1px solid rgba(148, 163, 184, 0.3);
-      border-radius: 14px;
-      padding: 16px;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.65);
-    }
-
-    .wp-card h3 { font-size: 15px; }
-    .wp-card input[type="text"] {
-      width: 100%;
-      background: #020617;
-      border: 1px solid rgba(148, 163, 184, 0.3);
-      color: #f8fafc;
-      padding: 8px 10px;
-      border-radius: 8px;
-      font-size: 13px;
-      user-select: text;
-    }
-
-    .wp-row { display: flex; flex-wrap: wrap; gap: 8px; justify-content: flex-end; }
-    .wp-btn {
-      border: 1px solid rgba(148, 163, 184, 0.25);
-      background: rgba(255, 255, 255, 0.08);
-      color: #f8fafc;
-      padding: 7px 12px;
-      border-radius: 8px;
-      font-size: 12.5px;
-      cursor: pointer;
-    }
-    .wp-btn.primary { background: #0284c7; border-color: #38bdf8; }
-
-    #taskbar-frame {
-      position: fixed;
-      bottom: 0;
-      left: 0;
-      right: 0;
-      width: 100%;
-      height: var(--dock-h);
-      border: none;
-      background: transparent;
-      z-index: 9500;
-      display: block;
-      pointer-events: auto;
-      transition: height 0.2s ease;
-    }
-
-    #taskbar-frame.is-hidden {
-      height: 12px;
-    }
-
-    @media (max-width: 768px) {
-      .window:not(.maximized) {
-        left: 8px !important;
-        top: 8px !important;
-        width: calc(100vw - 16px) !important;
-        height: calc(100dvh - var(--dock-h) - 16px) !important;
-      }
-      .win-btn { width: 30px; height: 30px; }
-    }
-  </style>
+   <link rel="canonical" href="https://figuringexistence.github.io/" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yudi | Teknologi Informasi</title>
+    <!-- Google AdSense Account Tag -->
+    <meta name="google-adsense-account" content="ca-pub-7225836198965940">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Plus Jakarta Sans -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    </style>
 </head>
-<body>
-  <div id="wallpaper-layer"></div>
-  <main id="desktop" aria-label="Desktop"></main>
-  <div id="windows-layer"></div>
+<body class="bg-slate-950 text-slate-100 min-h-screen selection:bg-indigo-500 selection:text-white">
 
-  <div id="start-menu">
-    <div class="sm-top">
-      <input id="start-search" type="text" placeholder="Cari aplikasi..." autocomplete="off" />
-    </div>
-    <div class="sm-list" id="start-apps"></div>
-    <div class="sm-foot">
-      <span>yos</span>
-      <div style="display:flex;gap:6px;">
-        <button id="open-wp-from-start">Wallpaper</button>
-        <button id="refresh-from-start">Refresh</button>
-      </div>
-    </div>
-  </div>
+    <!-- Header / Navbar -->
+    <header class="fixed top-0 left-0 right-0 z-50 bg-slate-950/80 backdrop-blur-md border-b border-slate-900">
+        <div class="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
+            <a href="#" class="font-bold text-lg tracking-wider bg-gradient-to-r from-indigo-400 to-cyan-400 bg-clip-text text-transparent">
+                YUDI.TIF
+            </a>
+            <nav class="hidden md:flex items-center space-x-8 text-sm font-medium text-slate-400">
+                <a href="#about" class="hover:text-indigo-400 transition">Tentang</a>
+                <a href="#skills" class="hover:text-indigo-400 transition">Keahlian</a>
+                <a href="#projects" class="hover:text-indigo-400 transition">Proyek</a>
+                <a href="#education" class="hover:text-indigo-400 transition">Pendidikan</a>
+                <a href="#contact" class="hover:text-indigo-400 transition">Kontak</a>
+            </nav>
+            <a href="#contact" class="bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-medium px-4 py-2 rounded-full transition shadow-lg shadow-indigo-500/20">
+                Hubungi Saya
+            </a>
+        </div>
+    </header>
 
-  <div id="ctx-menu">
-    <button class="ctx-btn" data-action="view-large">Ikon Besar</button>
-    <button class="ctx-btn" data-action="view-medium">Ikon Sedang</button>
-    <button class="ctx-btn" data-action="view-small">Ikon Kecil</button>
-    <div class="ctx-sep"></div>
-    <button class="ctx-btn" data-action="sort-name">Urutkan Nama (A–Z)</button>
-    <button class="ctx-btn" data-action="refresh">Refresh Desktop</button>
-    <div class="ctx-sep"></div>
-    <button class="ctx-btn" data-action="wallpaper">Ganti Wallpaper...</button>
-    <button class="ctx-btn" data-action="reset-wallpaper">Reset Wallpaper</button>
-  </div>
+    <!-- Hero Section -->
+    <section class="pt-36 pb-20 px-6 max-w-5xl mx-auto flex flex-col md:flex-row items-center justify-between gap-12">
+        <div class="flex-1 space-y-6 text-center md:text-left">
+            <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/20 text-indigo-400 text-xs font-semibold">
+                <span class="w-2 h-2 rounded-full bg-indigo-400 animate-pulse"></span>
+                Mahasiswa Teknologi Informasi
+            </div>
+            <h1 class="text-4xl md:text-6xl font-extrabold tracking-tight">
+                Halo, Saya <span class="bg-gradient-to-r from-indigo-400 via-purple-400 to-cyan-400 bg-clip-text text-transparent">Yudi</span>
+            </h1>
+            <p class="text-slate-400 text-base md:text-lg leading-relaxed max-w-xl">
+                Mahasiswa Teknologi Informasi di Universitas Muhammadiyah Gombong. Berfokus pada pengembangan aplikasi web interaktif, pemrograman, dan eksplorasi solusi digital kreatif.
+            </p>
+            <div class="flex flex-wrap items-center justify-center md:justify-start gap-4 pt-2">
+                <a href="#projects" class="bg-indigo-600 hover:bg-indigo-500 text-white font-medium px-6 py-3 rounded-xl transition flex items-center gap-2 shadow-lg shadow-indigo-600/30">
+                    <i class="fa-solid fa-code"></i> Lihat Proyek
+                </a>
+                <a href="https://github.com/figuringexistence" target="_blank" class="bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 font-medium px-6 py-3 rounded-xl transition flex items-center gap-2">
+                    <i class="fa-brands fa-github"></i> GitHub
+                </a>
+            </div>
+        </div>
 
-  <div id="wallpaper-modal">
-    <div class="wp-card">
-      <h3>Ganti Wallpaper Desktop</h3>
-      <label style="font-size:12px;color:#cbd5e1;">Pilih gambar dari perangkat:</label>
-      <input id="wp-file" type="file" accept="image/*" style="font-size:12px;" />
-      <label style="font-size:12px;color:#cbd5e1;">Atau masukkan URL gambar:</label>
-      <input id="wp-url" type="text" placeholder="https://contoh.com/gambar.jpg" />
-      <div class="wp-row">
-        <button class="wp-btn" id="wp-reset">Reset</button>
-        <button class="wp-btn" id="wp-cancel">Batal</button>
-        <button class="wp-btn primary" id="wp-save">Terapkan</button>
-      </div>
-    </div>
-  </div>
+<div class="relative">
+            <div class="w-48 h-48 md:w-64 md:h-64 rounded-3xl bg-gradient-to-tr from-indigo-600 to-cyan-500 p-1 shadow-2xl shadow-indigo-500/20">
+                <div class="w-full h-full bg-slate-900 rounded-[22px] overflow-hidden">
+                    <img src="foto/1.jpg" alt="Foto Profil Yudi" class="w-full h-full object-cover">
+                </div>
+            </div>
+        </div>
+        
+        
+    </section>
 
-  <iframe id="taskbar-frame" src="taskbar.html" title="Taskbar"></iframe>
+    
+<!-- Blog Section (Otomatis dari logtif.blogspot.com) -->
+    <section id="blog" class="py-20 px-6 max-w-5xl mx-auto border-t border-slate-900">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+            <h2 class="text-2xl font-bold flex items-center gap-3">
+                <i class="fa-solid fa-newspaper text-indigo-400"></i> Tulisan & Catatan Terbaru
+            </h2>
+            <div class="flex items-center gap-4">
+                <div class="hidden sm:flex items-center gap-2">
+                    <button id="blog-prev-btn" type="button" aria-label="Geser ke kiri"
+                        class="w-9 h-9 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-white flex items-center justify-center transition">
+                        <i class="fa-solid fa-chevron-left text-xs"></i>
+                    </button>
+                    <button id="blog-next-btn" type="button" aria-label="Geser ke kanan"
+                        class="w-9 h-9 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-white flex items-center justify-center transition">
+                        <i class="fa-solid fa-chevron-right text-xs"></i>
+                    </button>
+                </div>
+                <a href="https://logtif.blogspot.com/" target="_blank" class="text-sm text-indigo-400 hover:text-indigo-300 font-medium flex items-center gap-1.5 w-fit">
+                    Kunjungi Blog <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                </a>
+            </div>
+        </div>
 
-  <script>
-    const desktopEl = document.getElementById("desktop");
-    const windowsLayer = document.getElementById("windows-layer");
-    const startMenu = document.getElementById("start-menu");
-    const startSearch = document.getElementById("start-search");
-    const startAppsEl = document.getElementById("start-apps");
-    const ctxMenu = document.getElementById("ctx-menu");
-    const wpModal = document.getElementById("wallpaper-modal");
-    const wpLayer = document.getElementById("wallpaper-layer");
-    const taskbarFrame = document.getElementById("taskbar-frame");
+        <!-- Search Bar Postingan Blog -->
+        <div class="relative mb-6">
+            <i class="fa-solid fa-magnifying-glass text-slate-500 absolute left-4 top-1/2 -translate-y-1/2 text-sm"></i>
+            <input id="blog-search-input" type="text" placeholder="Cari judul, isi, atau label postingan blog..."
+                class="w-full bg-slate-900/70 border border-slate-800 focus:border-indigo-500 focus:outline-none rounded-xl pl-11 pr-10 py-3 text-sm text-slate-100 placeholder-slate-500 transition">
+            <button id="blog-search-clear" type="button" aria-label="Hapus pencarian"
+                class="hidden text-slate-400 hover:text-white absolute right-3.5 top-1/2 -translate-y-1/2 text-sm">
+                <i class="fa-solid fa-xmark"></i>
+            </button>
+        </div>
 
-    const WP_STORAGE_KEY = "yos_custom_wallpaper";
-    const FALLBACK_APPS = [
-      { id: "file-explorer", name: "FileExplorer.exe", icon: "📁", url: "Tools/file-explorer.html", width: 680, height: 440 },
-      { id: "browser", name: "Browser.exe", icon: "🌐", url: "Tools/browser.html", width: 920, height: 580 },
-      { id: "dos-runner", name: "DosRunner.exe", icon: "🖥️", url: "Tools/exe-runner.html", width: 840, height: 560 },
-      { id: "win32-runner", name: "Win32Runner.exe", icon: "🪟", url: "Tools/win32-runner.html", width: 880, height: 600 }
-    ];
+        <div id="blog-posts-container" class="flex gap-6 overflow-x-auto scroll-smooth snap-x snap-mandatory pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+            <div class="w-full sm:w-[calc(50%-12px)] md:w-[calc(33.333%-16px)] shrink-0 snap-start bg-slate-900/50 border border-slate-800/80 rounded-2xl p-6 animate-pulse space-y-4">
+                <div class="h-4 bg-slate-800 rounded w-1/3"></div>
+                <div class="h-6 bg-slate-800 rounded w-3/4"></div>
+                <div class="space-y-2">
+                    <div class="h-3 bg-slate-800 rounded"></div>
+                    <div class="h-3 bg-slate-800 rounded w-5/6"></div>
+                </div>
+            </div>
+        </div>
+    </section>
 
-    let registeredApps = [];
-    let openWindows = [];
-    let topZ = 100;
+    <script>
+        let allBlogPosts = [];
 
-    function formatDisplayName(name) {
-      return String(name || "App").replace(/\.exe$/i, "");
-    }
+        function parseBloggerEntries(data) {
+            const entries = (data.feed && data.feed.entry) ? data.feed.entry : [];
+            return entries.map(entry => {
+                const title = entry.title && entry.title.$t ? entry.title.$t : 'Tanpa Judul';
+                const linkObj = entry.link ? entry.link.find(l => l.rel === 'alternate') : null;
+                const link = linkObj ? linkObj.href : 'https://logtif.blogspot.com/';
+                const pubDate = entry.published && entry.published.$t ? new Date(entry.published.$t) : null;
+                const formattedDate = pubDate ? pubDate.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+                const rawContent = entry.summary ? entry.summary.$t : (entry.content ? entry.content.$t : '');
+                const tempDiv = document.createElement('div');
+                tempDiv.innerHTML = rawContent;
+                const cleanText = (tempDiv.textContent || tempDiv.innerText || '').trim();
+                const snippet = cleanText.length > 115 ? cleanText.substring(0, 115).trim() + '...' : cleanText;
+                const category = (entry.category && entry.category.length > 0 && entry.category[0].term) ? entry.category[0].term : 'Artikel';
 
-    function applySavedWallpaper() {
-      const saved = localStorage.getItem(WP_STORAGE_KEY);
-      if (saved) {
-        wpLayer.style.backgroundImage = `url("${saved.replace(/"/g, "%22")}")`;
-      } else {
-        wpLayer.style.backgroundImage = "";
-      }
-    }
+                return { title, link, formattedDate, cleanText, snippet, category };
+            });
+        }
 
-    function renderDesktopIcons() {
-      desktopEl.innerHTML = "";
-      registeredApps.forEach((app, idx) => {
-        const btn = document.createElement("button");
-        btn.className = "desk-icon";
-        btn.title = formatDisplayName(app.name);
-        btn.innerHTML = `<div class="ico-box">${app.icon || "📦"}</div><div class="label">${formatDisplayName(app.name)}</div>`;
-        btn.ondblclick = () => launchApp(app, idx);
-        btn.ontouchend = (e) => {
-          if (e.changedTouches && e.changedTouches.length === 1) {
-            e.preventDefault();
-            launchApp(app, idx);
+        function renderBlogCards(posts) {
+            const container = document.getElementById('blog-posts-container');
+
+            if (!posts || posts.length === 0) {
+                container.innerHTML = `<div class="w-full bg-slate-900/50 border border-slate-800 rounded-2xl p-6 text-center text-slate-400 text-sm">Tidak ada postingan blog yang cocok dengan pencarian.</div>`;
+                return;
+            }
+
+            let html = '';
+            posts.forEach(post => {
+                html += `
+                <article class="w-full sm:w-[calc(50%-12px)] md:w-[calc(33.333%-16px)] shrink-0 snap-start bg-slate-900/50 border border-slate-800/80 rounded-2xl p-6 flex flex-col justify-between hover:border-indigo-500/50 transition group">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="text-xs font-semibold px-2.5 py-0.5 bg-indigo-500/10 text-indigo-400 rounded-full border border-indigo-500/20 truncate max-w-[140px]">${post.category}</span>
+                            <span class="text-xs text-slate-500 flex items-center gap-1 shrink-0"><i class="fa-regular fa-calendar"></i> ${post.formattedDate}</span>
+                        </div>
+                        <h3 class="text-base font-bold text-white mb-2 line-clamp-2 group-hover:text-indigo-400 transition">
+                            <a href="${post.link}" target="_blank">${post.title}</a>
+                        </h3>
+                        <p class="text-slate-400 text-sm mb-4 leading-relaxed line-clamp-3">${post.snippet}</p>
+                    </div>
+                    <div class="pt-4 border-t border-slate-800/60 flex items-center justify-between">
+                        <span class="text-xs text-slate-500">Blog</span>
+                        <a href="${post.link}" target="_blank" class="text-indigo-400 hover:text-indigo-300 text-sm font-medium flex items-center gap-1">Baca <i class="fa-solid fa-arrow-right text-xs"></i></a>
+                    </div>
+                </article>`;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function renderBloggerPosts(data) {
+            allBlogPosts = parseBloggerEntries(data);
+            renderBlogCards(allBlogPosts);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const container = document.getElementById('blog-posts-container');
+            const searchInput = document.getElementById('blog-search-input');
+            const clearBtn = document.getElementById('blog-search-clear');
+            const prevBtn = document.getElementById('blog-prev-btn');
+            const nextBtn = document.getElementById('blog-next-btn');
+
+            searchInput.addEventListener('input', () => {
+                const keyword = searchInput.value.trim().toLowerCase();
+                clearBtn.classList.toggle('hidden', keyword.length === 0);
+
+                if (!keyword) {
+                    renderBlogCards(allBlogPosts);
+                    container.scrollLeft = 0;
+                    return;
+                }
+
+                const filtered = allBlogPosts.filter(post =>
+                    post.title.toLowerCase().includes(keyword) ||
+                    post.cleanText.toLowerCase().includes(keyword) ||
+                    post.category.toLowerCase().includes(keyword)
+                );
+
+                renderBlogCards(filtered);
+                container.scrollLeft = 0;
+            });
+
+            clearBtn.addEventListener('click', () => {
+                searchInput.value = '';
+                clearBtn.classList.add('hidden');
+                renderBlogCards(allBlogPosts);
+                container.scrollLeft = 0;
+                searchInput.focus();
+            });
+
+            const getScrollStep = () => {
+                const card = container.querySelector('article');
+                return card ? card.offsetWidth + 24 : 340;
+            };
+
+            prevBtn.addEventListener('click', () => {
+                container.scrollBy({ left: -getScrollStep(), behavior: 'smooth' });
+            });
+
+            nextBtn.addEventListener('click', () => {
+                container.scrollBy({ left: getScrollStep(), behavior: 'smooth' });
+            });
+        });
+    </script>
+    <script src="https://logtif.blogspot.com/feeds/posts/default?alt=json-in-script&max-results=15&callback=renderBloggerPosts"></script>
+    
+    <!-- About Section -->
+    <section id="about" class="py-20 px-6 max-w-5xl mx-auto border-t border-slate-900">
+        <h2 class="text-2xl font-bold mb-8 flex items-center gap-3">
+            <i class="fa-solid fa-user text-indigo-400"></i> Tentang Saya
+        </h2>
+        <div class="bg-slate-900/50 border border-slate-800/80 rounded-2xl p-6 md:p-8 space-y-4 text-slate-300 leading-relaxed">
+            <p>
+                Saya adalah seorang mahasiswa program studi Teknologi Informasi dengan ketertarikan mendalam pada pembuatan aplikasi web, pengelolaan basis data, dan pengembangan perangkat lunak mandiri di bawah brand pengembangan <strong class="text-white">Figuring Existence</strong>.
+            </p>
+            <p>
+                Terbiasa bekerja dengan teknologi web modern, konfigurasi server lokal/cloud (Termux, Firebase, GitHub Pages), serta aktif menyelesaikan berbagai studi kasus pemrograman dasar maupun terapan.
+            </p>
+        </div>
+    </section>
+
+    <!-- Skills Section -->
+    <section id="skills" class="py-20 px-6 max-w-5xl mx-auto border-t border-slate-900">
+        <h2 class="text-2xl font-bold mb-8 flex items-center gap-3">
+            <i class="fa-solid fa-brain text-indigo-400"></i> Keahlian & Teknologi
+        </h2>
+        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+            <div class="bg-slate-900/50 border border-slate-800/80 p-5 rounded-xl text-center hover:border-indigo-500/50 transition transform hover:-translate-y-1">
+                <i class="fa-solid fa-code text-3xl text-indigo-400 mb-3"></i>
+                <h3 class="font-semibold text-white">C Programming</h3>
+                <p class="text-xs text-slate-400 mt-1">Algoritma & Logika</p>
+            </div>
+            <div class="bg-slate-900/50 border border-slate-800/80 p-5 rounded-xl text-center hover:border-indigo-500/50 transition transform hover:-translate-y-1">
+                <i class="fa-brands fa-html5 text-3xl text-orange-400 mb-3"></i>
+                <h3 class="font-semibold text-white">HTML / CSS / JS</h3>
+                <p class="text-xs text-slate-400 mt-1">Web Frontend</p>
+            </div>
+            <div class="bg-slate-900/50 border border-slate-800/80 p-5 rounded-xl text-center hover:border-indigo-500/50 transition transform hover:-translate-y-1">
+                <i class="fa-solid fa-fire text-3xl text-amber-400 mb-3"></i>
+                <h3 class="font-semibold text-white">Firebase</h3>
+                <p class="text-xs text-slate-400 mt-1">Auth & Firestore DB</p>
+            </div>
+            <div class="bg-slate-900/50 border border-slate-800/80 p-5 rounded-xl text-center hover:border-indigo-500/50 transition transform hover:-translate-y-1">
+                <i class="fa-brands fa-git-alt text-3xl text-red-400 mb-3"></i>
+                <h3 class="font-semibold text-white">Git & GitHub</h3>
+                <p class="text-xs text-slate-400 mt-1">Version Control & Pages</p>
+            </div>
+        </div>
+    </section>
+
+ <!-- Projects Section -->
+    <section id="projects" class="py-20 px-6 max-w-5xl mx-auto border-t border-slate-900">
+        <h2 class="text-2xl font-bold mb-8 flex items-center gap-3">
+            <i class="fa-solid fa-laptop-code text-indigo-400"></i> Proyek Pilihan
+        </h2>
+
+        <style>
+          .project-scroll-row {
+            scrollbar-width: thin;
+            scrollbar-color: #334155 #090d16;
           }
-        };
-        desktopEl.appendChild(btn);
-      });
-    }
+          .project-scroll-row::-webkit-scrollbar {
+            height: 8px;
+          }
+          .project-scroll-row::-webkit-scrollbar-track {
+            background: #090d16;
+            border-radius: 9999px;
+          }
+          .project-scroll-row::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 9999px;
+            border: 1px solid #334155;
+          }
+          .project-scroll-row::-webkit-scrollbar-thumb:hover {
+            background: #475569;
+          }
+          .project-scroll-row::-webkit-scrollbar-button {
+            display: none;
+            width: 0;
+            height: 0;
+          }
+        </style>
 
-    function renderStartApps(filterText = "") {
-      const q = String(filterText || "").trim().toLowerCase();
-      startAppsEl.innerHTML = "";
-      const list = registeredApps.filter((a) =>
-        formatDisplayName(a.name).toLowerCase().includes(q) || String(a.id || "").toLowerCase().includes(q)
-      );
-      list.forEach((app, idx) => {
-        const item = document.createElement("button");
-        item.className = "sm-item";
-        item.innerHTML = `<span>${app.icon || "📦"}</span><span>${formatDisplayName(app.name)}</span>`;
-        item.onclick = () => {
-          startMenu.classList.remove("open");
-          launchApp(app, idx);
-        };
-        startAppsEl.appendChild(item);
-      });
-    }
+        <div class="project-scroll-row min-w-0 w-full max-w-full flex overflow-x-auto gap-6 pb-4 snap-x">
 
-    function syncTaskbar() {
-      const win = taskbarFrame.contentWindow;
-      if (!win) return;
-      win.postMessage({
-        type: "yos:sync-state",
-        apps: registeredApps,
-        windows: openWindows.map((w) => ({
-          id: w.id,
-          focused: w.focused,
-          minimized: w.minimized
-        }))
-      }, "*");
-    }
+            <!-- Project 1 -->
+            <div class="flex-none w-[320px] md:w-[380px] snap-start bg-slate-900/50 border border-slate-800/80 rounded-2xl p-6 flex flex-col justify-between hover:border-indigo-500/50 transition">
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-xs font-semibold px-3 py-1 bg-indigo-500/10 text-indigo-400 rounded-full border border-indigo-500/20">Web App</span>
+                        <i class="fa-solid fa-folder-open text-slate-600 text-xl"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-2">Unimugo Space</h3>
+                    <p class="text-slate-400 text-sm mb-4 leading-relaxed">
+                        Aplikasi web interaktif jadwal kuliah mahasiswa Universitas Muhammadiyah Gombong lengkap dengan sistem autentikasi Firebase dan pencarian jadwal terintegrasi.
+                    </p>
+                </div>
+                <div class="flex items-center justify-between pt-4 border-t border-slate-800/60">
+                    <span class="text-xs text-slate-500">HTML, Tailwind, Firebase</span>
+                    <a href="https://figuringexistence.github.io/" target="_blank" class="text-indigo-400 hover:text-indigo-300 text-sm font-medium flex items-center gap-1">
+                        Kunjungi <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                    </a>
+                </div>
+            </div>
 
-    function focusWindow(winId) {
-      topZ += 1;
-      openWindows.forEach((w) => {
-        w.focused = w.id === winId;
-        if (w.el) {
-          w.el.style.zIndex = w.focused ? String(topZ) : w.el.style.zIndex;
-        }
-      });
-      const target = openWindows.find((w) => w.id === winId);
-      if (target) {
-        target.minimized = false;
-        if (target.el) {
-          target.el.classList.remove("minimized");
-          target.el.style.zIndex = String(topZ);
-        }
-      }
-      syncTaskbar();
-    }
+            <!-- Project 2 -->
+            <div class="flex-none w-[320px] md:w-[380px] snap-start bg-slate-900/50 border border-slate-800/80 rounded-2xl p-6 flex flex-col justify-between hover:border-indigo-500/50 transition">
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-xs font-semibold px-3 py-1 bg-cyan-500/10 text-cyan-400 rounded-full border border-cyan-500/20">Academic & Open Source</span>
+                        <i class="fa-solid fa-code text-slate-600 text-xl"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-2">Pemrograman Dasar Repositories</h3>
+                    <p class="text-slate-400 text-sm mb-4 leading-relaxed">
+                        Kumpulan kode sumber dan latihan praktikum Bahasa C untuk mendukung perkuliahan Pemrograman Dasar, mencakup pola logika, array, dan fungsi modular.
+                    </p>
+                </div>
+                <div class="flex items-center justify-between pt-4 border-t border-slate-800/60">
+                    <span class="text-xs text-slate-500">C Language</span>
+                    <a href="https://github.com/figuringexistence" target="_blank" class="text-indigo-400 hover:text-indigo-300 text-sm font-medium flex items-center gap-1">
+                        GitHub <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                    </a>
+                </div>
+            </div>
 
-    function closeWindow(winId) {
-      const idx = openWindows.findIndex((w) => w.id === winId);
-      if (idx === -1) return;
-      const [removed] = openWindows.splice(idx, 1);
-      if (removed.el && removed.el.parentNode) {
-        removed.el.parentNode.removeChild(removed.el);
-      }
-      syncTaskbar();
-    }
+            <!-- Project 3 -->
+            <div class="flex-none w-[320px] md:w-[380px] snap-start bg-slate-900/50 border border-slate-800/80 rounded-2xl p-6 flex flex-col justify-between hover:border-indigo-500/50 transition">
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-xs font-semibold px-3 py-1 bg-cyan-500/10 text-cyan-400 rounded-full border border-cyan-500/20">Web Tools</span>
+                        <i class="fa-solid fa-code text-slate-600 text-xl"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-2">Paste Text</h3>
+                    <p class="text-slate-400 text-sm mb-4 leading-relaxed">
+                        Solusi praktis untuk mengelola, menyunting, dan mentransfer potongan teks atau kode mentah dengan cepat tanpa memerlukan tambahan aplikasi
+                    </p>
+                </div>
+                <div class="flex items-center justify-between pt-4 border-t border-slate-800/60">
+                    <span class="text-xs text-slate-500">Utility App, Productivity</span>
+                    <a href="/pastetext" target="_blank" class="text-indigo-400 hover:text-indigo-300 text-sm font-medium flex items-center gap-1">
+                        Paste Text <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                    </a>
+                </div>
+            </div>
 
-    function launchApp(app, offsetIdx = 0) {
-      if (!app || !app.id) return;
-      const existing = openWindows.find((w) => w.id === app.id);
-      if (existing) {
-        focusWindow(existing.id);
-        return;
-      }
+            <!-- Project 4 -->
+            <div class="flex-none w-[320px] md:w-[380px] snap-start bg-slate-900/50 border border-slate-800/80 rounded-2xl p-6 flex flex-col justify-between hover:border-indigo-500/50 transition">
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-xs font-semibold px-3 py-1 bg-cyan-500/10 text-cyan-400 rounded-full border border-cyan-500/20">Web Tools</span>
+                        <i class="fa-solid fa-code text-slate-600 text-xl"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-2">Logtif</h3>
+                    <p class="text-slate-400 text-sm mb-4 leading-relaxed">
+                        Kumpulan catatan perkuliahan, panduan teknis, dan trik seputar dunia TI yang ditulis ringkas agar mudah dipahami dan dipraktikkan kembali.
+                    </p>
+                </div>
+                <div class="flex items-center justify-between pt-4 border-t border-slate-800/60">
+                    <span class="text-xs text-slate-500">Artikel</span>
+                    <a href="https://logtif.blogspot.com/" target="_blank" class="text-indigo-400 hover:text-indigo-300 text-sm font-medium flex items-center gap-1">
+                        Blog <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                    </a>
+                </div>
+            </div>
 
-      const width = Number(app.width) || 760;
-      const height = Number(app.height) || 500;
-      const maxLeft = Math.max(12, window.innerWidth - width - 24);
-      const maxTop = Math.max(12, window.innerHeight - 68 - height - 24);
-      const left = Math.min(maxLeft, 48 + (offsetIdx % 6) * 24);
-      const top = Math.min(maxTop, 32 + (offsetIdx % 6) * 24);
+            <!-- Project 5 -->
+            <div class="flex-none w-[320px] md:w-[380px] snap-start bg-slate-900/50 border border-slate-800/80 rounded-2xl p-6 flex flex-col justify-between hover:border-indigo-500/50 transition">
+                <div>
+                    <div class="flex items-center justify-between mb-4">
+                        <span class="text-xs font-semibold px-3 py-1 bg-cyan-500/10 text-cyan-400 rounded-full border border-cyan-500/20">Web Tools</span>
+                        <i class="fa-solid fa-code text-slate-600 text-xl"></i>
+                    </div>
+                    <h3 class="text-lg font-bold text-white mb-2">Compiler</h3>
+                    <p class="text-slate-400 text-sm mb-4 leading-relaxed">
+                        Ruang latihan koding berbasis web untuk menulis, menjalankan, dan menguji berbagai bahasa pemrograman langsung dari browser tanpa instalasi tambahan.
+                    </p>
+                </div>
+                <div class="flex items-center justify-between pt-4 border-t border-slate-800/60">
+                    <span class="text-xs text-slate-500">Compile code</span>
+                    <a href="/compiler" target="_blank" class="text-indigo-400 hover:text-indigo-300 text-sm font-medium flex items-center gap-1">
+                        Compiler <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                    </a>
+                </div>
+            </div>
 
-      topZ += 1;
-      const el = document.createElement("div");
-      el.className = "window";
-      el.style.width = `${Math.min(width, window.innerWidth - 24)}px`;
-      el.style.height = `${Math.min(height, window.innerHeight - 84)}px`;
-      el.style.left = `${left}px`;
-      el.style.top = `${top}px`;
-      el.style.zIndex = String(topZ);
-
-      const titleText = formatDisplayName(app.name);
-      el.innerHTML = `
-        <div class="win-header">
-          <div class="win-title"><span>${app.icon || "📦"}</span><span>${titleText}</span></div>
-          <div class="win-controls">
-            <button class="win-btn min" title="Minimize">─</button>
-            <button class="win-btn max" title="Maximize">□</button>
-            <button class="win-btn close" title="Close">×</button>
-          </div>
         </div>
-        <div class="win-body">
-          <iframe src="${app.url || "about:blank"}" title="${titleText}"></iframe>
+    </section>
+
+    
+    <!-- Education Section -->
+    <section id="education" class="py-20 px-6 max-w-5xl mx-auto border-t border-slate-900">
+        <h2 class="text-2xl font-bold mb-8 flex items-center gap-3">
+            <i class="fa-solid fa-graduation-cap text-indigo-400"></i> Pendidikan
+        </h2>
+        <div class="bg-slate-900/50 border border-slate-800/80 rounded-2xl p-6 md:p-8">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-3">
+                <h3 class="text-lg font-bold text-white">S1 - Teknologi Informasi</h3>
+                <span class="text-xs font-semibold px-3 py-1 bg-indigo-500/10 text-indigo-400 rounded-full w-fit">2026 - Sekarang</span>
+            </div>
+            <p class="text-indigo-300 text-sm font-medium mb-2">Universitas Muhammadiyah Gombong (UNIMUGO)</p>
+            <p class="text-slate-400 text-sm">NIM: 202614013 | Aktif mengikuti perkuliahan dan pengembangan proyek pemrograman berbasis web.</p>
         </div>
-      `;
+    </section>
 
-      const winObj = { id: app.id, appId: app.id, el, focused: true, minimized: false };
-      openWindows.forEach((w) => { w.focused = false; });
-      openWindows.push(winObj);
-      windowsLayer.appendChild(el);
+    <!-- Contact Section -->
+    <section id="contact" class="py-20 px-6 max-w-5xl mx-auto border-t border-slate-900">
+        <h2 class="text-2xl font-bold mb-8 flex items-center gap-3">
+            <i class="fa-solid fa-envelope text-indigo-400"></i> Hubungi Saya
+        </h2>
+        <div class="bg-slate-900/50 border border-slate-800/80 rounded-2xl p-6 md:p-8 flex flex-col md:flex-row items-center justify-between gap-6">
+            <div>
+                <h3 class="text-lg font-bold text-white mb-2">Tertarik berkolaborasi atau berdiskusi?</h3>
+                <p class="text-slate-400 text-sm">Jangan ragu untuk terhubung melalui WhatsApp atau kunjungi profil GitHub saya.</p>
+            </div>
+            <div class="flex items-center gap-4">
+                <a href="https://wa.me/6287715079335" target="_blank" class="bg-emerald-600 hover:bg-emerald-500 text-white font-medium px-5 py-3 rounded-xl transition flex items-center gap-2 shadow-lg shadow-emerald-600/20 text-sm">
+                    <i class="fa-brands fa-whatsapp text-lg"></i> WhatsApp
+                </a>
+                <a href="https://github.com/figuringexistence" target="_blank" class="bg-slate-800 hover:bg-slate-700 text-white font-medium px-5 py-3 rounded-xl transition flex items-center gap-2 text-sm">
+                    <i class="fa-brands fa-github text-lg"></i> GitHub
+                </a>
+            </div>
+        </div>
+    </section>
 
-      el.addEventListener("pointerdown", () => focusWindow(app.id));
+    <!-- Footer -->
+    <footer class="py-8 border-t border-slate-900 text-center text-slate-500 text-xs">
+        <p>&copy; 2026 Yudi </p>
+    </footer>
 
-      const minBtn = el.querySelector(".win-btn.min");
-      const maxBtn = el.querySelector(".win-btn.max");
-      const closeBtn = el.querySelector(".win-btn.close");
-
-      minBtn.onclick = (e) => {
-        e.stopPropagation();
-        winObj.minimized = true;
-        winObj.focused = false;
-        el.classList.add("minimized");
-        syncTaskbar();
-      };
-
-      maxBtn.onclick = (e) => {
-        e.stopPropagation();
-        el.classList.toggle("maximized");
-        focusWindow(app.id);
-      };
-
-      closeBtn.onclick = (e) => {
-        e.stopPropagation();
-        closeWindow(app.id);
-      };
-
-      const header = el.querySelector(".win-header");
-      let dragging = false;
-      let startX = 0;
-      let startY = 0;
-      let origLeft = 0;
-      let origTop = 0;
-
-      header.addEventListener("pointerdown", (e) => {
-        if (e.target.closest(".win-btn") || el.classList.contains("maximized")) return;
-        dragging = true;
-        startX = e.clientX;
-        startY = e.clientY;
-        origLeft = el.offsetLeft;
-        origTop = el.offsetTop;
-        header.setPointerCapture(e.pointerId);
-        focusWindow(app.id);
-      });
-
-      header.addEventListener("pointermove", (e) => {
-        if (!dragging) return;
-        const nextLeft = Math.max(0, Math.min(window.innerWidth - 120, origLeft + (e.clientX - startX)));
-        const nextTop = Math.max(0, Math.min(window.innerHeight - 108, origTop + (e.clientY - startY)));
-        el.style.left = `${nextLeft}px`;
-        el.style.top = `${nextTop}px`;
-      });
-
-      header.addEventListener("pointerup", () => {
-        dragging = false;
-      });
-
-      syncTaskbar();
-    }
-
-    function applySyncedApps(newApps) {
-      registeredApps = Array.isArray(newApps) && newApps.length ? newApps : [...FALLBACK_APPS];
-      const validIds = new Set(registeredApps.map((a) => a.id));
-      for (const win of [...openWindows]) {
-        if (!validIds.has(win.appId)) {
-          closeWindow(win.id);
-        }
-      }
-      renderDesktopIcons();
-      renderStartApps(startSearch.value);
-      syncTaskbar();
-    }
-
-    async function loadAppsConfig() {
-      try {
-        const res = await fetch(`apps.json?v=${Date.now()}`, { cache: "no-store" });
-        if (!res.ok) throw new Error("apps.json not found");
-        const data = await res.json();
-        const list = Array.isArray(data) ? data : (Array.isArray(data.apps) ? data.apps : []);
-        applySyncedApps(list);
-      } catch (_) {
-        applySyncedApps([...FALLBACK_APPS]);
-      }
-    }
-
-    desktopEl.addEventListener("contextmenu", (e) => {
-      if (e.target.closest(".desk-icon")) return;
-      e.preventDefault();
-      ctxMenu.style.left = `${Math.min(window.innerWidth - 220, Math.max(8, e.clientX))}px`;
-      ctxMenu.style.top = `${Math.min(window.innerHeight - 240, Math.max(8, e.clientY))}px`;
-      ctxMenu.classList.add("open");
-    });
-
-    document.addEventListener("pointerdown", (e) => {
-      if (!e.target.closest("#ctx-menu")) ctxMenu.classList.remove("open");
-      if (!e.target.closest("#start-menu") && !e.target.closest("#taskbar-frame")) {
-        startMenu.classList.remove("open");
-      }
-    });
-
-    ctxMenu.addEventListener("click", (e) => {
-      const btn = e.target.closest(".ctx-btn");
-      if (!btn) return;
-      const action = btn.dataset.action;
-      ctxMenu.classList.remove("open");
-
-      if (action === "view-large") {
-        document.body.classList.remove("icon-small");
-        document.body.classList.add("icon-large");
-      } else if (action === "view-medium") {
-        document.body.classList.remove("icon-large", "icon-small");
-      } else if (action === "view-small") {
-        document.body.classList.remove("icon-large");
-        document.body.classList.add("icon-small");
-      } else if (action === "sort-name") {
-        registeredApps.sort((a, b) => formatDisplayName(a.name).localeCompare(formatDisplayName(b.name)));
-        renderDesktopIcons();
-      } else if (action === "refresh") {
-        loadAppsConfig();
-      } else if (action === "wallpaper") {
-        openWallpaperModal();
-      } else if (action === "reset-wallpaper") {
-        localStorage.removeItem(WP_STORAGE_KEY);
-        applySavedWallpaper();
-      }
-    });
-
-    function openWallpaperModal() {
-      wpModal.classList.add("open");
-      document.getElementById("wp-url").value = localStorage.getItem(WP_STORAGE_KEY) || "";
-      document.getElementById("wp-file").value = "";
-    }
-
-    document.getElementById("wp-cancel").onclick = () => wpModal.classList.remove("open");
-    document.getElementById("wp-reset").onclick = () => {
-      localStorage.removeItem(WP_STORAGE_KEY);
-      applySavedWallpaper();
-      wpModal.classList.remove("open");
-    };
-
-    document.getElementById("wp-save").onclick = () => {
-      const fileInput = document.getElementById("wp-file");
-      const urlVal = document.getElementById("wp-url").value.trim();
-
-      if (fileInput.files && fileInput.files[0]) {
-        const reader = new FileReader();
-        reader.onload = () => {
-          localStorage.setItem(WP_STORAGE_KEY, String(reader.result || ""));
-          applySavedWallpaper();
-          wpModal.classList.remove("open");
-        };
-        reader.readAsDataURL(fileInput.files[0]);
-      } else if (urlVal) {
-        localStorage.setItem(WP_STORAGE_KEY, urlVal);
-        applySavedWallpaper();
-        wpModal.classList.remove("open");
-      } else {
-        wpModal.classList.remove("open");
-      }
-    };
-
-    document.getElementById("open-wp-from-start").onclick = () => {
-      startMenu.classList.remove("open");
-      openWallpaperModal();
-    };
-
-    document.getElementById("refresh-from-start").onclick = () => {
-      startMenu.classList.remove("open");
-      loadAppsConfig();
-    };
-
-    startSearch.addEventListener("input", (e) => renderStartApps(e.target.value));
-
-    window.addEventListener("message", (e) => {
-      const data = e.data;
-      if (!data || typeof data !== "object") return;
-
-      if (data.type === "yos:taskbar-ready") {
-        syncTaskbar();
-      } else if (data.type === "yos:toggle-start") {
-        startMenu.classList.toggle("open");
-        if (startMenu.classList.contains("open")) {
-          renderStartApps(startSearch.value);
-          startSearch.focus();
-        }
-      } else if (data.type === "yos:open-wallpaper") {
-        openWallpaperModal();
-      } else if (data.type === "yos:taskbar-app-click") {
-        const idx = registeredApps.findIndex((a) => a.id === data.appId);
-        const app = idx >= 0 ? registeredApps[idx] : null;
-        const win = openWindows.find((w) => w.id === data.appId);
-        if (win && win.focused && !win.minimized) {
-          win.minimized = true;
-          win.focused = false;
-          win.el.classList.add("minimized");
-          syncTaskbar();
-        } else if (win) {
-          focusWindow(win.id);
-        } else if (app) {
-          launchApp(app, idx);
-        }
-      } else if (data.type === "yos:dock-visibility") {
-        taskbarFrame.classList.toggle("is-hidden", !data.visible);
-      } else if (data.type === "yos:search-apps") {
-        startMenu.classList.add("open");
-        startSearch.value = data.query || "";
-        renderStartApps(startSearch.value);
-      }
-    });
-
-    window.launchApp = (appOrId) => {
-      if (typeof appOrId === "string") {
-        const idx = registeredApps.findIndex((a) => a.id === appOrId || a.name === appOrId);
-        if (idx >= 0) launchApp(registeredApps[idx], idx);
-      } else if (appOrId && typeof appOrId === "object") {
-        const idx = registeredApps.findIndex((a) => a.id === appOrId.id);
-        launchApp(appOrId, idx >= 0 ? idx : 0);
-      }
-    };
-
-    let lastDockTrigger = "";
-    function notifyDockHoverZone(clientY) {
-      const win = taskbarFrame.contentWindow;
-      if (!win) return;
-      const thresholdTop = window.innerHeight - 16;
-      const thresholdAway = window.innerHeight - 76;
-
-      if (clientY >= thresholdTop) {
-        if (lastDockTrigger !== "reveal") {
-          lastDockTrigger = "reveal";
-          taskbarFrame.classList.remove("is-hidden");
-          win.postMessage({ type: "yos:reveal-dock" }, "*");
-        }
-      } else if (clientY < thresholdAway) {
-        if (lastDockTrigger !== "hide") {
-          lastDockTrigger = "hide";
-          win.postMessage({ type: "yos:hide-dock" }, "*");
-        }
-      }
-    }
-
-    window.addEventListener("mousemove", (e) => notifyDockHoverZone(e.clientY));
-    window.addEventListener("touchstart", (e) => {
-      if (e.touches[0]) notifyDockHoverZone(e.touches[0].clientY);
-    }, { passive: true });
-
-    applySavedWallpaper();
-    loadAppsConfig();
-  </script>
 </body>
 </html>
