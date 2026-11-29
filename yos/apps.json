@@ -8,6 +8,14 @@
     "height": 440
   },
   {
+  "id": "yos-hub",
+  "name": "YosHub.exe",
+  "icon": "🏠",
+  "url": "home/index.html",
+  "width": 940,
+  "height": 600
+}
+  {
     "id": "browser",
     "name": "Browser.exe",
     "icon": "🌐",
@@ -40,3 +48,4 @@
     "height": 600
   }
 ]
+
