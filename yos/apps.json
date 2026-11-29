@@ -1,83 +1,74 @@
 [
   {
-    "id": "yos-hub",
-    "name": "YosHub.exe",
-    "icon": "🏠",
-    "url": "home/index.html",
-    "folder": "C:\\yos\\",
-    "width": 940,
-    "height": 600
+    "id": "file-explorer",
+    "name": "Explorer",
+    "icon": "📁",
+    "url": "Tools/file-explorer.html",
+    "width": 680,
+    "height": 440
   },
   {
     "id": "browser",
-    "name": "Browser.exe",
+    "name": "Browser",
     "icon": "🌐",
     "url": "Tools/browser.html",
-    "folder": "C:\\yos\\Tools\\",
     "width": 920,
     "height": 580
   },
   {
     "id": "dos-runner",
-    "name": "DosRunner.exe",
+    "name": "DosRunner",
     "icon": "🖥️",
     "url": "Tools/exe-runner.html",
-    "folder": "C:\\yos\\Tools\\",
     "width": 840,
     "height": 560
   },
   {
-    "id": "file-explorer",
-    "name": "FileExplorer.exe",
-    "icon": "📁",
-    "url": "Tools/file-explorer.html",
-    "folder": "C:\\yos\\Tools\\",
-    "width": 680,
-    "height": 440
+    "id": "win32-runner",
+    "name": "Win32Runner",
+    "icon": "🪟",
+    "url": "Tools/win32-runner.html",
+    "width": 880,
+    "height": 600
   },
   {
-    "id": "github-tool",
-    "name": "GitHubTool.exe",
-    "icon": "🐙",
-    "url": "Tools/github-tool.html",
-    "folder": "C:\\yos\\Tools\\",
-    "width": 920,
+    "id": "home",
+    "name": "home",
+    "icon": "🏠",
+    "url": "home/index.html",
+    "width": 940,
+    "height": 600
+  },
+  {
+    "id": "chat",
+    "name": "chat",
+    "icon": "💬",
+    "url": "Tools/yos-dm.html",
+    "width": 860,
+    "height": 560
+  },
+  {
+    "id": "rat-exe",
+    "name": "rat",
+    "icon": "🐀",
+    "url": "Tools/win32-runner.html?run=../programs/rat.exe",
+    "width": 880,
     "height": 600
   },
   {
     "id": "program-builder",
-    "name": "ProgramBuilder.exe",
+    "name": "ProgramBuilder",
     "icon": "🛠️",
     "url": "Tools/program-builder.html",
-    "folder": "C:\\yos\\Tools\\",
-    "width": 880,
-    "height": 600
+    "width": 500,
+    "height": 300
   },
   {
-    "id": "win32-runner",
-    "name": "Win32Runner.exe",
-    "icon": "🪟",
-    "url": "Tools/win32-runner.html",
-    "folder": "C:\\yos\\Tools\\",
-    "width": 880,
-    "height": 600
-  },
-  {
-    "id": "yos-dm",
-    "name": "YosDM.exe",
-    "icon": "💬",
-    "url": "Tools/yos-dm.html",
-    "folder": "C:\\yos\\Tools\\",
-    "width": 860,
-    "height": 560
+    "id": "repo",
+    "name": "repo",
+    "icon": "🐙",
+    "url": "Tools/browser.html",
+    "width": 920,
+    "height": 580
   }
-  {
-  "id": "rat-exe",
-  "name": "rat.exe",
-  "icon": "🐀",
-  "url": "Tools/win32-runner.html?run=../programs/rat.exe",
-  "folder": "C:\\yos\\programs\\",
-  "width": 880,
-  "height": 600
-}
 ]
