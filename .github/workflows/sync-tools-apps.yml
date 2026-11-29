@@ -31,8 +31,21 @@ jobs:
           const isObj = !Array.isArray(raw) && raw && Array.isArray(raw.apps);
           const list = isObj ? raw.apps : (Array.isArray(raw) ? raw : []);
 
-          const existingPaths = new Set(list.map(item => String(item.path || "").toLowerCase()));
-          const existingIds = new Set(list.map(item => String(item.id || "").toLowerCase()));
+          const normTarget = (v) => String(v || "").trim().toLowerCase().replace(/^\.?\//, "");
+          const existingTargets = new Set(
+            list.flatMap(item => [
+              normTarget(item.url),
+              normTarget(item.path)
+            ]).filter(Boolean)
+          );
+          const existingIds = new Set(list.map(item => String(item.id || "").trim().toLowerCase()).filter(Boolean));
+          const existingNames = new Set(list.map(item => String(item.name || "").trim().toLowerCase()).filter(Boolean));
+
+          const toPascalExe = (base) => {
+            const parts = base.split(/[^a-zA-Z0-9]+/).filter(Boolean);
+            if (!parts.length) return "Tool.exe";
+            return parts.map(p => p.charAt(0).toUpperCase() + p.slice(1)).join("") + ".exe";
+          };
 
           const files = fs.readdirSync(toolsDir, { withFileTypes: true })
             .filter(d => d.isFile())
@@ -41,27 +54,40 @@ jobs:
 
           let added = 0;
           for (const file of files) {
-            const relPath = `Tools/${file}`;
-            if (existingPaths.has(relPath.toLowerCase())) continue;
+            const relUrl = `Tools/${file}`;
+            const normRel = normTarget(relUrl);
+            if (existingTargets.has(normRel)) continue;
 
             const base = file.replace(/\.[^.]+$/, "");
             const slug = base.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "tool";
+
+            // Lewati jika sudah ada entry dengan id yang sama atau url yang mengarah ke file ini
+            if (existingIds.has(slug)) continue;
+
             let id = slug;
             let idx = 2;
             while (existingIds.has(id.toLowerCase())) {
               id = `${slug}-${idx++}`;
             }
 
-            const exeName = file.toLowerCase().endsWith(".exe") ? file : `${base}.exe`;
+            let exeName = file.toLowerCase().endsWith(".exe") ? file : toPascalExe(base);
+            if (existingNames.has(exeName.toLowerCase())) {
+              exeName = `${toPascalExe(base).replace(/\.exe$/i, "")}-${idx}.exe`;
+            }
+
             list.push({
               id,
               name: exeName,
-              title: base,
-              path: relPath,
-              folder: "C:\\yos\\programs\\"
+              icon: "🛠️",
+              url: relUrl,
+              folder: "C:\\yos\\Tools\\",
+              width: 860,
+              height: 560
             });
+
             existingIds.add(id.toLowerCase());
-            existingPaths.add(relPath.toLowerCase());
+            existingTargets.add(normRel);
+            existingNames.add(exeName.toLowerCase());
             added++;
           }
 
