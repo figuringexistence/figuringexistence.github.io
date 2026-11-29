@@ -13,7 +13,7 @@
     }
 
     body {
-      height: 68px;
+      height: 74px;
       width: 100vw;
       background: transparent;
       display: flex;
@@ -30,60 +30,72 @@
       top: 0;
       left: 0;
       right: 0;
-      height: 10px;
-      z-index: 9999;
+      height: 12px;
+      z-index: 500;
       pointer-events: auto;
     }
 
+    /* Kontainer Dock Mengambang di Atas */
     .mac-dock {
+      position: relative;
+      z-index: 1000;
       height: 54px;
       max-width: calc(100vw - 24px);
       background: rgba(15, 23, 42, 0.62);
-      backdrop-filter: blur(22px) saturate(170%);
-      -webkit-backdrop-filter: blur(22px) saturate(170%);
-      border: 1px solid rgba(255, 255, 255, 0.24);
+      backdrop-filter: blur(24px) saturate(180%);
+      -webkit-backdrop-filter: blur(24px) saturate(180%);
+      border: 1px solid rgba(255, 255, 255, 0.28);
       border-radius: 18px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35);
       padding: 0 10px;
       display: flex;
       align-items: center;
       gap: 6px;
       pointer-events: auto;
-      transition: transform 0.24s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
     }
 
+    /* Mode Auto-Hide */
     body.dock-hidden .mac-dock {
       transform: translateY(-76px);
       opacity: 0;
       pointer-events: none;
     }
 
+    /* Tombol Ikon Dock */
     .dock-item {
       position: relative;
-      width: 38px;
-      height: 38px;
+      width: 40px;
+      height: 40px;
       border: none;
       border-radius: 11px;
-      background: rgba(255, 255, 255, 0.14);
+      background: rgba(255, 255, 255, 0.16);
       color: #ffffff;
-      font-size: 20px;
+      font-size: 21px;
       display: flex;
       align-items: center;
       justify-content: center;
       cursor: pointer;
       flex-shrink: 0;
-      transition: transform 0.16s ease, background 0.15s ease;
+      touch-action: manipulation;
+      transition: transform 0.18s cubic-bezier(0.22, 1, 0.36, 1), background 0.15s;
     }
 
     .dock-item:hover {
       transform: translateY(4px) scale(1.12);
-      background: rgba(255, 255, 255, 0.28);
+      background: rgba(255, 255, 255, 0.32);
+    }
+
+    .dock-item:active {
+      transform: translateY(2px) scale(1.04);
     }
 
     .finder-btn {
       background: linear-gradient(145deg, #38bdf8, #0284c7);
+      box-shadow: 0 3px 10px rgba(2, 132, 199, 0.4);
     }
 
+    /* Indikator Aplikasi Terbuka / Fokus */
     .dock-item.open::after {
       content: "";
       position: absolute;
@@ -98,31 +110,37 @@
       width: 10px;
       border-radius: 99px;
       background: #38bdf8;
+      box-shadow: 0 0 6px rgba(56, 189, 248, 0.9);
     }
 
     .dock-divider {
       width: 1px;
-      height: 28px;
-      background: rgba(255, 255, 255, 0.24);
-      margin: 0 2px;
+      height: 30px;
+      background: rgba(255, 255, 255, 0.3);
+      margin: 0 3px;
       flex-shrink: 0;
     }
 
     #dock-apps {
       display: flex;
       align-items: center;
-      gap: 5px;
+      gap: 6px;
       min-width: 0;
       overflow-x: auto;
+      overflow-y: visible;
+      padding: 6px 2px;
       scrollbar-width: none;
     }
     #dock-apps::-webkit-scrollbar { display: none; }
 
+    /* System Tray: Koneksi, Baterai, Jam & Tanggal */
     .dock-tray {
       display: flex;
       align-items: center;
-      gap: 7px;
+      gap: 8px;
+      padding: 0 4px 0 6px;
       color: #ffffff;
+      text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
       flex-shrink: 0;
     }
 
@@ -130,11 +148,11 @@
       display: flex;
       align-items: center;
       gap: 7px;
-      background: rgba(15, 23, 42, 0.35);
-      border: 1px solid rgba(255, 255, 255, 0.16);
-      padding: 4px 8px;
+      background: rgba(15, 23, 42, 0.32);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      padding: 5px 9px;
       border-radius: 10px;
-      font-size: 11px;
+      font-size: 11.5px;
       font-weight: 600;
     }
 
@@ -145,15 +163,15 @@
     }
 
     .tray-unit svg {
-      width: 14px;
-      height: 14px;
+      width: 15px;
+      height: 15px;
       flex-shrink: 0;
     }
 
     .battery-shell {
-      width: 20px;
-      height: 10px;
-      border: 1.4px solid #ffffff;
+      width: 22px;
+      height: 11px;
+      border: 1.5px solid #ffffff;
       border-radius: 3px;
       padding: 1px;
       position: relative;
@@ -163,9 +181,9 @@
     .battery-shell::after {
       content: "";
       position: absolute;
-      right: -3px;
+      right: -3.5px;
       width: 2px;
-      height: 4px;
+      height: 5px;
       background: #ffffff;
       border-radius: 0 1px 1px 0;
     }
@@ -185,23 +203,25 @@
       align-items: flex-end;
       line-height: 1.2;
       font-variant-numeric: tabular-nums;
+      cursor: default;
     }
-    #clock-time { font-size: 12px; font-weight: 700; }
-    #clock-date { font-size: 10px; opacity: 0.88; }
+    #clock-time { font-size: 12.5px; font-weight: 700; }
+    #clock-date { font-size: 10.5px; opacity: 0.9; }
 
     .pin-btn {
       width: 28px;
       height: 28px;
       border-radius: 8px;
-      border: 1px solid rgba(255, 255, 255, 0.22);
+      border: 1px solid rgba(255, 255, 255, 0.2);
       background: rgba(255, 255, 255, 0.12);
       color: #ffffff;
-      font-size: 12px;
+      font-size: 13px;
       cursor: pointer;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
+      touch-action: manipulation;
     }
     .pin-btn.active {
       background: rgba(56, 189, 248, 0.35);
@@ -209,27 +229,29 @@
     }
 
     @media (max-width: 640px) {
-      body { padding: 6px 6px 0; }
-      .mac-dock { padding: 0 6px; gap: 4px; border-radius: 14px; }
-      .dock-item { width: 34px; height: 34px; font-size: 17px; }
+      body { height: 66px; padding: 6px 6px 0; }
+      .mac-dock { padding: 0 7px; gap: 4px; border-radius: 15px; }
+      .dock-item { width: 36px; height: 36px; font-size: 18px; }
       .dock-item:hover { transform: none; }
       #bat-text, #wifi-label { display: none; }
+      .status-pill { padding: 5px 7px; gap: 5px; }
     }
   </style>
 </head>
 <body>
+
   <div id="top-hover-zone"></div>
 
   <div class="mac-dock" id="mac-dock">
-    <button class="dock-item finder-btn" id="start-btn" title="Start / Launchpad">🚀</button>
-    <button class="dock-item" id="bg-btn" title="Ganti Wallpaper">🖼️</button>
+    <button type="button" class="dock-item finder-btn" id="start-btn" title="Start / Launchpad (yos)">🚀</button>
+    <button type="button" class="dock-item" id="bg-btn" title="Ganti Wallpaper Desktop">🖼️</button>
 
     <div class="dock-divider"></div>
     <div id="dock-apps"></div>
     <div class="dock-divider"></div>
 
     <div class="dock-tray">
-      <div class="status-pill" id="device-status">
+      <div class="status-pill" id="device-status" title="Status Koneksi & Baterai Perangkat">
         <div class="tray-unit" id="wifi-unit">
           <svg id="wifi-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
@@ -253,7 +275,7 @@
         <span id="clock-date">Min, 29 Nov</span>
       </div>
 
-      <button class="pin-btn" id="autohide-toggle" title="Toggle Auto-Hide">📌</button>
+      <button type="button" class="pin-btn" id="autohide-toggle" title="Toggle Auto-Hide">📌</button>
     </div>
   </div>
 
@@ -263,7 +285,6 @@
     const hoverZone = document.getElementById("top-hover-zone");
     const pinBtn = document.getElementById("autohide-toggle");
 
-    // Default auto-hide aktif agar langsung menyembunyikan dock setelah jeda
     let autoHideEnabled = localStorage.getItem("yos_dock_autohide") !== "false";
     let hideTimer = null;
     let isHovered = false;
@@ -301,43 +322,59 @@
         revealDock();
       } else {
         setDockVisibility(true);
-        scheduleHide(1100);
+        scheduleHide(1400);
       }
     }
 
-    pinBtn.onclick = () => {
+    pinBtn.addEventListener("click", (e) => {
+      e.stopPropagation();
       autoHideEnabled = !autoHideEnabled;
       localStorage.setItem("yos_dock_autohide", String(autoHideEnabled));
       syncAutoHideMode();
-    };
+    });
 
-    hoverZone.addEventListener("pointerenter", () => {
-      isHovered = true;
+    hoverZone.addEventListener("pointerenter", (e) => {
+      if (e.pointerType === "mouse") isHovered = true;
       revealDock();
+      if (e.pointerType !== "mouse") scheduleHide(2500);
     });
 
-    dockEl.addEventListener("pointerenter", () => {
-      isHovered = true;
+    hoverZone.addEventListener("pointerdown", () => {
       revealDock();
+      scheduleHide(2500);
     });
 
-    dockEl.addEventListener("pointerleave", () => {
-      isHovered = false;
-      scheduleHide(600);
+    dockEl.addEventListener("pointerenter", (e) => {
+      if (e.pointerType === "mouse") {
+        isHovered = true;
+        clearTimeout(hideTimer);
+        setDockVisibility(true);
+      }
     });
 
-    window.addEventListener("pointerleave", () => {
-      isHovered = false;
-      scheduleHide(600);
+    dockEl.addEventListener("pointerleave", (e) => {
+      if (e.pointerType === "mouse") {
+        isHovered = false;
+        scheduleHide(700);
+      }
     });
 
-    document.getElementById("start-btn").onclick = () => {
+    dockEl.addEventListener("click", (e) => {
+      if (e.pointerType !== "mouse") {
+        isHovered = false;
+        scheduleHide(2500);
+      }
+    });
+
+    document.getElementById("start-btn").addEventListener("click", (e) => {
+      e.stopPropagation();
       sendToParent({ type: "yos:toggle-start" });
-    };
+    });
 
-    document.getElementById("bg-btn").onclick = () => {
+    document.getElementById("bg-btn").addEventListener("click", (e) => {
+      e.stopPropagation();
       sendToParent({ type: "yos:open-wallpaper" });
-    };
+    });
 
     function renderDockApps(apps, windows) {
       dockAppsEl.innerHTML = "";
@@ -346,15 +383,17 @@
       (apps || []).forEach((app) => {
         const state = winMap.get(app.id);
         const btn = document.createElement("button");
+        btn.type = "button";
         btn.className =
           "dock-item" +
           (state ? " open" : "") +
           (state?.focused && !state?.minimized ? " focused" : "");
         btn.title = String(app.name || "App").replace(/\.exe$/i, "");
         btn.textContent = app.icon || "📦";
-        btn.onclick = () => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
           sendToParent({ type: "yos:taskbar-app-click", appId: app.id });
-        };
+        });
         dockAppsEl.appendChild(btn);
       });
     }
@@ -366,26 +405,29 @@
         renderDockApps(data.apps || [], data.windows || []);
       } else if (data.type === "yos:reveal-dock") {
         revealDock();
-        if (!isHovered) scheduleHide(1500);
+        if (!isHovered) scheduleHide(2200);
       } else if (data.type === "yos:hide-dock") {
         isHovered = false;
-        scheduleHide(250);
+        scheduleHide(300);
       }
     });
 
     function updateNetworkStatus() {
       const wifiLabel = document.getElementById("wifi-label");
       const wifiIcon = document.getElementById("wifi-icon");
+      const wifiUnit = document.getElementById("wifi-unit");
       const online = navigator.onLine;
       const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
 
       if (!online) {
         wifiLabel.textContent = "Offline";
         wifiIcon.style.opacity = "0.4";
+        wifiUnit.title = "Tidak ada koneksi internet";
       } else {
         const netType = conn && conn.effectiveType ? conn.effectiveType.toUpperCase() : "Wi-Fi";
         wifiLabel.textContent = netType;
         wifiIcon.style.opacity = "1";
+        wifiUnit.title = `Terhubung (${netType})`;
       }
     }
 
@@ -399,10 +441,14 @@
     async function initBatteryStatus() {
       const batFill = document.getElementById("bat-fill");
       const batText = document.getElementById("bat-text");
+      const batUnit = document.getElementById("bat-unit");
+
       if (!("getBattery" in navigator)) {
         batText.textContent = "AC";
+        batUnit.title = "Daya perangkat terhubung";
         return;
       }
+
       try {
         const battery = await navigator.getBattery();
         const refreshBattery = () => {
@@ -411,7 +457,11 @@
           batFill.classList.toggle("low", pct <= 20 && !battery.charging);
           batFill.classList.toggle("charging", battery.charging);
           batText.textContent = battery.charging ? `⚡${pct}%` : `${pct}%`;
+          batUnit.title = battery.charging
+            ? `Mengisi daya (${pct}%)`
+            : `Baterai perangkat: ${pct}%`;
         };
+
         refreshBattery();
         battery.addEventListener("levelchange", refreshBattery);
         battery.addEventListener("chargingchange", refreshBattery);
@@ -431,6 +481,12 @@
         weekday: "short",
         day: "2-digit",
         month: "short"
+      });
+      document.getElementById("clock-box").title = now.toLocaleDateString(undefined, {
+        weekday: "long",
+        day: "numeric",
+        month: "long",
+        year: "numeric"
       });
     }
 
