@@ -414,6 +414,29 @@
       gap: 10px;
     }
 
+    .chat-header-actions {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .leave-group-btn {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      border-radius: 8px;
+      padding: 6px 11px;
+      font-size: 12px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .leave-group-btn:hover {
+      background: var(--danger);
+      color: #fff;
+    }
+    .leave-group-btn.hidden { display: none; }
+
     .chat-target { font-size: 15px; font-weight: 700; }
     .chat-meta { font-size: 11.5px; color: var(--muted); }
 
@@ -556,8 +579,30 @@
     .send-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
     @media (max-width: 720px) {
-      #chat-view.active { grid-template-columns: 1fr; grid-template-rows: 265px 1fr; }
-      .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
+      #chat-view.active {
+        grid-template-columns: 1fr;
+        grid-template-rows: auto 1fr;
+        height: 100%;
+        min-height: 0;
+      }
+      .sidebar {
+        max-height: 44vh;
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+      .side-scroll {
+        max-height: 28vh;
+      }
+      .chat-header {
+        padding: 8px 12px;
+      }
+      .chat-target {
+        font-size: 13.5px;
+      }
+      .messages {
+        padding: 10px 12px;
+        min-height: 90px;
+      }
       .emoji-popover { grid-template-columns: repeat(6, 1fr); }
     }
   </style>
@@ -634,6 +679,9 @@
           <div class="chat-target" id="chat-target"># general (Publik Semua Pengguna)</div>
           <div class="chat-meta" id="chat-meta">Kirim pesan ke semua pengguna aktif</div>
         </div>
+        <div class="chat-header-actions">
+          <button type="button" class="leave-group-btn hidden" id="btn-leave-group">Keluar Grup</button>
+        </div>
       </header>
 
       <div class="messages" id="messages"></div>
@@ -666,6 +714,7 @@
       updateDoc,
       addDoc,
       deleteDoc,
+      arrayRemove,
       query,
       where,
       onSnapshot,
@@ -728,6 +777,7 @@
     const userHint = document.getElementById("user-hint");
     const btnSend = document.getElementById("btn-send");
     const btnEmoji = document.getElementById("btn-emoji");
+    const btnLeaveGroup = document.getElementById("btn-leave-group");
     const emojiPopover = document.getElementById("emoji-popover");
     const msgInput = document.getElementById("msg-input");
 
@@ -943,7 +993,7 @@
     });
 
     function getDmKey(a, b) {
-      return "dm:" + [a.toLowerCase(), b.toLowerCase()].sort().join("__");
+      return "dm:" + [String(a || "").toLowerCase().trim(), String(b || "").toLowerCase().trim()].sort().join("__");
     }
 
     function startMessageListener() {
@@ -1004,11 +1054,18 @@
         snap.forEach((d) => {
           const g = { id: d.id, ...d.data() };
           const members = Array.isArray(g.members) ? g.members : [];
-          if (!members.length || members.includes(userObj.lowerName) || g.createdBy === userObj.lowerName) {
+          if (members.includes(userObj.lowerName)) {
             list.push(g);
           }
         });
         groupsList = list;
+        if (activeTarget.startsWith("group:")) {
+          const curGid = activeTarget.replace("group:", "");
+          if (!groupsList.some((g) => g.id === curGid)) {
+            activeTarget = "room:general";
+            startMessageListener();
+          }
+        }
         renderSidePanel();
         updateHeaderMeta();
       });
@@ -1065,6 +1122,29 @@
       leaveChat();
     };
 
+    btnLeaveGroup.addEventListener("click", async () => {
+      if (!currentUser || !activeTarget.startsWith("group:")) return;
+      const gid = activeTarget.replace("group:", "");
+      const grp = groupsList.find((g) => g.id === gid);
+      const grpName = grp ? grp.name : gid;
+      if (!confirm(`Keluar dari grup "${grpName}"?`)) return;
+
+      try {
+        if (firebaseAuthUser && !String(gid).startsWith("local_")) {
+          await updateDoc(doc(db, "yos_groups", gid), {
+            members: arrayRemove(currentUser.lowerName)
+          });
+        }
+        groupsList = groupsList.filter((g) => g.id !== gid);
+        activeTarget = "room:general";
+        updateHeaderMeta();
+        startMessageListener();
+        renderSidePanel();
+      } catch (err) {
+        console.error("Gagal keluar grup:", err);
+      }
+    });
+
     document.querySelectorAll(".top-tab").forEach((btn) => {
       btn.addEventListener("click", () => {
         activeTab = btn.getAttribute("data-tab");
@@ -1082,8 +1162,6 @@
 
     function openDirectChatWith(peerLower) {
       if (!currentUser || !peerLower || peerLower === currentUser.lowerName) return;
-      activeTab = "chats";
-      document.querySelectorAll(".top-tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === "chats"));
       selectChatTarget(getDmKey(currentUser.lowerName, peerLower));
     }
 
@@ -1157,6 +1235,10 @@
 
     function selectChatTarget(targetKey) {
       activeTarget = targetKey;
+      activeTab = "chats";
+      document.querySelectorAll(".top-tab").forEach((b) => {
+        b.classList.toggle("active", b.getAttribute("data-tab") === "chats");
+      });
       updateHeaderMeta();
       if (currentUser) startMessageListener();
       renderSidePanel();
@@ -1470,15 +1552,18 @@
       const totalUsers = Math.max(1, knownUsers.length);
 
       if (activeTarget === "room:general") {
+        btnLeaveGroup.classList.add("hidden");
         targetEl.textContent = "# general (Publik Semua Pengguna)";
         metaEl.textContent = `${totalUsers} pengguna terdaftar di Yos DM's`;
       } else if (activeTarget.startsWith("group:")) {
+        btnLeaveGroup.classList.remove("hidden");
         const gid = activeTarget.replace("group:", "");
         const grp = groupsList.find((g) => g.id === gid);
         const mCount = grp && Array.isArray(grp.members) ? grp.members.length : 1;
         targetEl.textContent = `👥 Grup: ${grp ? grp.name : gid}`;
         metaEl.textContent = `Grup tersendiri · ${mCount} anggota`;
       } else {
+        btnLeaveGroup.classList.add("hidden");
         const parts = activeTarget.replace("dm:", "").split("__");
         const peer = parts.find((p) => p !== currentUser?.lowerName) || "user";
         targetEl.textContent = `DM @${peer}`;
