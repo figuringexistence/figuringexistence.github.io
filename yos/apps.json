@@ -79,5 +79,14 @@
     "folder": "C:\\yos\\Tools\\",
     "width": 920,
     "height": 600
+  },
+  {
+    "id": "link-file-hub",
+    "name": "LinkFileHub.exe",
+    "icon": "🛠️",
+    "url": "Tools/link-file-hub.htm",
+    "folder": "C:\\yos\\Tools\\",
+    "width": 860,
+    "height": 560
   }
 ]
