@@ -8,16 +8,51 @@
     :root {
       --bg-main: #061326;
       --bg-panel: #0b1b33;
+      --bg-card: #0f2442;
       --bg-input: #1b2c44;
       --border: rgba(148, 163, 184, 0.22);
       --green: #22c55e;
       --green-hover: #16a34a;
       --accent: #38bdf8;
+      --amber: #f59e0b;
+      --danger: #ef4444;
       --text: #f8fafc;
       --muted: #94a3b8;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(148, 163, 184, 0.28) rgba(6, 19, 38, 0.45);
+    }
+
+    ::-webkit-scrollbar {
+      width: 8px;
+      height: 8px;
+    }
+
+    ::-webkit-scrollbar-track {
+      background: rgba(6, 19, 38, 0.45);
+    }
+
+    ::-webkit-scrollbar-thumb {
+      background: rgba(148, 163, 184, 0.28);
+      border-radius: 999px;
+      border: 2px solid transparent;
+      background-clip: content-box;
+    }
+
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(34, 197, 94, 0.55);
+      border: 2px solid transparent;
+      background-clip: content-box;
+    }
+
+    ::-webkit-scrollbar-corner {
+      background: transparent;
+    }
 
     body {
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -167,7 +202,7 @@
     #chat-view {
       height: 100vh;
       display: none;
-      grid-template-columns: 270px 1fr;
+      grid-template-columns: 310px 1fr;
     }
     #chat-view.active { display: grid; }
 
@@ -233,7 +268,33 @@
       font-weight: 600;
       cursor: pointer;
     }
-    .logout-btn:hover { background: #ef4444; color: #fff; }
+    .logout-btn:hover { background: var(--danger); color: #fff; }
+
+    .nav-tabs {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 4px;
+      padding: 8px;
+      border-bottom: 1px solid var(--border);
+      background: rgba(2, 6, 23, 0.35);
+    }
+
+    .nav-tab {
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      border-radius: 7px;
+      padding: 6px 4px;
+      font-size: 11.5px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .nav-tab:hover { color: var(--text); background: rgba(255, 255, 255, 0.05); }
+    .nav-tab.active {
+      background: rgba(34, 197, 94, 0.18);
+      border-color: rgba(34, 197, 94, 0.45);
+      color: #86efac;
+    }
 
     .section-label {
       padding: 10px 14px 6px;
@@ -247,10 +308,27 @@
     .user-list {
       flex: 1;
       overflow-y: auto;
-      padding: 0 8px 10px;
+      padding: 6px 8px 10px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 5px;
+    }
+
+    .new-group-btn {
+      width: 100%;
+      background: rgba(34, 197, 94, 0.12);
+      border: 1px dashed rgba(34, 197, 94, 0.45);
+      color: #86efac;
+      border-radius: 9px;
+      padding: 8px 10px;
+      font-size: 12.5px;
+      font-weight: 700;
+      cursor: pointer;
+      margin-bottom: 4px;
+    }
+    .new-group-btn:hover {
+      background: rgba(34, 197, 94, 0.22);
+      color: #fff;
     }
 
     .room-item {
@@ -275,6 +353,11 @@
       font-weight: 700;
     }
 
+    .sub-tag {
+      font-size: 10.5px;
+      color: var(--muted);
+    }
+
     .dot-online {
       width: 8px;
       height: 8px;
@@ -282,6 +365,64 @@
       background: #4ade80;
       flex-shrink: 0;
     }
+
+    .panel-box {
+      padding: 6px 2px;
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+    }
+
+    .mini-input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px 10px;
+      color: var(--text);
+      font-size: 12.5px;
+      outline: none;
+    }
+    .mini-input:focus { border-color: var(--accent); }
+
+    .user-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      padding: 9px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+      font-size: 12.5px;
+    }
+
+    .card-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+    }
+
+    .act-btn {
+      border: 1px solid var(--border);
+      background: rgba(255, 255, 255, 0.06);
+      color: var(--text);
+      border-radius: 6px;
+      padding: 4px 8px;
+      font-size: 11px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .act-btn:hover { border-color: var(--accent); }
+    .act-btn.primary { background: rgba(34, 197, 94, 0.22); border-color: rgba(34, 197, 94, 0.5); color: #86efac; }
+    .act-btn.warn { background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.45); color: #fcd34d; }
+    .act-btn.danger { background: rgba(239, 68, 68, 0.18); border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
 
     .chat-main {
       display: flex;
@@ -374,7 +515,7 @@
     .send-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
     @media (max-width: 680px) {
-      #chat-view.active { grid-template-columns: 1fr; grid-template-rows: 170px 1fr; }
+      #chat-view.active { grid-template-columns: 1fr; grid-template-rows: 230px 1fr; }
       .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
     }
   </style>
@@ -422,7 +563,7 @@
     </div>
   </section>
 
-  <!-- Layar Chat Multi-Pengguna & DM -->
+  <!-- Layar Chat Multi-Pengguna, Publik, Grup & DM -->
   <section id="chat-view">
     <aside class="sidebar">
       <div class="me-bar">
@@ -430,20 +571,27 @@
           <div class="avatar" id="me-avatar">Y</div>
           <div style="min-width:0;">
             <div class="me-name" id="me-name">user</div>
-            <div class="me-status">● Online</div>
+            <div class="me-status" id="me-id-status">● Online</div>
           </div>
         </div>
         <button type="button" class="logout-btn" id="btn-logout">Log Out</button>
       </div>
 
-      <div class="section-label">Ruang & Pengguna</div>
-      <div class="user-list" id="room-list"></div>
+      <div class="nav-tabs">
+        <button type="button" class="nav-tab active" data-tab="chats">Chats</button>
+        <button type="button" class="nav-tab" data-tab="find">Find</button>
+        <button type="button" class="nav-tab" data-tab="requests">Req (<span id="req-count">0</span>)</button>
+        <button type="button" class="nav-tab" data-tab="hidden">Hidden (<span id="hid-count">0</span>)</button>
+        <button type="button" class="nav-tab" data-tab="blocked">Blocked (<span id="blk-count">0</span>)</button>
+      </div>
+
+      <div class="user-list" id="side-panel"></div>
     </aside>
 
     <main class="chat-main">
       <header class="chat-header">
         <div>
-          <div class="chat-target" id="chat-target"># general (Chat Semua Pengguna)</div>
+          <div class="chat-target" id="chat-target"># general (Publik Semua Pengguna)</div>
           <div class="chat-meta" id="chat-meta">Kirim pesan ke semua pengguna aktif</div>
         </div>
       </header>
@@ -473,6 +621,7 @@
       doc,
       getDoc,
       setDoc,
+      updateDoc,
       addDoc,
       query,
       where,
@@ -495,14 +644,24 @@
     const db = getFirestore(app);
 
     const toInternalEmail = (username) => `${username.toLowerCase().trim()}@yos.local`;
+    const genShortId = () => String(Math.floor(100000 + Math.random() * 900000));
 
-    let mode = "signup"; // "login" | "signup"
+    let mode = "signup";
     let currentUser = null;
-    let activeTarget = "room:general"; // "room:general" atau "dm:userA__userB"
+    let activeTab = "chats"; // chats | find | requests | hidden | blocked
+    let activeTarget = "room:general"; // room:general | group:<id> | dm:userA__userB
+    let findQuery = "";
     let knownUsers = [];
+    let groupsList = [];
     let allMessages = [];
+    let incomingRequests = [];
+    let outgoingRequests = [];
+    let blockedSet = new Set();
     let unsubscribeMessages = null;
     let unsubscribeUsers = null;
+    let unsubscribeGroups = null;
+    let unsubscribeReqIn = null;
+    let unsubscribeReqOut = null;
 
     const tabLogin = document.getElementById("tab-login");
     const tabSignup = document.getElementById("tab-signup");
@@ -569,7 +728,6 @@
         setMsg("Username 3-20 karakter: huruf, angka, atau underscore (_).");
         return;
       }
-
       if (password.length < 6) {
         setMsg("Password minimal 6 karakter.");
         return;
@@ -593,10 +751,13 @@
 
           const cred = await createUserWithEmailAndPassword(auth, toInternalEmail(lowerName), password);
           await updateProfile(cred.user, { displayName: username });
+          const shortId = genShortId();
           await setDoc(userDocRef, {
             uid: cred.user.uid,
             username,
             lowerName,
+            shortId,
+            blocked: [],
             hint: hint || "Tidak ada hint",
             onlineAt: Date.now(),
             createdAt: serverTimestamp()
@@ -609,9 +770,12 @@
         } else {
           setMsg("Memverifikasi akun...", "info");
           await signInWithEmailAndPassword(auth, toInternalEmail(lowerName), password);
+          const existingSnap = await getDoc(doc(db, "yos_users", lowerName));
+          const shortId = existingSnap.exists() && existingSnap.data().shortId ? existingSnap.data().shortId : genShortId();
           await setDoc(doc(db, "yos_users", lowerName), {
             username,
             lowerName,
+            shortId,
             onlineAt: Date.now()
           }, { merge: true });
 
@@ -629,17 +793,20 @@
       }
     });
 
-    function startListenersForUser(userObj) {
-      if (unsubscribeUsers) { unsubscribeUsers(); unsubscribeUsers = null; }
+    function getDmKey(a, b) {
+      return "dm:" + [a.toLowerCase(), b.toLowerCase()].sort().join("__");
+    }
+
+    function updateBadges() {
+      const pendingIn = incomingRequests.filter((r) => r.status === "pending");
+      const hiddenIn = incomingRequests.filter((r) => r.status === "hidden");
+      document.getElementById("req-count").textContent = String(pendingIn.length);
+      document.getElementById("hid-count").textContent = String(hiddenIn.length);
+      document.getElementById("blk-count").textContent = String(blockedSet.size);
+    }
+
+    function startMessageListener() {
       if (unsubscribeMessages) { unsubscribeMessages(); unsubscribeMessages = null; }
-
-      unsubscribeUsers = onSnapshot(collection(db, "yos_users"), (snap) => {
-        knownUsers = [];
-        snap.forEach((d) => knownUsers.push(d.data()));
-        renderUserList();
-        updateHeaderMeta();
-      });
-
       const q = query(
         collection(db, "yos_dm_messages"),
         where("to", "==", activeTarget)
@@ -654,21 +821,93 @@
       });
     }
 
+    function startListenersForUser(userObj) {
+      if (unsubscribeUsers) { unsubscribeUsers(); unsubscribeUsers = null; }
+      if (unsubscribeGroups) { unsubscribeGroups(); unsubscribeGroups = null; }
+      if (unsubscribeReqIn) { unsubscribeReqIn(); unsubscribeReqIn = null; }
+      if (unsubscribeReqOut) { unsubscribeReqOut(); unsubscribeReqOut = null; }
+
+      unsubscribeUsers = onSnapshot(collection(db, "yos_users"), (snap) => {
+        knownUsers = [];
+        snap.forEach((d) => {
+          const data = d.data();
+          knownUsers.push(data);
+          if (data.lowerName === userObj.lowerName) {
+            if (data.shortId) {
+              userObj.shortId = data.shortId;
+              document.getElementById("me-id-status").textContent = `● Online · ID #${data.shortId}`;
+            }
+            blockedSet = new Set(Array.isArray(data.blocked) ? data.blocked : []);
+          }
+        });
+        updateBadges();
+        renderSidePanel();
+        updateHeaderMeta();
+        renderMessages();
+      });
+
+      unsubscribeGroups = onSnapshot(collection(db, "yos_groups"), (snap) => {
+        const list = [];
+        snap.forEach((d) => {
+          const g = { id: d.id, ...d.data() };
+          const members = Array.isArray(g.members) ? g.members : [];
+          if (!members.length || members.includes(userObj.lowerName) || g.createdBy === userObj.lowerName) {
+            list.push(g);
+          }
+        });
+        groupsList = list;
+        renderSidePanel();
+        updateHeaderMeta();
+      });
+
+      unsubscribeReqIn = onSnapshot(
+        query(collection(db, "yos_dm_requests"), where("toLower", "==", userObj.lowerName)),
+        (snap) => {
+          incomingRequests = [];
+          snap.forEach((d) => incomingRequests.push({ id: d.id, ...d.data() }));
+          updateBadges();
+          if (activeTab === "requests" || activeTab === "hidden" || activeTab === "chats") {
+            renderSidePanel();
+          }
+        }
+      );
+
+      unsubscribeReqOut = onSnapshot(
+        query(collection(db, "yos_dm_requests"), where("fromLower", "==", userObj.lowerName)),
+        (snap) => {
+          outgoingRequests = [];
+          snap.forEach((d) => outgoingRequests.push({ id: d.id, ...d.data() }));
+          if (activeTab === "find" || activeTab === "chats") {
+            renderSidePanel();
+          }
+        }
+      );
+
+      startMessageListener();
+    }
+
     function enterChat(userObj) {
       currentUser = userObj;
       document.getElementById("me-name").textContent = userObj.username;
       document.getElementById("me-avatar").textContent = userObj.username.slice(0, 2).toUpperCase();
       document.getElementById("auth-view").classList.add("hidden");
       document.getElementById("chat-view").classList.add("active");
-      renderUserList();
+      renderSidePanel();
       updateHeaderMeta();
       startListenersForUser(userObj);
     }
 
     function leaveChat() {
       currentUser = null;
+      blockedSet = new Set();
+      incomingRequests = [];
+      outgoingRequests = [];
+      groupsList = [];
       if (unsubscribeUsers) { unsubscribeUsers(); unsubscribeUsers = null; }
+      if (unsubscribeGroups) { unsubscribeGroups(); unsubscribeGroups = null; }
       if (unsubscribeMessages) { unsubscribeMessages(); unsubscribeMessages = null; }
+      if (unsubscribeReqIn) { unsubscribeReqIn(); unsubscribeReqIn = null; }
+      if (unsubscribeReqOut) { unsubscribeReqOut(); unsubscribeReqOut = null; }
       document.getElementById("chat-view").classList.remove("active");
       document.getElementById("auth-view").classList.remove("hidden");
       setAuthMode("login");
@@ -681,41 +920,278 @@
       }
     };
 
-    function getDmKey(a, b) {
-      return "dm:" + [a.toLowerCase(), b.toLowerCase()].sort().join("__");
+    document.querySelectorAll(".nav-tab").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        activeTab = btn.getAttribute("data-tab");
+        document.querySelectorAll(".nav-tab").forEach((b) => b.classList.toggle("active", b === btn));
+        renderSidePanel();
+      });
+    });
+
+    function isConnectedWith(peerLower) {
+      if (!currentUser || blockedSet.has(peerLower)) return false;
+      return [...incomingRequests, ...outgoingRequests].some(
+        (r) => r.status === "accepted" && (r.fromLower === peerLower || r.toLower === peerLower)
+      );
     }
 
-    function renderUserList() {
-      const listEl = document.getElementById("room-list");
-      listEl.innerHTML = "";
+    async function createNewGroup() {
+      if (!currentUser) return;
+      const rawName = prompt("Nama grup baru:");
+      if (!rawName || !rawName.trim()) return;
+      const name = rawName.trim();
 
-      const generalBtn = document.createElement("button");
-      generalBtn.type = "button";
-      generalBtn.className = "room-item" + (activeTarget === "room:general" ? " active" : "");
-      generalBtn.innerHTML = `<span># general (Semua)</span><span class="dot-online"></span>`;
-      generalBtn.onclick = () => {
-        activeTarget = "room:general";
-        renderUserList();
-        updateHeaderMeta();
-        if (currentUser) startListenersForUser(currentUser);
-      };
-      listEl.appendChild(generalBtn);
+      const memberInput = prompt(
+        "Masukkan username anggota lain (pisahkan dengan koma, atau kosongkan):",
+        ""
+      );
+      const extraMembers = (memberInput || "")
+        .split(",")
+        .map((s) => s.trim().toLowerCase())
+        .filter((s) => s && s !== currentUser.lowerName);
 
-      const others = knownUsers.filter((u) => currentUser && u.lowerName !== currentUser.lowerName);
-      others.forEach((u) => {
-        const key = getDmKey(currentUser.lowerName, u.lowerName);
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "room-item" + (activeTarget === key ? " active" : "");
-        btn.innerHTML = `<span>@${u.username}</span><span class="dot-online"></span>`;
-        btn.onclick = () => {
-          activeTarget = key;
-          renderUserList();
-          updateHeaderMeta();
-          if (currentUser) startListenersForUser(currentUser);
-        };
-        listEl.appendChild(btn);
+      const docRef = await addDoc(collection(db, "yos_groups"), {
+        name,
+        createdBy: currentUser.lowerName,
+        members: [currentUser.lowerName, ...extraMembers],
+        createdAt: serverTimestamp()
       });
+
+      selectChatTarget("group:" + docRef.id);
+    }
+
+    async function sendChatRequest(targetUser) {
+      if (!currentUser || targetUser.lowerName === currentUser.lowerName) return;
+      if (blockedSet.has(targetUser.lowerName)) return;
+      const existing = outgoingRequests.find((r) => r.toLower === targetUser.lowerName);
+      if (existing) return;
+
+      await addDoc(collection(db, "yos_dm_requests"), {
+        fromLower: currentUser.lowerName,
+        fromUsername: currentUser.username,
+        fromShortId: currentUser.shortId || "",
+        toLower: targetUser.lowerName,
+        toUsername: targetUser.username,
+        toShortId: targetUser.shortId || "",
+        status: "pending",
+        createdAt: serverTimestamp()
+      });
+    }
+
+    async function setRequestStatus(reqId, nextStatus) {
+      await updateDoc(doc(db, "yos_dm_requests", reqId), { status: nextStatus });
+    }
+
+    async function toggleBlockUser(peerLower, shouldBlock) {
+      if (!currentUser) return;
+      const next = new Set(blockedSet);
+      if (shouldBlock) next.add(peerLower);
+      else next.delete(peerLower);
+      blockedSet = next;
+      await setDoc(doc(db, "yos_users", currentUser.lowerName), {
+        blocked: [...next]
+      }, { merge: true });
+      updateBadges();
+      renderSidePanel();
+      renderMessages();
+    }
+
+    function selectChatTarget(targetKey) {
+      activeTarget = targetKey;
+      updateHeaderMeta();
+      if (currentUser) startMessageListener();
+      renderSidePanel();
+    }
+
+    function renderSidePanel() {
+      const panel = document.getElementById("side-panel");
+      panel.innerHTML = "";
+      if (!currentUser) return;
+
+      if (activeTab === "chats") {
+        const pubLbl = document.createElement("div");
+        pubLbl.className = "section-label";
+        pubLbl.textContent = "Publik";
+        panel.appendChild(pubLbl);
+
+        const generalBtn = document.createElement("button");
+        generalBtn.type = "button";
+        generalBtn.className = "room-item" + (activeTarget === "room:general" ? " active" : "");
+        generalBtn.innerHTML = `<span># general (Publik)</span><span class="dot-online"></span>`;
+        generalBtn.onclick = () => selectChatTarget("room:general");
+        panel.appendChild(generalBtn);
+
+        const grpLbl = document.createElement("div");
+        grpLbl.className = "section-label";
+        grpLbl.textContent = "Groups";
+        panel.appendChild(grpLbl);
+
+        const newGrpBtn = document.createElement("button");
+        newGrpBtn.type = "button";
+        newGrpBtn.className = "new-group-btn";
+        newGrpBtn.textContent = "+ New Group";
+        newGrpBtn.onclick = createNewGroup;
+        panel.appendChild(newGrpBtn);
+
+        if (!groupsList.length) {
+          const emptyGrp = document.createElement("div");
+          emptyGrp.style.cssText = "padding:6px 10px;font-size:12px;color:var(--muted);";
+          emptyGrp.textContent = "Belum ada grup.";
+          panel.appendChild(emptyGrp);
+        } else {
+          groupsList.forEach((g) => {
+            const key = "group:" + g.id;
+            const btn = document.createElement("button");
+            btn.type = "button";
+            btn.className = "room-item" + (activeTarget === key ? " active" : "");
+            const mCount = Array.isArray(g.members) ? g.members.length : 1;
+            btn.innerHTML = `<span>👥 ${g.name} <span class="sub-tag">(${mCount})</span></span>`;
+            btn.onclick = () => selectChatTarget(key);
+            panel.appendChild(btn);
+          });
+        }
+
+        const frLbl = document.createElement("div");
+        frLbl.className = "section-label";
+        frLbl.textContent = "Friends & DM";
+        panel.appendChild(frLbl);
+
+        const peers = knownUsers.filter(
+          (u) => u.lowerName !== currentUser.lowerName && !blockedSet.has(u.lowerName) && isConnectedWith(u.lowerName)
+        );
+
+        if (!peers.length) {
+          const empty = document.createElement("div");
+          empty.style.cssText = "padding:6px 10px;font-size:12px;color:var(--muted);";
+          empty.textContent = "Belum ada teman DM — gunakan Find untuk mencari pengguna.";
+          panel.appendChild(empty);
+        }
+
+        peers.forEach((u) => {
+          const key = getDmKey(currentUser.lowerName, u.lowerName);
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "room-item" + (activeTarget === key ? " active" : "");
+          btn.innerHTML = `<span>@${u.username} <span class="sub-tag">#${u.shortId || ""}</span></span><span class="dot-online"></span>`;
+          btn.onclick = () => selectChatTarget(key);
+          panel.appendChild(btn);
+        });
+      } else if (activeTab === "find") {
+        const box = document.createElement("div");
+        box.className = "panel-box";
+
+        const input = document.createElement("input");
+        input.type = "text";
+        input.className = "mini-input";
+        input.placeholder = "Cari username atau 6-digit ID...";
+        input.value = findQuery;
+        input.oninput = (e) => {
+          findQuery = e.target.value.trim().toLowerCase();
+          renderSidePanel();
+        };
+        box.appendChild(input);
+
+        const matches = knownUsers.filter((u) => {
+          if (u.lowerName === currentUser.lowerName || blockedSet.has(u.lowerName)) return false;
+          if (!findQuery) return true;
+          return u.lowerName.includes(findQuery) || String(u.shortId || "").includes(findQuery);
+        });
+
+        matches.forEach((u) => {
+          const card = document.createElement("div");
+          card.className = "user-card";
+          const connected = isConnectedWith(u.lowerName);
+          const sentPending = outgoingRequests.some((r) => r.toLower === u.lowerName && r.status === "pending");
+
+          const actionHtml = connected
+            ? `<button type="button" class="act-btn primary" data-open-dm="${u.lowerName}">Buka DM</button>`
+            : sentPending
+              ? `<span class="sub-tag">Request terkirim</span>`
+              : `<button type="button" class="act-btn primary" data-req="${u.lowerName}">Kirim Request</button>`;
+
+          card.innerHTML = `
+            <div class="card-row">
+              <strong>@${u.username}</strong>
+              <span class="sub-tag">ID: #${u.shortId || "------"}</span>
+            </div>
+            <div class="btn-row">
+              ${actionHtml}
+              <button type="button" class="act-btn danger" data-blk="${u.lowerName}">Block</button>
+            </div>
+          `;
+
+          card.querySelector("[data-open-dm]")?.addEventListener("click", () => {
+            activeTab = "chats";
+            document.querySelectorAll(".nav-tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === "chats"));
+            selectChatTarget(getDmKey(currentUser.lowerName, u.lowerName));
+          });
+          card.querySelector("[data-req]")?.addEventListener("click", () => sendChatRequest(u));
+          card.querySelector("[data-blk]")?.addEventListener("click", () => toggleBlockUser(u.lowerName, true));
+          box.appendChild(card);
+        });
+
+        panel.appendChild(box);
+      } else if (activeTab === "requests" || activeTab === "hidden") {
+        const box = document.createElement("div");
+        box.className = "panel-box";
+        const targetStatus = activeTab === "requests" ? "pending" : "hidden";
+        const items = incomingRequests.filter((r) => r.status === targetStatus && !blockedSet.has(r.fromLower));
+
+        if (!items.length) {
+          const empty = document.createElement("div");
+          empty.style.cssText = "padding:10px;font-size:12px;color:var(--muted);";
+          empty.textContent = targetStatus === "pending" ? "Tidak ada permintaan masuk." : "Tidak ada permintaan tersembunyi.";
+          box.appendChild(empty);
+        }
+
+        items.forEach((r) => {
+          const card = document.createElement("div");
+          card.className = "user-card";
+          card.innerHTML = `
+            <div class="card-row">
+              <strong>@${r.fromUsername}</strong>
+              <span class="sub-tag">#${r.fromShortId || ""}</span>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="act-btn primary" data-acc="${r.id}">Accept</button>
+              ${targetStatus === "pending" ? `<button type="button" class="act-btn warn" data-hid="${r.id}">Hide</button>` : ""}
+              <button type="button" class="act-btn danger" data-blk="${r.fromLower}">Block</button>
+            </div>
+          `;
+          card.querySelector("[data-acc]")?.addEventListener("click", () => setRequestStatus(r.id, "accepted"));
+          card.querySelector("[data-hid]")?.addEventListener("click", () => setRequestStatus(r.id, "hidden"));
+          card.querySelector("[data-blk]")?.addEventListener("click", () => toggleBlockUser(r.fromLower, true));
+          box.appendChild(card);
+        });
+
+        panel.appendChild(box);
+      } else if (activeTab === "blocked") {
+        const box = document.createElement("div");
+        box.className = "panel-box";
+        const list = [...blockedSet];
+
+        if (!list.length) {
+          const empty = document.createElement("div");
+          empty.style.cssText = "padding:10px;font-size:12px;color:var(--muted);";
+          empty.textContent = "Belum ada pengguna yang diblokir.";
+          box.appendChild(empty);
+        }
+
+        list.forEach((peerLower) => {
+          const card = document.createElement("div");
+          card.className = "user-card";
+          card.innerHTML = `
+            <div class="card-row">
+              <strong>@${peerLower}</strong>
+              <button type="button" class="act-btn primary" data-unblk="${peerLower}">Unblock</button>
+            </div>
+          `;
+          card.querySelector("[data-unblk]")?.addEventListener("click", () => toggleBlockUser(peerLower, false));
+          box.appendChild(card);
+        });
+
+        panel.appendChild(box);
+      }
     }
 
     function updateHeaderMeta() {
@@ -724,8 +1200,14 @@
       const totalUsers = Math.max(1, knownUsers.length);
 
       if (activeTarget === "room:general") {
-        targetEl.textContent = "# general (Chat Semua Pengguna)";
+        targetEl.textContent = "# general (Publik Semua Pengguna)";
         metaEl.textContent = `${totalUsers} pengguna terdaftar di Yos DM's`;
+      } else if (activeTarget.startsWith("group:")) {
+        const gid = activeTarget.replace("group:", "");
+        const grp = groupsList.find((g) => g.id === gid);
+        const mCount = grp && Array.isArray(grp.members) ? grp.members.length : 1;
+        targetEl.textContent = `👥 Grup: ${grp ? grp.name : gid}`;
+        metaEl.textContent = `Grup tersendiri · ${mCount} anggota`;
       } else {
         const parts = activeTarget.replace("dm:", "").split("__");
         const peer = parts.find((p) => p !== currentUser?.lowerName) || "user";
@@ -746,12 +1228,14 @@
             <span class="msg-author">system</span>
             <span class="msg-time">Firebase</span>
           </div>
-          <div class="msg-body">Selamat datang di Yos DM's! Pilih # general untuk chat ramai atau pilih nama pengguna untuk DM.</div>
+          <div class="msg-body">Selamat datang di ruang publik # general! Buat grup lewat + New Group untuk diskusi grup tersendiri atau cari teman di tab Find.</div>
         `;
         box.appendChild(welcome);
       }
 
-      allMessages.forEach((m) => {
+      const visibleMsgs = allMessages.filter((m) => !blockedSet.has((m.sender || "").toLowerCase()));
+
+      visibleMsgs.forEach((m) => {
         const isMine = currentUser && m.sender?.toLowerCase() === currentUser.lowerName;
         const item = document.createElement("div");
         item.className = "msg" + (isMine ? " mine" : "");
@@ -793,6 +1277,8 @@
         });
         input.value = "";
         input.focus();
+      } catch (err) {
+        console.error("Gagal mengirim pesan:", err);
       } finally {
         btnSend.disabled = false;
       }
@@ -804,7 +1290,8 @@
         enterChat({
           uid: user.uid,
           username: uname,
-          lowerName: uname.toLowerCase()
+          lowerName: uname.toLowerCase(),
+          shortId: ""
         });
       } else {
         leaveChat();
