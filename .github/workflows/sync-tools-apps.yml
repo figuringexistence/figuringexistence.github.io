@@ -16,7 +16,7 @@ jobs:
       - name: Checkout repository
         uses: actions/checkout@v4
 
-      - name: Update yos/apps.json from yos/Tools directory
+      - name: Sync yos/apps.json with yos/Tools directory
         run: |
           node -e '
           const fs = require("fs");
@@ -25,78 +25,147 @@ jobs:
           const toolsDir = path.join(process.cwd(), "yos", "Tools");
           const appsPath = path.join(process.cwd(), "yos", "apps.json");
 
-          if (!fs.existsSync(toolsDir)) process.exit(0);
+          const diskFiles = fs.existsSync(toolsDir)
+            ? fs.readdirSync(toolsDir, { withFileTypes: true })
+                .filter((d) => d.isFile())
+                .map((d) => d.name)
+                .sort((a, b) => a.localeCompare(b))
+            : [];
 
           let raw = fs.existsSync(appsPath) ? JSON.parse(fs.readFileSync(appsPath, "utf8")) : [];
           const isObj = !Array.isArray(raw) && raw && Array.isArray(raw.apps);
-          const list = isObj ? raw.apps : (Array.isArray(raw) ? raw : []);
+          const originalList = isObj ? raw.apps : (Array.isArray(raw) ? raw : []);
 
-          const normTarget = (v) => String(v || "").trim().toLowerCase().replace(/^\.?\//, "");
-          const existingTargets = new Set(
-            list.flatMap(item => [
-              normTarget(item.url),
-              normTarget(item.path)
-            ]).filter(Boolean)
+          const normRelPath = (v) =>
+            String(v || "")
+              .trim()
+              .replace(/\\/g, "/")
+              .replace(/^\.?\//, "")
+              .split("?")[0];
+
+          const isToolsUrl = (v) => {
+            const clean = normRelPath(v).toLowerCase();
+            if (/^https?:\/\//i.test(clean)) return false;
+            return clean.startsWith("tools/");
+          };
+
+          const getToolFileKey = (v) => {
+            const clean = normRelPath(v).toLowerCase();
+            if (!clean.startsWith("tools/")) return null;
+            return clean.slice("tools/".length);
+          };
+
+          // Map file di Tools/ -> entri lama yang masih ada di apps.json
+          const existingByFile = new Map();
+          for (const item of originalList) {
+            const target = item.url || item.path || "";
+            if (!isToolsUrl(target)) continue;
+            const key = getToolFileKey(target);
+            if (key && !existingByFile.has(key)) {
+              existingByFile.set(key, item);
+            }
+          }
+
+          // Simpan item non-Tools/ (seperti home/index.html, programs/..., atau URL eksternal)
+          const nonToolItems = originalList.filter((item) => {
+            const target = item.url || item.path || "";
+            return !isToolsUrl(target);
+          });
+
+          const usedIds = new Set(
+            nonToolItems.map((item) => String(item.id || "").trim().toLowerCase()).filter(Boolean)
           );
-          const existingIds = new Set(list.map(item => String(item.id || "").trim().toLowerCase()).filter(Boolean));
-          const existingNames = new Set(list.map(item => String(item.name || "").trim().toLowerCase()).filter(Boolean));
+          const usedNames = new Set(
+            nonToolItems.map((item) => String(item.name || "").trim().toLowerCase()).filter(Boolean)
+          );
 
           const toPascalExe = (base) => {
             const parts = base.split(/[^a-zA-Z0-9]+/).filter(Boolean);
             if (!parts.length) return "Tool.exe";
-            return parts.map(p => p.charAt(0).toUpperCase() + p.slice(1)).join("") + ".exe";
+            return parts.map((p) => p.charAt(0).toUpperCase() + p.slice(1)).join("") + ".exe";
           };
 
-          const files = fs.readdirSync(toolsDir, { withFileTypes: true })
-            .filter(d => d.isFile())
-            .map(d => d.name)
-            .sort((a, b) => a.localeCompare(b));
-
+          const syncedToolItems = [];
           let added = 0;
-          for (const file of files) {
+
+          for (const file of diskFiles) {
+            const key = file.toLowerCase();
             const relUrl = `Tools/${file}`;
-            const normRel = normTarget(relUrl);
-            if (existingTargets.has(normRel)) continue;
+            const prev = existingByFile.get(key);
 
-            const base = file.replace(/\.[^.]+$/, "");
-            const slug = base.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "tool";
+            if (prev) {
+              let id = String(prev.id || "").trim();
+              if (!id || usedIds.has(id.toLowerCase())) {
+                const base = file.replace(/\.[^.]+$/, "");
+                const slug = base.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "tool";
+                id = slug;
+                let idx = 2;
+                while (usedIds.has(id.toLowerCase())) id = `${slug}-${idx++}`;
+              }
 
-            // Lewati jika sudah ada entry dengan id yang sama atau url yang mengarah ke file ini
-            if (existingIds.has(slug)) continue;
+              let name = String(prev.name || "").trim();
+              if (!name || usedNames.has(name.toLowerCase())) {
+                const base = file.replace(/\.[^.]+$/, "");
+                name = file.toLowerCase().endsWith(".exe") ? file : toPascalExe(base);
+              }
 
-            let id = slug;
-            let idx = 2;
-            while (existingIds.has(id.toLowerCase())) {
-              id = `${slug}-${idx++}`;
+              usedIds.add(id.toLowerCase());
+              usedNames.add(name.toLowerCase());
+
+              syncedToolItems.push({
+                ...prev,
+                id,
+                name,
+                icon: prev.icon || "🛠️",
+                url: relUrl,
+                width: prev.width || 860,
+                height: prev.height || 560
+              });
+            } else {
+              const base = file.replace(/\.[^.]+$/, "");
+              const slug = base.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "") || "tool";
+
+              let id = slug;
+              let idx = 2;
+              while (usedIds.has(id.toLowerCase())) {
+                id = `${slug}-${idx++}`;
+              }
+
+              let exeName = file.toLowerCase().endsWith(".exe") ? file : toPascalExe(base);
+              let nIdx = 2;
+              while (usedNames.has(exeName.toLowerCase())) {
+                exeName = `${toPascalExe(base).replace(/\.exe$/i, "")}-${nIdx++}.exe`;
+              }
+
+              usedIds.add(id.toLowerCase());
+              usedNames.add(exeName.toLowerCase());
+
+              syncedToolItems.push({
+                id,
+                name: exeName,
+                icon: "🛠️",
+                url: relUrl,
+                folder: "C:\\yos\\Tools\\",
+                width: 860,
+                height: 560
+              });
+              added++;
             }
-
-            let exeName = file.toLowerCase().endsWith(".exe") ? file : toPascalExe(base);
-            if (existingNames.has(exeName.toLowerCase())) {
-              exeName = `${toPascalExe(base).replace(/\.exe$/i, "")}-${idx}.exe`;
-            }
-
-            list.push({
-              id,
-              name: exeName,
-              icon: "🛠️",
-              url: relUrl,
-              folder: "C:\\yos\\Tools\\",
-              width: 860,
-              height: 560
-            });
-
-            existingIds.add(id.toLowerCase());
-            existingTargets.add(normRel);
-            existingNames.add(exeName.toLowerCase());
-            added++;
           }
 
-          if (added > 0) {
-            const out = isObj ? { ...raw, apps: list } : list;
-            fs.writeFileSync(appsPath, JSON.stringify(out, null, 2) + "\n", "utf8");
-            console.log(`Added ${added} tool(s) to yos/apps.json`);
+          const prevToolCount = originalList.length - nonToolItems.length;
+          const removed = Math.max(0, prevToolCount - syncedToolItems.length);
+          const nextList = [...nonToolItems, ...syncedToolItems];
+
+          const prevSerialized = JSON.stringify(raw, null, 2) + "\n";
+          const out = isObj ? { ...raw, apps: nextList } : nextList;
+          const nextSerialized = JSON.stringify(out, null, 2) + "\n";
+
+          if (nextSerialized !== prevSerialized) {
+            fs.writeFileSync(appsPath, nextSerialized, "utf8");
+            console.log(`Synced yos/apps.json: added ${added}, removed ${removed}, total ${nextList.length}`);
           } else {
-            console.log("No new tools to add.");
+            console.log("No changes to yos/apps.json.");
           }
           '
 
@@ -109,6 +178,6 @@ jobs:
           git config user.name "github-actions[bot]"
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add yos/apps.json
-          git commit -m "chore(yos): auto-sync Tools into apps.json"
+          git commit -m "chore(yos): sync Tools changes into apps.json"
           git pull --rebase origin main
           git push
