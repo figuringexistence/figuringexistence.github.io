@@ -16,7 +16,7 @@
       --icon-col: 92px;
       --icon-row: 96px;
       --icon-size: 30px;
-      --taskbar-h: 48px;
+      --taskbar-h: 68px;
     }
 
     * {
@@ -32,6 +32,7 @@
       background: var(--wallpaper);
       background-size: cover;
       background-position: center;
+      background-repeat: no-repeat;
       color: var(--text);
       height: 100vh;
       height: 100dvh;
@@ -281,7 +282,7 @@
     /* Toast Notifikasi Desktop */
     #desktop-toast {
       position: fixed;
-      bottom: 60px;
+      bottom: calc(var(--taskbar-h) + 8px);
       left: 50%;
       transform: translateX(-50%) translateY(8px);
       max-width: calc(100vw - 24px);
@@ -299,6 +300,89 @@
       transition: opacity 0.2s, transform 0.2s;
     }
     #desktop-toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+
+    /* Modal Wallpaper Gambar Sendiri */
+    #wallpaper-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.58);
+      backdrop-filter: blur(6px);
+      z-index: 96000;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    #wallpaper-modal.open { display: flex; }
+
+    .wp-card {
+      background: #1e293b;
+      color: #f8fafc;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      border-radius: 14px;
+      width: 100%;
+      max-width: 390px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.65);
+      display: flex;
+      flex-direction: column;
+      gap: 11px;
+    }
+    .wp-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .wp-head strong { font-size: 15px; }
+    .wp-close {
+      background: none;
+      border: none;
+      color: #94a3b8;
+      font-size: 20px;
+      cursor: pointer;
+    }
+    .wp-desc { font-size: 12.5px; color: #cbd5e1; line-height: 1.45; }
+    .wp-pick-btn {
+      background: var(--accent);
+      color: #0f172a;
+      border: none;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-weight: 700;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .wp-url-row { display: flex; gap: 6px; }
+    .wp-url-input {
+      flex: 1;
+      background: #0f172a;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      color: #fff;
+      padding: 8px 10px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      outline: none;
+      user-select: text;
+    }
+    .wp-url-btn {
+      background: #334155;
+      color: #fff;
+      border: none;
+      padding: 0 12px;
+      border-radius: 8px;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .wp-reset-btn {
+      background: transparent;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      color: #cbd5e1;
+      padding: 7px;
+      border-radius: 8px;
+      font-size: 12px;
+      cursor: pointer;
+    }
 
     /* Floating Window */
     .window {
@@ -387,12 +471,12 @@
     /* Start Menu */
     #start-menu {
       position: fixed;
-      bottom: 56px;
+      bottom: calc(var(--taskbar-h) + 6px);
       left: 50%;
       transform: translateX(-50%);
       width: 380px;
       max-width: calc(100vw - 16px);
-      max-height: calc(100dvh - 70px);
+      max-height: calc(100dvh - var(--taskbar-h) - 20px);
       background: rgba(244, 247, 252, 0.96);
       backdrop-filter: blur(20px);
       border: 1px solid rgba(15, 23, 42, 0.14);
@@ -481,9 +565,11 @@
     }
     .restart-btn:hover { background: #ef4444; color: #fff; }
 
+    /* Dock macOS Frame */
     #taskbar-frame {
       width: 100%;
       height: var(--taskbar-h);
+      background: transparent;
       border: none;
       display: block;
       z-index: 9999;
@@ -577,9 +663,9 @@
 
     <div class="ctx-divider"></div>
 
-    <div class="ctx-item" data-action="explore-bg">
+    <div class="ctx-item" data-action="custom-wallpaper">
       <span class="ctx-ico">🖼️</span>
-      <span class="ctx-label">Explore background</span>
+      <span class="ctx-label">Set custom wallpaper</span>
     </div>
 
     <div class="ctx-item" data-action="next-bg">
@@ -622,6 +708,28 @@
     </div>
   </div>
 
+  <!-- Input & Modal Wallpaper Gambar Sendiri -->
+  <input type="file" id="wallpaper-file-input" accept="image/*" hidden />
+  <div id="wallpaper-modal">
+    <div class="wp-card" onclick="event.stopPropagation()">
+      <div class="wp-head">
+        <strong>🖼️ Ganti Background Desktop</strong>
+        <button class="wp-close" onclick="closeWallpaperModal()">×</button>
+      </div>
+      <p class="wp-desc">Pilih gambar dari perangkatmu atau tempel link URL gambar untuk dijadikan latar belakang desktop.</p>
+      <button class="wp-pick-btn" onclick="document.getElementById('wallpaper-file-input').click()">
+        📁 Pilih Gambar dari Perangkat
+      </button>
+      <div class="wp-url-row">
+        <input type="text" id="wallpaper-url-input" class="wp-url-input" placeholder="https://contoh.com/gambar.jpg" />
+        <button class="wp-url-btn" onclick="applyWallpaperUrl()">Pasang</button>
+      </div>
+      <button class="wp-reset-btn" onclick="resetCustomWallpaper()">
+        ↺ Kembalikan Background Preset
+      </button>
+    </div>
+  </div>
+
   <div id="desktop-toast"></div>
 
   <div id="start-menu">
@@ -645,6 +753,7 @@
     };
 
     const GITHUB_REPO = "";
+    const TASKBAR_H = 68;
 
     const CORE_APPS = [
       { id: "file-explorer", name: "FileExplorer.exe", icon: "📁", url: "Tools/file-explorer.html", width: 680, height: 440 },
@@ -714,6 +823,8 @@
     const taskbarFrame = document.getElementById("taskbar-frame");
     const ctxMenu = document.getElementById("ctx-menu");
     const toastEl = document.getElementById("desktop-toast");
+    const wpModal = document.getElementById("wallpaper-modal");
+    const wpFileInput = document.getElementById("wallpaper-file-input");
 
     let registeredApps = [...CORE_APPS];
     let topZ = 10;
@@ -722,6 +833,7 @@
     let currentSort = "default";
     let showIcons = true;
     let bgIndex = Number(localStorage.getItem("yos_bg_idx") || 0) % WALLPAPERS.length;
+    let customWallpaperUrl = localStorage.getItem("yos_custom_wallpaper") || "";
     let customShortcuts = JSON.parse(localStorage.getItem("yos_custom_apps") || "[]");
     let customNames = JSON.parse(localStorage.getItem("yos_custom_names") || "{}");
     let renameHistory = [];
@@ -738,12 +850,67 @@
       toastTimer = setTimeout(() => toastEl.classList.remove("show"), 2600);
     }
 
+    function applyCustomImageWallpaper(imgCssValue, save = true) {
+      customWallpaperUrl = imgCssValue;
+      document.documentElement.style.setProperty("--wallpaper", `${imgCssValue} center / cover no-repeat`);
+      if (save) {
+        try {
+          localStorage.setItem("yos_custom_wallpaper", imgCssValue);
+        } catch (_) {
+          showToast("Gambar aktif untuk sesi ini (ukuran terlalu besar untuk penyimpanan permanen).");
+        }
+      }
+    }
+
     function applyWallpaper(idx) {
+      customWallpaperUrl = "";
+      localStorage.removeItem("yos_custom_wallpaper");
       bgIndex = ((idx % WALLPAPERS.length) + WALLPAPERS.length) % WALLPAPERS.length;
       localStorage.setItem("yos_bg_idx", String(bgIndex));
       document.documentElement.style.setProperty("--wallpaper", WALLPAPERS[bgIndex].css);
     }
-    applyWallpaper(bgIndex);
+
+    if (customWallpaperUrl) {
+      applyCustomImageWallpaper(customWallpaperUrl, false);
+    } else {
+      applyWallpaper(bgIndex);
+    }
+
+    function openWallpaperModal() {
+      wpModal.classList.add("open");
+    }
+
+    function closeWallpaperModal() {
+      wpModal.classList.remove("open");
+    }
+
+    function applyWallpaperUrl() {
+      const raw = document.getElementById("wallpaper-url-input").value.trim();
+      if (!raw) return;
+      applyCustomImageWallpaper(`url("${raw.replace(/"/g, "")}")`, true);
+      closeWallpaperModal();
+      showToast("Background gambar berhasil dipasang");
+    }
+
+    function resetCustomWallpaper() {
+      applyWallpaper(bgIndex);
+      closeWallpaperModal();
+      showToast(`Kembali ke wallpaper: ${WALLPAPERS[bgIndex].name}`);
+    }
+
+    wpFileInput.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        applyCustomImageWallpaper(`url("${reader.result}")`, true);
+        closeWallpaperModal();
+        showToast(`Wallpaper "${file.name}" dipasang`);
+      };
+      reader.readAsDataURL(file);
+    });
+
+    wpModal.addEventListener("click", closeWallpaperModal);
 
     const savedAccent = localStorage.getItem("yos_accent");
     if (savedAccent) document.documentElement.style.setProperty("--accent", savedAccent);
@@ -995,7 +1162,7 @@
       const menuW = Math.min(248, window.innerWidth - 16);
       const menuH = ctxMenu.offsetHeight || 390;
       const maxX = Math.max(8, window.innerWidth - menuW - 8);
-      const maxY = Math.max(8, window.innerHeight - 48 - menuH - 8);
+      const maxY = Math.max(8, window.innerHeight - TASKBAR_H - menuH - 8);
 
       const posX = Math.max(8, Math.min(clientX, maxX));
       const posY = Math.max(8, Math.min(clientY, maxY));
@@ -1014,7 +1181,6 @@
       openContextMenuAt(e.clientX, e.clientY, e.target);
     });
 
-    // Long-press 500ms di HP/Tablet untuk membuka menu klik kanan desktop
     let lpTimer = null;
     let lpStart = { x: 0, y: 0 };
 
@@ -1187,8 +1353,8 @@
             </div>
           `);
           break;
-        case "explore-bg":
-          showToast(`Wallpaper aktif: ${WALLPAPERS[bgIndex].name} — ${WALLPAPERS[bgIndex].desc}`);
+        case "custom-wallpaper":
+          openWallpaperModal();
           break;
         case "next-bg":
           applyWallpaper(bgIndex + 1);
@@ -1214,9 +1380,10 @@
           `);
           break;
         case "personalize":
-          openBuiltInWindow("personalize", "Personalize", "🖌️", 500, 420, () => `
+          openBuiltInWindow("personalize", "Personalize", "🖌️", 500, 440, () => `
             <div style="padding:18px;display:flex;flex-direction:column;gap:14px;font-size:13px;color:#e2e8f0;">
               <h3 style="color:#38bdf8;font-size:16px;">Personalisasi Tema & Background</h3>
+              <button onclick="window.openWallpaperModal()" style="padding:9px 12px;border-radius:8px;border:none;background:#38bdf8;color:#0f172a;font-weight:700;cursor:pointer;">🖼️ Pilih Gambar Sendiri dari Perangkat / URL</button>
               <div style="display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:8px;">
                 ${WALLPAPERS.map((w, i) => `
                   <button onclick="window.applyWallpaper(${i})" style="text-align:left;padding:10px;border-radius:8px;border:1px solid rgba(148,163,184,0.25);background:${w.css};color:#fff;cursor:pointer;">
@@ -1247,11 +1414,12 @@
 
     window.setIconSize = setIconSize;
     window.applyWallpaper = applyWallpaper;
+    window.openWallpaperModal = openWallpaperModal;
 
     /* === RESPONSIVE WINDOW POSITIONING & TOUCH DRAG === */
     function fitWindowToViewport(win, desiredW, desiredH, offsetIdx = 0) {
       const vw = window.innerWidth;
-      const vh = window.innerHeight - 48;
+      const vh = window.innerHeight - TASKBAR_H;
 
       if (vw <= 768) {
         win.classList.add("maximized");
@@ -1275,7 +1443,7 @@
 
     window.addEventListener("resize", () => {
       const vw = window.innerWidth;
-      const vh = window.innerHeight - 48;
+      const vh = window.innerHeight - TASKBAR_H;
       openWindows.forEach(({ win }) => {
         if (win.classList.contains("maximized")) return;
         const rect = win.getBoundingClientRect();
@@ -1410,6 +1578,7 @@
       if (e.key === "Escape") {
         closeContextMenu();
         startMenu.classList.remove("open");
+        closeWallpaperModal();
       } else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
         if (!["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName)) {
           e.preventDefault();
@@ -1496,6 +1665,10 @@
 
       if (data.type === "yos:taskbar-ready") {
         syncTaskbar();
+      } else if (data.type === "yos:open-wallpaper") {
+        closeContextMenu();
+        startMenu.classList.remove("open");
+        openWallpaperModal();
       } else if (data.type === "yos:toggle-start") {
         closeContextMenu();
         startMenu.classList.toggle("open");
@@ -1533,7 +1706,6 @@
       }
     });
 
-    // Mendukung Drag dengan Mouse maupun Sentuhan Jari (Touch)
     function makeDraggable(win, handle) {
       let dragging = false, startX = 0, startY = 0, origX = 0, origY = 0;
 
@@ -1550,7 +1722,7 @@
       const moveDrag = (clientX, clientY) => {
         if (!dragging) return;
         const maxLeft = Math.max(0, window.innerWidth - 80);
-        const maxTop = Math.max(0, window.innerHeight - 88);
+        const maxTop = Math.max(0, window.innerHeight - TASKBAR_H - 20);
         win.style.left = `${Math.max(0, Math.min(origX + (clientX - startX), maxLeft))}px`;
         win.style.top = `${Math.max(0, Math.min(origY + (clientY - startY), maxTop))}px`;
       };
