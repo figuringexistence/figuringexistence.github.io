@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="id">
 <head>
@@ -98,7 +97,7 @@
     .stdin-box label { font-size: 11px; color: #8c96b5; text-transform: uppercase; }
     .stdin-box textarea {
       background: #161a25; border: 1px solid #2d3348; color: #fff; padding: 6px;
-      font-family: monospace; font-size: 13px; resize: none; height: 42px; border-radius: 4px;
+      font-family: monospace; font-size: 13px; resize: none; height: 54px; border-radius: 4px;
     }
     /* === [END FITUR: EDITOR, OUTPUT & STDIN] === */
 
@@ -150,8 +149,8 @@
         <textarea id="codeEditor"></textarea>
       </div>
       <div class="stdin-box">
-        <label>Input (Stdin - opsional jika program meminta input)</label>
-        <textarea id="stdinInput" placeholder="Masukkan input program di sini..."></textarea>
+        <label>Input (Stdin - pisahkan per baris untuk tiap input(), atau kosongkan untuk prompt)</label>
+        <textarea id="stdinInput" placeholder="Contoh per baris:&#10;31&#10;33"></textarea>
       </div>
     </div>
     <!-- === [END FITUR: PANEL EDITOR & TOOLBAR] === -->
@@ -227,9 +226,9 @@
     // === [END FITUR: VERSIONING & GLOBAL ERROR HANDLER] ===
 
     // === [FITUR: DAFTAR BAHASA, IKON & EDITOR INIT] ===
-const CSHARP_WASM_MODULE_URL = "/compiler/csharp-wasm/runner.js";
-const R_RUNNER_MODULE_URL = "./runners/r-runner/runner.js";
-const JAVA_RUNNER_MODULE_URL = "./runners/java-runner/runner.js";
+    const CSHARP_WASM_MODULE_URL = "/compiler/csharp-wasm/runner.js";
+    const R_RUNNER_MODULE_URL = "./runners/r-runner/runner.js";
+    const JAVA_RUNNER_MODULE_URL = "./runners/java-runner/runner.js";
     const icons = {
       python: `<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2c-3.5 0-3.3 1.5-3.3 1.5v1.6h3.4v.5H7.3S5 5.3 5 8.8s2 3.4 2 3.4h1.2v-1.6s-.1-1.9 1.9-1.9h3.2s1.8 0 1.8-1.8V4.2S15.3 2 12 2zm-1.8 1.3a.6.6 0 1 1 0 1.2.6.6 0 0 1 0-1.2zM12 22c3.5 0 3.3-1.5 3.3-1.5v-1.6h-3.4v-.5h4.8s2.3.3 2.3-3.2-2-3.4-2-3.4h-1.2v1.6s.1 1.9-1.9 1.9h-3.2s-1.8 0-1.8 1.8v2.7S8.7 22 12 22zm1.8-1.3a.6.6 0 1 1 0-1.2.6.6 0 0 1 0 1.2z"/></svg>`,
       r: `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><ellipse cx="12" cy="12" rx="9" ry="6"/><text x="12" y="15.5" text-anchor="middle" fill="currentColor" stroke="none" font-size="10" font-weight="bold">R</text></svg>`,
@@ -247,7 +246,7 @@ const JAVA_RUNNER_MODULE_URL = "./runners/java-runner/runner.js";
     };
 
     const languages = [
-      { id: 'python', name: 'Python', file: 'main.py', mode: 'python', runner: 'pyodide', template: 'print("Halo dari Python!")\n' },
+      { id: 'python', name: 'Python', file: 'main.py', mode: 'python', runner: 'pyodide', template: 'nama = input("Masukkan nama: ")\nprint(f"Halo, {nama} dari Python!")\n' },
       { id: 'r', name: 'R', file: 'main.r', mode: 'r', runner: 'r_webr', template: 'print("Halo dari R!")\n' },
       { id: 'sql', name: 'SQLite', file: 'query.sql', mode: 'sql', runner: 'sqljs', template: 'CREATE TABLE pesan (teks TEXT);\nINSERT INTO pesan VALUES ("Halo dari SQLite!");\nSELECT * FROM pesan;\n' },
       { id: 'html', name: 'HTML/JS', file: 'index.html', mode: 'htmlmixed', runner: 'browser', template: '<!DOCTYPE html>\n<html>\n<body>\n  <h2 style="color:blue;">Halo HTML!</h2>\n</body>\n</html>' },
@@ -468,9 +467,24 @@ const JAVA_RUNNER_MODULE_URL = "./runners/java-runner/runner.js";
 
     async function getPyodide() {
       if (!pyodideReady) {
-        pyodideReady = loadPyodide();
+        pyodideReady = loadPyodide({
+          indexURL: "https://cdn.jsdelivr.net/pyodide/v0.26.2/full/"
+        });
       }
       return pyodideReady;
+    }
+
+    function createPythonInputHandler(stdinText) {
+      const lines = stdinText.length > 0 ? stdinText.split(/\r?\n/) : [];
+      let index = 0;
+
+      return (promptText) => {
+        if (index < lines.length) {
+          return lines[index++];
+        }
+        const answer = window.prompt(promptText || "Masukkan input:");
+        return answer === null ? "" : answer;
+      };
     }
 
     async function getSqlJs() {
@@ -577,11 +591,29 @@ const JAVA_RUNNER_MODULE_URL = "./runners/java-runner/runner.js";
         } else if (currentLang.runner === 'pyodide') {
           const pyodide = await getPyodide();
           let out = '';
-          pyodide.setStdout({ batched: (msg) => { out += msg + '\n'; } });
-          pyodide.setStderr({ batched: (msg) => { out += msg + '\n'; } });
-          if (stdin) {
-            pyodide.setStdin({ stdin: () => stdin + '\n' });
-          }
+          const nextInput = createPythonInputHandler(stdin);
+
+          pyodide.setStdout({
+            batched: (msg) => {
+              out += msg + '\n';
+            }
+          });
+          pyodide.setStderr({
+            batched: (msg) => {
+              out += msg + '\n';
+            }
+          });
+          pyodide.globals.set("js_input_handler", nextInput);
+
+          await pyodide.runPythonAsync(`
+import builtins
+
+def _custom_input(prompt=""):
+    return str(js_input_handler(str(prompt)))
+
+builtins.input = _custom_input
+`);
+
           await pyodide.runPythonAsync(code);
           outputBox.style.color = '#9ece6a';
           outputBox.textContent = out.trimEnd() || '(Program selesai tanpa output)';
