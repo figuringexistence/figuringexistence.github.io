@@ -143,6 +143,7 @@
       margin-top: 6px;
     }
     .submit-btn:hover { background: var(--green-hover); color: #fff; }
+    .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
     #auth-msg {
       min-height: 18px;
@@ -150,6 +151,8 @@
       text-align: center;
       color: #f87171;
     }
+    #auth-msg.info { color: var(--accent); }
+    #auth-msg.success { color: #4ade80; }
 
     .storage-badge {
       font-size: 11px;
@@ -368,6 +371,7 @@
       cursor: pointer;
     }
     .send-btn:hover { background: var(--green-hover); color: #fff; }
+    .send-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
     @media (max-width: 680px) {
       #chat-view.active { grid-template-columns: 1fr; grid-template-rows: 170px 1fr; }
@@ -397,7 +401,7 @@
 
         <div class="field-group">
           <label class="field-label" for="auth-pass">Password</label>
-          <input type="password" id="auth-pass" class="field-input" placeholder="Choose a password" autocomplete="new-password" required />
+          <input type="password" id="auth-pass" class="field-input" placeholder="Choose a password (min. 6 chars)" autocomplete="new-password" required />
         </div>
 
         <div class="field-group" id="confirm-group">
@@ -405,11 +409,16 @@
           <input type="password" id="auth-confirm" class="field-input" placeholder="Retype your password" autocomplete="new-password" required />
         </div>
 
+        <div class="field-group" id="hint-group">
+          <label class="field-label" for="auth-hint">Password hint</label>
+          <input type="text" id="auth-hint" class="field-input" placeholder="Petunjuk pengingat password" required />
+        </div>
+
         <button type="submit" class="submit-btn" id="auth-submit">Sign Up</button>
         <div id="auth-msg"></div>
       </form>
 
-      <div class="storage-badge" id="storage-badge">Mode: Local Storage</div>
+      <div class="storage-badge" id="storage-badge">Mode: Firebase Firestore (yos-web-os)</div>
     </div>
   </section>
 
@@ -443,123 +452,87 @@
 
       <form class="composer" id="msg-form">
         <input type="text" id="msg-input" placeholder="Tulis pesan..." autocomplete="off" required />
-        <button type="submit" class="send-btn">Kirim</button>
+        <button type="submit" class="send-btn" id="btn-send">Kirim</button>
       </form>
     </main>
   </section>
 
   <script type="module">
-    // Isi databaseURL jika ingin chat real-time lintas perangkat via Firebase Realtime Database.
-    // Kosongkan agar otomatis berjalan di penyimpanan lokal browser.
-    const FIREBASE_DB_URL = "";
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      updateProfile,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import {
+      getFirestore,
+      collection,
+      doc,
+      getDoc,
+      setDoc,
+      addDoc,
+      query,
+      where,
+      onSnapshot,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
 
-    const USERS_KEY = "yos_dm_users_v1";
-    const SESSION_KEY = "yos_dm_session_v1";
-    const MSGS_KEY = "yos_dm_messages_v1";
+    const firebaseConfig = {
+      apiKey: "AIzaSyAPxR_E_mG4eQLAS3ulIu7ARnYHQ6gR0Yk",
+      authDomain: "yos-web-os.firebaseapp.com",
+      projectId: "yos-web-os",
+      storageBucket: "yos-web-os.firebasestorage.app",
+      messagingSenderId: "29418665506",
+      appId: "1:29418665506:web:bc066082a94c742d603c7b",
+      measurementId: "G-ENQ7V16MXF"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const toInternalEmail = (username) => `${username.toLowerCase().trim()}@yos.local`;
 
     let mode = "signup"; // "login" | "signup"
     let currentUser = null;
-    let activeTarget = "room:general"; // "room:general" atau "dm:username"
+    let activeTarget = "room:general"; // "room:general" atau "dm:userA__userB"
     let knownUsers = [];
     let allMessages = [];
-    let fbDb = null;
-    let bc = null;
+    let unsubscribeMessages = null;
+    let unsubscribeUsers = null;
 
-    try {
-      bc = new BroadcastChannel("yos_dm_channel_v1");
-      bc.onmessage = () => {
-        loadLocalState();
-        renderUserList();
-        renderMessages();
-      };
-    } catch (_) {}
-
-    const storageBadge = document.getElementById("storage-badge");
     const tabLogin = document.getElementById("tab-login");
     const tabSignup = document.getElementById("tab-signup");
     const confirmGroup = document.getElementById("confirm-group");
+    const hintGroup = document.getElementById("hint-group");
     const authConfirm = document.getElementById("auth-confirm");
+    const authHint = document.getElementById("auth-hint");
     const authPass = document.getElementById("auth-pass");
     const authUser = document.getElementById("auth-user");
     const authSubmit = document.getElementById("auth-submit");
     const authMsg = document.getElementById("auth-msg");
     const userHint = document.getElementById("user-hint");
+    const btnSend = document.getElementById("btn-send");
 
-    function safeGet(key, fallback) {
-      try {
-        const raw = localStorage.getItem(key);
-        return raw ? JSON.parse(raw) : fallback;
-      } catch (_) {
-        return fallback;
-      }
-    }
-
-    function safeSet(key, val) {
-      try {
-        localStorage.setItem(key, JSON.stringify(val));
-      } catch (_) {}
-    }
-
-    function loadLocalState() {
-      knownUsers = safeGet(USERS_KEY, []);
-      allMessages = safeGet(MSGS_KEY, [
-        {
-          id: "welcome-1",
-          sender: "system",
-          to: "room:general",
-          text: "Selamat datang di Yos DM's! Pilih # general untuk chat ramai atau pilih nama pengguna untuk DM.",
-          ts: Date.now()
-        }
-      ]);
-    }
-
-    async function initFirebaseIfConfigured() {
-      if (!FIREBASE_DB_URL) return;
-      try {
-        const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
-        const { getDatabase, ref, set, get, push, onValue } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js");
-
-        const app = initializeApp({ databaseURL: FIREBASE_DB_URL });
-        const db = getDatabase(app);
-        fbDb = { db, ref, set, get, push, onValue };
-        storageBadge.textContent = "Mode: Firebase Realtime (Multi-Device)";
-
-        onValue(ref(db, "yos_dm/users"), (snap) => {
-          const val = snap.val() || {};
-          knownUsers = Object.values(val);
-          renderUserList();
-          updateHeaderMeta();
-        });
-
-        onValue(ref(db, "yos_dm/messages"), (snap) => {
-          const val = snap.val() || {};
-          allMessages = Object.values(val).sort((a, b) => (a.ts || 0) - (b.ts || 0));
-          renderMessages();
-        });
-      } catch (err) {
-        console.warn("Fallback ke Local Storage:", err);
-      }
-    }
-
-    async function hashPassword(plain) {
-      try {
-        const buf = new TextEncoder().encode(plain);
-        const digest = await crypto.subtle.digest("SHA-256", buf);
-        return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
-      } catch (_) {
-        return btoa(unescape(encodeURIComponent(plain)));
-      }
+    function setMsg(text, type = "") {
+      authMsg.textContent = text;
+      authMsg.className = type;
     }
 
     function setAuthMode(nextMode) {
       mode = nextMode;
-      authMsg.textContent = "";
+      setMsg("");
       if (nextMode === "signup") {
         tabSignup.classList.add("active");
         tabLogin.classList.remove("active");
         confirmGroup.classList.remove("hidden");
+        hintGroup.classList.remove("hidden");
         authConfirm.required = true;
-        authPass.placeholder = "Choose a password";
+        authHint.required = true;
+        authPass.placeholder = "Choose a password (min. 6 chars)";
         authPass.autocomplete = "new-password";
         userHint.textContent = "Letters, numbers, underscores. Must be unique.";
         authSubmit.textContent = "Sign Up";
@@ -567,8 +540,11 @@
         tabLogin.classList.add("active");
         tabSignup.classList.remove("active");
         confirmGroup.classList.add("hidden");
+        hintGroup.classList.add("hidden");
         authConfirm.required = false;
+        authHint.required = false;
         authConfirm.value = "";
+        authHint.value = "";
         authPass.placeholder = "Enter your password";
         authPass.autocomplete = "current-password";
         userHint.textContent = "Enter your registered username.";
@@ -581,107 +557,128 @@
 
     document.getElementById("auth-form").addEventListener("submit", async (e) => {
       e.preventDefault();
-      authMsg.textContent = "";
+      setMsg("");
 
       const username = authUser.value.trim();
+      const lowerName = username.toLowerCase();
       const password = authPass.value;
       const confirm = authConfirm.value;
+      const hint = authHint.value.trim();
 
       if (!/^[a-zA-Z0-9_]{3,20}$/.test(username)) {
-        authMsg.textContent = "Username 3-20 karakter: huruf, angka, atau underscore (_).";
+        setMsg("Username 3-20 karakter: huruf, angka, atau underscore (_).");
         return;
       }
 
-      if (password.length < 3) {
-        authMsg.textContent = "Password minimal 3 karakter.";
+      if (password.length < 6) {
+        setMsg("Password minimal 6 karakter.");
         return;
       }
 
-      const passHash = await hashPassword(password);
-      const lowerName = username.toLowerCase();
+      authSubmit.disabled = true;
 
-      if (fbDb) {
-        const userRef = fbDb.ref(fbDb.db, `yos_dm/users/${lowerName}`);
-        const snap = await fbDb.get(userRef);
-        const existing = snap.val();
-
+      try {
         if (mode === "signup") {
-          if (existing) {
-            authMsg.textContent = "Username sudah dipakai. Pilih username lain.";
-            return;
-          }
           if (password !== confirm) {
-            authMsg.textContent = "Konfirmasi password tidak cocok.";
+            setMsg("Konfirmasi password tidak cocok.");
             return;
           }
-          const newUser = { username, lowerName, passHash, onlineAt: Date.now() };
-          await fbDb.set(userRef, newUser);
-          enterChat(newUser);
+          setMsg("Memeriksa ketersediaan username...", "info");
+          const userDocRef = doc(db, "yos_users", lowerName);
+          const snap = await getDoc(userDocRef);
+          if (snap.exists()) {
+            setMsg("Username sudah dipakai. Pilih username lain.");
+            return;
+          }
+
+          const cred = await createUserWithEmailAndPassword(auth, toInternalEmail(lowerName), password);
+          await updateProfile(cred.user, { displayName: username });
+          await setDoc(userDocRef, {
+            uid: cred.user.uid,
+            username,
+            lowerName,
+            hint: hint || "Tidak ada hint",
+            onlineAt: Date.now(),
+            createdAt: serverTimestamp()
+          });
+
+          authPass.value = "";
+          authConfirm.value = "";
+          authHint.value = "";
+          setMsg("Akun berhasil dibuat!", "success");
         } else {
-          if (!existing || existing.passHash !== passHash) {
-            authMsg.textContent = "Username atau password salah.";
-            return;
-          }
-          const updated = { ...existing, onlineAt: Date.now() };
-          await fbDb.set(userRef, updated);
-          enterChat(updated);
-        }
-        return;
-      }
+          setMsg("Memverifikasi akun...", "info");
+          await signInWithEmailAndPassword(auth, toInternalEmail(lowerName), password);
+          await setDoc(doc(db, "yos_users", lowerName), {
+            username,
+            lowerName,
+            onlineAt: Date.now()
+          }, { merge: true });
 
-      // Mode Local Storage
-      loadLocalState();
-      const existing = knownUsers.find((u) => u.lowerName === lowerName);
-
-      if (mode === "signup") {
-        if (existing) {
-          authMsg.textContent = "Username sudah dipakai. Pilih username lain.";
-          return;
+          authPass.value = "";
+          setMsg("");
         }
-        if (password !== confirm) {
-          authMsg.textContent = "Konfirmasi password tidak cocok.";
-          return;
+      } catch (err) {
+        if (err.code === "auth/email-already-in-use") {
+          setMsg("Username sudah terdaftar.");
+        } else {
+          setMsg(mode === "login" ? "Username atau password salah." : err.message);
         }
-        const newUser = { username, lowerName, passHash, onlineAt: Date.now() };
-        knownUsers.push(newUser);
-        safeSet(USERS_KEY, knownUsers);
-        bc?.postMessage({ type: "sync" });
-        enterChat(newUser);
-      } else {
-        if (!existing || existing.passHash !== passHash) {
-          authMsg.textContent = "Username atau password salah.";
-          return;
-        }
-        existing.onlineAt = Date.now();
-        safeSet(USERS_KEY, knownUsers);
-        bc?.postMessage({ type: "sync" });
-        enterChat(existing);
+      } finally {
+        authSubmit.disabled = false;
       }
     });
 
-    function enterChat(user) {
-      currentUser = user;
-      safeSet(SESSION_KEY, { username: user.username, lowerName: user.lowerName });
-      authPass.value = "";
-      authConfirm.value = "";
+    function startListenersForUser(userObj) {
+      if (unsubscribeUsers) { unsubscribeUsers(); unsubscribeUsers = null; }
+      if (unsubscribeMessages) { unsubscribeMessages(); unsubscribeMessages = null; }
 
-      document.getElementById("me-name").textContent = user.username;
-      document.getElementById("me-avatar").textContent = user.username.slice(0, 2).toUpperCase();
+      unsubscribeUsers = onSnapshot(collection(db, "yos_users"), (snap) => {
+        knownUsers = [];
+        snap.forEach((d) => knownUsers.push(d.data()));
+        renderUserList();
+        updateHeaderMeta();
+      });
 
-      document.getElementById("auth-view").classList.add("hidden");
-      document.getElementById("chat-view").classList.add("active");
+      const q = query(
+        collection(db, "yos_dm_messages"),
+        where("to", "==", activeTarget)
+      );
 
-      renderUserList();
-      updateHeaderMeta();
-      renderMessages();
+      unsubscribeMessages = onSnapshot(q, (snap) => {
+        const list = [];
+        snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
+        list.sort((a, b) => (a.ts || 0) - (b.ts || 0));
+        allMessages = list;
+        renderMessages();
+      });
     }
 
-    document.getElementById("btn-logout").onclick = () => {
+    function enterChat(userObj) {
+      currentUser = userObj;
+      document.getElementById("me-name").textContent = userObj.username;
+      document.getElementById("me-avatar").textContent = userObj.username.slice(0, 2).toUpperCase();
+      document.getElementById("auth-view").classList.add("hidden");
+      document.getElementById("chat-view").classList.add("active");
+      renderUserList();
+      updateHeaderMeta();
+      startListenersForUser(userObj);
+    }
+
+    function leaveChat() {
       currentUser = null;
-      try { sessionStorage.removeItem(SESSION_KEY); } catch (_) {}
+      if (unsubscribeUsers) { unsubscribeUsers(); unsubscribeUsers = null; }
+      if (unsubscribeMessages) { unsubscribeMessages(); unsubscribeMessages = null; }
       document.getElementById("chat-view").classList.remove("active");
       document.getElementById("auth-view").classList.remove("hidden");
       setAuthMode("login");
+    }
+
+    document.getElementById("btn-logout").onclick = async () => {
+      await signOut(auth);
+      if (window.parent && window.parent !== window) {
+        window.parent.postMessage({ type: "yos:force-lock" }, "*");
+      }
     };
 
     function getDmKey(a, b) {
@@ -700,7 +697,7 @@
         activeTarget = "room:general";
         renderUserList();
         updateHeaderMeta();
-        renderMessages();
+        if (currentUser) startListenersForUser(currentUser);
       };
       listEl.appendChild(generalBtn);
 
@@ -715,7 +712,7 @@
           activeTarget = key;
           renderUserList();
           updateHeaderMeta();
-          renderMessages();
+          if (currentUser) startListenersForUser(currentUser);
         };
         listEl.appendChild(btn);
       });
@@ -741,8 +738,20 @@
       const box = document.getElementById("messages");
       box.innerHTML = "";
 
-      const filtered = allMessages.filter((m) => m.to === activeTarget);
-      filtered.forEach((m) => {
+      if (activeTarget === "room:general") {
+        const welcome = document.createElement("div");
+        welcome.className = "msg";
+        welcome.innerHTML = `
+          <div class="msg-head">
+            <span class="msg-author">system</span>
+            <span class="msg-time">Firebase</span>
+          </div>
+          <div class="msg-body">Selamat datang di Yos DM's! Pilih # general untuk chat ramai atau pilih nama pengguna untuk DM.</div>
+        `;
+        box.appendChild(welcome);
+      }
+
+      allMessages.forEach((m) => {
         const isMine = currentUser && m.sender?.toLowerCase() === currentUser.lowerName;
         const item = document.createElement("div");
         item.className = "msg" + (isMine ? " mine" : "");
@@ -773,33 +782,36 @@
       const text = input.value.trim();
       if (!text) return;
 
-      const payload = {
-        id: "msg_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
-        sender: currentUser.username,
-        to: activeTarget,
-        text,
-        ts: Date.now()
-      };
-
-      input.value = "";
-
-      if (fbDb) {
-        const msgListRef = fbDb.ref(fbDb.db, "yos_dm/messages");
-        const newRef = fbDb.push(msgListRef);
-        await fbDb.set(newRef, payload);
-        return;
+      btnSend.disabled = true;
+      try {
+        await addDoc(collection(db, "yos_dm_messages"), {
+          sender: currentUser.username,
+          to: activeTarget,
+          text,
+          ts: Date.now(),
+          createdAt: serverTimestamp()
+        });
+        input.value = "";
+        input.focus();
+      } finally {
+        btnSend.disabled = false;
       }
-
-      loadLocalState();
-      allMessages.push(payload);
-      safeSet(MSGS_KEY, allMessages.slice(-300));
-      bc?.postMessage({ type: "sync" });
-      renderMessages();
     });
 
-    loadLocalState();
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        const uname = user.displayName || (user.email ? user.email.split("@")[0] : "user");
+        enterChat({
+          uid: user.uid,
+          username: uname,
+          lowerName: uname.toLowerCase()
+        });
+      } else {
+        leaveChat();
+      }
+    });
+
     setAuthMode("signup");
-    initFirebaseIfConfigured();
   </script>
 </body>
 </html>
