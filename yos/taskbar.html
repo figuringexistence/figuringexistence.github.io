@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+l<!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
@@ -17,18 +17,30 @@
       width: 100vw;
       background: transparent;
       display: flex;
-      align-items: flex-start;
+      align-items: flex-end;
       justify-content: center;
-      padding: 8px 12px 0;
+      padding: 0 12px 8px;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
       overflow: hidden;
       pointer-events: none;
     }
 
-    /* Kontainer Dock Mengambang di Atas */
+    #bottom-hover-zone {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 10px;
+      z-index: 500;
+      pointer-events: auto;
+    }
+
     .mac-dock {
+      position: relative;
+      z-index: 1000;
       height: 54px;
       max-width: calc(100vw - 24px);
+      width: fit-content;
       background: rgba(15, 23, 42, 0.56);
       backdrop-filter: blur(24px) saturate(180%);
       -webkit-backdrop-filter: blur(24px) saturate(180%);
@@ -40,27 +52,16 @@
       align-items: center;
       gap: 6px;
       pointer-events: auto;
+      touch-action: manipulation;
       transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
     }
 
-    /* Mode Auto-Hide */
     body.dock-hidden .mac-dock {
-      transform: translateY(-76px);
+      transform: translateY(76px);
       opacity: 0;
       pointer-events: none;
     }
 
-    #top-hover-zone {
-      position: fixed;
-      top: 0;
-      left: 0;
-      right: 0;
-      height: 10px;
-      z-index: 9999;
-      pointer-events: auto;
-    }
-
-    /* Tombol Ikon Dock */
     .dock-item {
       position: relative;
       width: 40px;
@@ -79,12 +80,12 @@
     }
 
     .dock-item:hover {
-      transform: translateY(6px) scale(1.16);
+      transform: translateY(-6px) scale(1.16);
       background: rgba(255, 255, 255, 0.32);
     }
 
     .dock-item:active {
-      transform: translateY(2px) scale(1.04);
+      transform: translateY(-2px) scale(1.04);
     }
 
     .finder-btn {
@@ -92,11 +93,10 @@
       box-shadow: 0 3px 10px rgba(2, 132, 199, 0.4);
     }
 
-    /* Indikator Aplikasi Terbuka / Fokus */
     .dock-item.open::after {
       content: "";
       position: absolute;
-      top: -5px;
+      bottom: -5px;
       width: 4px;
       height: 4px;
       border-radius: 50%;
@@ -123,6 +123,7 @@
       align-items: center;
       gap: 6px;
       min-width: 0;
+      flex: 0 1 auto;
       overflow-x: auto;
       overflow-y: visible;
       padding: 6px 2px;
@@ -130,7 +131,6 @@
     }
     #dock-apps::-webkit-scrollbar { display: none; }
 
-    /* System Tray: Koneksi, Baterai, Jam & Tanggal */
     .dock-tray {
       display: flex;
       align-items: center;
@@ -225,7 +225,7 @@
     }
 
     @media (max-width: 640px) {
-      body { padding: 6px 6px 0; }
+      body { padding: 0 6px 6px; }
       .mac-dock { padding: 0 7px; gap: 4px; border-radius: 15px; }
       .dock-item { width: 36px; height: 36px; font-size: 18px; }
       .dock-item:hover { transform: none; }
@@ -236,7 +236,7 @@
 </head>
 <body>
 
-  <div id="top-hover-zone"></div>
+  <div id="bottom-hover-zone"></div>
 
   <div class="mac-dock" id="mac-dock">
     <button class="dock-item finder-btn" id="start-btn" title="Start / Launchpad (yos)">🚀</button>
@@ -278,7 +278,7 @@
   <script>
     const dockAppsEl = document.getElementById("dock-apps");
     const dockEl = document.getElementById("mac-dock");
-    const hoverZone = document.getElementById("top-hover-zone");
+    const hoverZone = document.getElementById("bottom-hover-zone");
     const pinBtn = document.getElementById("autohide-toggle");
 
     let autoHideEnabled = localStorage.getItem("yos_dock_autohide") === "true";
@@ -295,7 +295,7 @@
       sendToParent({ type: "yos:dock-visibility", visible });
     }
 
-    function scheduleHide(delay = 700) {
+    function scheduleHide(delay = 1400) {
       clearTimeout(hideTimer);
       if (!autoHideEnabled) return;
       hideTimer = setTimeout(() => {
@@ -313,11 +313,12 @@
       pinBtn.title = autoHideEnabled
         ? "Auto-Hide: ON (Klik untuk menampilkan permanen)"
         : "Auto-Hide: OFF (Klik untuk menyembunyikan otomatis)";
+      isHovered = false;
       if (!autoHideEnabled) {
         revealDock();
       } else {
-        isHovered = false;
-        scheduleHide(700);
+        setDockVisibility(true);
+        scheduleHide(1400);
       }
     }
 
@@ -334,17 +335,27 @@
 
     dockEl.addEventListener("pointerenter", () => {
       isHovered = true;
-      revealDock();
+      clearTimeout(hideTimer);
+      setDockVisibility(true);
     });
 
-    dockEl.addEventListener("pointerleave", () => {
-      isHovered = false;
-      scheduleHide(500);
+    dockEl.addEventListener("pointerleave", (e) => {
+      if (e.pointerType === "mouse") {
+        isHovered = false;
+        scheduleHide(900);
+      }
     });
 
-    document.addEventListener("pointerleave", () => {
+    window.addEventListener("pointerleave", () => {
       isHovered = false;
-      scheduleHide(500);
+      scheduleHide(700);
+    });
+
+    dockEl.addEventListener("click", (e) => {
+      if (e.pointerType !== "mouse") {
+        isHovered = false;
+        scheduleHide(2500);
+      }
     });
 
     document.getElementById("start-btn").onclick = () => {
@@ -382,7 +393,10 @@
         renderDockApps(data.apps || [], data.windows || []);
       } else if (data.type === "yos:reveal-dock") {
         revealDock();
-        if (!isHovered) scheduleHide(1500);
+        if (!isHovered) scheduleHide(2000);
+      } else if (data.type === "yos:hide-dock") {
+        isHovered = false;
+        scheduleHide(400);
       }
     });
 
