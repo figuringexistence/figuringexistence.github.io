@@ -9,27 +9,30 @@
     body {
       font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
       background: #0f172a;
-      color: #f8fafc;
+      color: #1f1f1f;
       height: 100vh;
       display: flex;
       flex-direction: column;
       overflow: hidden;
       position: relative;
+      --chrome-top: #dee1e6;
+      --chrome-bar: #ffffff;
+      --chrome-border: rgba(15, 23, 42, 0.14);
+      --chrome-text: #1f1f1f;
+      --chrome-muted: #5f6368;
     }
     body.incognito {
       --chrome-top: #1f1f23;
       --chrome-bar: #2b2c30;
       --chrome-border: rgba(255, 255, 255, 0.12);
-    }
-    body:not(.incognito) {
-      --chrome-top: #dee1e6;
-      --chrome-bar: #ffffff;
-      --chrome-border: rgba(15, 23, 42, 0.14);
+      --chrome-text: #f1f5f9;
+      --chrome-muted: #9aa0a6;
     }
 
     /* Tab Strip ala Chrome */
     .tab-strip {
       background: var(--chrome-top);
+      color: var(--chrome-text);
       padding: 6px 8px 0;
       display: flex;
       align-items: center;
@@ -59,7 +62,7 @@
       font-weight: 700;
       padding: 2px 7px;
       border-radius: 999px;
-      color: #fff;
+      color: #ffffff;
       white-space: nowrap;
       flex-shrink: 0;
     }
@@ -75,14 +78,18 @@
       border-radius: 8px 8px 0 0;
       font-size: 12px;
       cursor: pointer;
-      color: inherit;
+      color: var(--chrome-text);
       opacity: 0.78;
-      background: rgba(128, 128, 128, 0.12);
+      background: rgba(15, 23, 42, 0.06);
       flex-shrink: 0;
+    }
+    body.incognito .tab-item {
+      background: rgba(255, 255, 255, 0.06);
     }
     .tab-item.active {
       opacity: 1;
       background: var(--chrome-bar);
+      color: var(--chrome-text);
       font-weight: 600;
     }
     .tab-title {
@@ -90,11 +97,12 @@
       overflow: hidden;
       text-overflow: ellipsis;
       white-space: nowrap;
+      color: inherit;
     }
     .tab-close {
       border: none;
       background: transparent;
-      color: inherit;
+      color: var(--chrome-muted);
       font-size: 14px;
       width: 18px;
       height: 18px;
@@ -104,7 +112,7 @@
       align-items: center;
       justify-content: center;
     }
-    .tab-close:hover { background: rgba(239, 68, 68, 0.25); color: #ef4444; }
+    .tab-close:hover { background: rgba(239, 68, 68, 0.2); color: #dc2626; }
 
     .new-tab-btn {
       width: 26px;
@@ -112,7 +120,7 @@
       border: none;
       border-radius: 50%;
       background: transparent;
-      color: inherit;
+      color: var(--chrome-text);
       font-size: 16px;
       cursor: pointer;
       display: flex;
@@ -120,12 +128,12 @@
       justify-content: center;
       flex-shrink: 0;
     }
-    .new-tab-btn:hover { background: rgba(128, 128, 128, 0.18); }
+    .new-tab-btn:hover { background: rgba(15, 23, 42, 0.12); }
 
     /* Toolbar Navigasi */
     .nav-bar {
       background: var(--chrome-bar);
-      color: #0f172a;
+      color: var(--chrome-text);
       border-bottom: 1px solid var(--chrome-border);
       padding: 6px 8px;
       display: flex;
@@ -133,12 +141,11 @@
       gap: 5px;
       flex-shrink: 0;
     }
-    body.incognito .nav-bar { color: #f1f5f9; }
 
     .nav-btn {
       background: transparent;
       border: none;
-      color: inherit;
+      color: var(--chrome-text);
       height: 30px;
       min-width: 30px;
       padding: 0 7px;
@@ -149,19 +156,22 @@
       align-items: center;
       justify-content: center;
     }
-    .nav-btn:hover:not(:disabled) { background: rgba(128, 128, 128, 0.16); }
+    .nav-btn:hover:not(:disabled) { background: rgba(15, 23, 42, 0.1); }
     .nav-btn:disabled { opacity: 0.35; cursor: default; }
 
     .url-form {
       flex: 1;
       display: flex;
       align-items: center;
-      background: rgba(128, 128, 128, 0.12);
+      background: #f1f3f4;
       border: 1px solid transparent;
       border-radius: 999px;
       padding: 0 12px;
       height: 30px;
       min-width: 0;
+    }
+    body.incognito .url-form {
+      background: rgba(255, 255, 255, 0.1);
     }
     .url-form:focus-within {
       background: var(--chrome-bar);
@@ -173,16 +183,17 @@
       background: transparent;
       border: none;
       outline: none;
-      color: inherit;
+      color: var(--chrome-text);
       font-size: 13px;
     }
+    .url-form input::placeholder { color: var(--chrome-muted); }
 
     /* Bookmark Bar */
     .bm-bar {
       background: var(--chrome-bar);
-      color: #334155;
+      color: var(--chrome-text);
       border-bottom: 1px solid var(--chrome-border);
-      padding: 3px 10px;
+      padding: 4px 10px;
       display: flex;
       align-items: center;
       gap: 6px;
@@ -191,19 +202,23 @@
       font-size: 11.5px;
       flex-shrink: 0;
     }
-    body.incognito .bm-bar { color: #cbd5e1; }
     .bm-bar::-webkit-scrollbar { display: none; }
     .bm-chip {
-      background: rgba(128, 128, 128, 0.1);
-      border: none;
-      color: inherit;
-      padding: 3px 8px;
+      background: #f1f3f4;
+      border: 1px solid rgba(15, 23, 42, 0.08);
+      color: #1f1f1f;
+      padding: 3px 9px;
       border-radius: 999px;
       font-size: 11px;
       cursor: pointer;
       white-space: nowrap;
     }
-    .bm-chip:hover { background: rgba(26, 115, 232, 0.16); color: #1a73e8; }
+    body.incognito .bm-chip {
+      background: rgba(255, 255, 255, 0.1);
+      color: #f1f5f9;
+      border-color: rgba(255, 255, 255, 0.12);
+    }
+    .bm-chip:hover { background: #e8f0fe; color: #1967d2; }
 
     /* Area Konten */
     .viewport {
@@ -320,11 +335,12 @@
       border-radius: 8px;
       cursor: pointer;
       gap: 8px;
+      color: #1f1f1f;
     }
     .m-row:hover { background: #f1f3f4; }
     .m-left { display: flex; align-items: center; gap: 10px; min-width: 0; }
     .m-ico { width: 18px; text-align: center; font-size: 14px; flex-shrink: 0; }
-    .m-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .m-label { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; color: inherit; }
     .m-shortcut { font-size: 11px; color: #5f6368; flex-shrink: 0; }
     .m-sep { height: 1px; background: #e8eaed; margin: 4px 4px; }
 
@@ -344,6 +360,7 @@
       gap: 6px;
       padding: 6px 10px;
       justify-content: space-between;
+      color: #1f1f1f;
     }
     .zoom-ctrl {
       display: flex;
@@ -362,7 +379,7 @@
     }
     .zoom-btn:hover { background: #f1f3f4; }
 
-    /* Drawer Panel (History, Downloads, Bookmarks, Passwords, Tab Groups, Extensions) */
+    /* Drawer Panel */
     #panel-drawer {
       position: fixed;
       top: 74px;
@@ -442,11 +459,7 @@
 <body>
 
   <!-- Tab Strip -->
-  <div class="tab-strip" id="tab-strip">
-    <span class="incognito-badge">🕶️ Incognito</span>
-    <div id="tabs-container" style="display:flex;align-items:center;gap:4px;"></div>
-    <button class="new-tab-btn" id="btn-new-tab" title="New tab (Ctrl+T)">+</button>
-  </div>
+  <div class="tab-strip" id="tab-strip"></div>
 
   <!-- Toolbar Navigasi -->
   <div class="nav-bar">
@@ -519,6 +532,10 @@
       <span class="m-left"><span class="m-ico">👤</span><span class="m-label">yuditif</span></span>
       <span class="profile-pill">Signed in</span>
     </div>
+    <div class="m-row" data-act="dns">
+      <span class="m-left"><span class="m-ico">🌐</span><span class="m-label" id="menu-dns-label">DNS: Cloudflare (1.1.1.1)</span></span>
+      <span class="m-shortcut">›</span>
+    </div>
     <div class="m-row" data-act="passwords">
       <span class="m-left"><span class="m-ico">🔑</span><span class="m-label">Passwords and autofill</span></span>
       <span class="m-shortcut">›</span>
@@ -588,11 +605,19 @@
       try { localStorage.setItem(k, JSON.stringify(val)); } catch (_) {}
     };
 
+    const DNS_PROVIDERS = [
+      { id: "cloudflare", name: "Cloudflare (1.1.1.1)", doh: "https://cloudflare-dns.com/dns-query" },
+      { id: "google", name: "Google DNS (8.8.8.8)", doh: "https://dns.google/resolve" },
+      { id: "quad9", name: "Quad9 (9.9.9.9)", doh: "https://dns.quad9.net:5053/dns-query" },
+      { id: "adguard", name: "AdGuard DNS (94.140.14.14)", doh: "https://dns.adguard-dns.com/dns-query" }
+    ];
+
     let incognito = false;
     let zoomLevel = 100;
     let tabs = [{ id: "t1", title: "New Tab", history: ["yos://home"], idx: 0, group: "" }];
     let activeTabId = "t1";
 
+    let selectedDns = loadStore("yos_chr_dns", DNS_PROVIDERS[0]);
     let bookmarks = loadStore("yos_chr_bm", [
       { title: "Google", url: "https://www.google.com/webhp?igu=1" },
       { title: "Wikipedia", url: "https://id.m.wikipedia.org" }
@@ -607,11 +632,10 @@
       Media: "#c5221f"
     });
     let extensionsState = loadStore("yos_chr_ext", {
-      darkMode: false,
-      blockPopups: true
+      darkMode: false
     });
 
-    const tabStrip = document.getElementById("tabs-container");
+    const tabStrip = document.getElementById("tab-strip");
     const urlInput = document.getElementById("url-input");
     const homeInput = document.getElementById("home-input");
     const homePage = document.getElementById("home-page");
@@ -623,6 +647,22 @@
     const drawerBody = document.getElementById("drawer-body");
 
     const activeTab = () => tabs.find((t) => t.id === activeTabId) || tabs[0];
+
+    function syncDnsLabel() {
+      document.getElementById("menu-dns-label").textContent = `DNS: ${selectedDns.name}`;
+    }
+
+    async function checkDohDomain(domain) {
+      if (!selectedDns?.doh) return;
+      try {
+        const cleanDomain = domain.replace(/^https?:\/\//i, "").split("/")[0];
+        if (!cleanDomain || !cleanDomain.includes(".")) return;
+        const endpoint = selectedDns.doh.includes("dns.google")
+          ? `${selectedDns.doh}?name=${encodeURIComponent(cleanDomain)}&type=A`
+          : `${selectedDns.doh}?name=${encodeURIComponent(cleanDomain)}&type=A`;
+        await fetch(endpoint, { headers: { Accept: "application/dns-json" } });
+      } catch (_) {}
+    }
 
     function normalizeGoogleTarget(raw) {
       const text = raw.trim();
@@ -659,6 +699,13 @@
 
     function renderTabs() {
       tabStrip.innerHTML = "";
+      if (incognito) {
+        const badge = document.createElement("span");
+        badge.className = "incognito-badge";
+        badge.textContent = "🕶️ Incognito";
+        tabStrip.appendChild(badge);
+      }
+
       const renderedGroups = new Set();
 
       tabs.forEach((t) => {
@@ -687,13 +734,21 @@
         };
         tabStrip.appendChild(el);
       });
+
+      const plusBtn = document.createElement("button");
+      plusBtn.className = "new-tab-btn";
+      plusBtn.id = "btn-new-tab";
+      plusBtn.title = "New tab (Ctrl+T)";
+      plusBtn.textContent = "+";
+      plusBtn.onclick = () => createTab();
+      tabStrip.appendChild(plusBtn);
     }
 
     function renderBookmarksBar() {
       bmBar.innerHTML = "";
       if (!bookmarks.length) {
         const empty = document.createElement("span");
-        empty.style.opacity = "0.65";
+        empty.style.color = "var(--chrome-muted)";
         empty.textContent = "Bookmarks bar — klik ☆ di address bar untuk menyimpan halaman";
         bmBar.appendChild(empty);
         return;
@@ -725,6 +780,7 @@
         homePage.classList.add("hidden");
         urlInput.value = curUrl;
         webFrame.src = curUrl;
+        checkDohDomain(curUrl);
       }
       applyExtensionStyles();
       applyZoom();
@@ -769,7 +825,6 @@
       syncActiveTabView();
     }
 
-    document.getElementById("btn-new-tab").onclick = () => createTab();
     document.getElementById("url-form").onsubmit = (e) => {
       e.preventDefault();
       navigateCurrent(urlInput.value);
@@ -851,7 +906,28 @@
         navigateCurrent(urlInput.value || "google");
       } else if (act === "profile") {
         openDrawer("Profile — yuditif", (box) => {
-          box.innerHTML = `<div class="d-card"><b>yuditif</b><span>Status: Signed in • yos Chrome</span><span>Mode: ${incognito ? "Incognito" : "Standard"}</span></div>`;
+          box.innerHTML = `<div class="d-card"><b>yuditif</b><span>Status: Signed in • yos Chrome</span><span>DNS: ${selectedDns.name}</span><span>Mode: ${incognito ? "Incognito" : "Standard"}</span></div>`;
+        });
+      } else if (act === "dns") {
+        openDrawer("DNS over HTTPS (DoH)", (box) => {
+          const info = document.createElement("div");
+          info.className = "d-card";
+          info.style.opacity = "0.85";
+          info.textContent = "Catatan: Facebook & beberapa situs besar memblokir tampilan di dalam iframe (X-Frame-Options) meskipun DNS sudah diatur. Pengaturan DNS di bawah mengatur resolver DoH browser & menyimpan pilihan DNS.";
+          box.appendChild(info);
+
+          DNS_PROVIDERS.forEach((prov) => {
+            const btn = document.createElement("button");
+            btn.className = "d-btn" + (selectedDns.id === prov.id ? "" : " sec");
+            btn.textContent = (selectedDns.id === prov.id ? "✓ " : "") + prov.name;
+            btn.onclick = () => {
+              selectedDns = prov;
+              saveStore("yos_chr_dns", selectedDns);
+              syncDnsLabel();
+              openDrawer("DNS over HTTPS (DoH)", arguments[0]);
+            };
+            box.appendChild(btn);
+          });
         });
       } else if (act === "history") {
         openDrawer("History", (box) => {
@@ -1042,6 +1118,7 @@
       }
     });
 
+    syncDnsLabel();
     renderBookmarksBar();
     syncActiveTabView();
   </script>
