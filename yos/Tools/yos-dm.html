@@ -8,7 +8,7 @@
     :root {
       --bg-main: #061326;
       --bg-panel: #0b1b33;
-      --bg-card: #0f2442;
+      --bg-card: #0e223d;
       --bg-input: #1b2c44;
       --border: rgba(148, 163, 184, 0.22);
       --green: #22c55e;
@@ -25,34 +25,23 @@
       margin: 0;
       padding: 0;
       scrollbar-width: thin;
-      scrollbar-color: rgba(148, 163, 184, 0.28) rgba(6, 19, 38, 0.45);
+      scrollbar-color: rgba(148, 163, 184, 0.3) rgba(6, 19, 38, 0.5);
     }
 
-    ::-webkit-scrollbar {
-      width: 8px;
-      height: 8px;
-    }
-
-    ::-webkit-scrollbar-track {
-      background: rgba(6, 19, 38, 0.45);
-    }
-
+    ::-webkit-scrollbar { width: 8px; height: 8px; }
+    ::-webkit-scrollbar-track { background: rgba(6, 19, 38, 0.5); }
     ::-webkit-scrollbar-thumb {
-      background: rgba(148, 163, 184, 0.28);
+      background: rgba(148, 163, 184, 0.3);
       border-radius: 999px;
       border: 2px solid transparent;
       background-clip: content-box;
     }
-
     ::-webkit-scrollbar-thumb:hover {
       background: rgba(34, 197, 94, 0.55);
       border: 2px solid transparent;
       background-clip: content-box;
     }
-
-    ::-webkit-scrollbar-corner {
-      background: transparent;
-    }
+    ::-webkit-scrollbar-corner { background: transparent; }
 
     body {
       font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
@@ -83,20 +72,8 @@
       gap: 14px;
     }
 
-    .auth-title {
-      font-size: 28px;
-      font-weight: 800;
-      letter-spacing: 0.4px;
-      text-align: center;
-    }
-
-    .auth-subtitle {
-      font-size: 13.5px;
-      color: #cbd5e1;
-      text-align: center;
-      margin-top: -6px;
-      margin-bottom: 4px;
-    }
+    .auth-title { font-size: 28px; font-weight: 800; letter-spacing: 0.4px; text-align: center; }
+    .auth-subtitle { font-size: 13.5px; color: #cbd5e1; text-align: center; margin-top: -6px; margin-bottom: 4px; }
 
     .mode-switch {
       width: 100%;
@@ -120,32 +97,12 @@
       color: #cbd5e1;
       transition: background 0.15s, color 0.15s;
     }
+    .mode-btn.active { background: var(--green); color: #052e16; }
 
-    .mode-btn.active {
-      background: var(--green);
-      color: #052e16;
-    }
-
-    .auth-form {
-      width: 100%;
-      display: flex;
-      flex-direction: column;
-      gap: 12px;
-    }
-
-    .field-group {
-      display: flex;
-      flex-direction: column;
-      gap: 6px;
-    }
-
+    .auth-form { width: 100%; display: flex; flex-direction: column; gap: 12px; }
+    .field-group { display: flex; flex-direction: column; gap: 6px; }
     .field-group.hidden { display: none; }
-
-    .field-label {
-      font-size: 13px;
-      font-weight: 600;
-      color: #e2e8f0;
-    }
+    .field-label { font-size: 13px; font-weight: 600; color: #e2e8f0; }
 
     .field-input {
       width: 100%;
@@ -159,11 +116,7 @@
     }
     .field-input::placeholder { color: #8da0b8; }
     .field-input:focus { border-color: var(--green); }
-
-    .field-hint {
-      font-size: 11.5px;
-      color: var(--muted);
-    }
+    .field-hint { font-size: 11.5px; color: var(--muted); }
 
     .submit-btn {
       width: 100%;
@@ -180,12 +133,7 @@
     .submit-btn:hover { background: var(--green-hover); color: #fff; }
     .submit-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    #auth-msg {
-      min-height: 18px;
-      font-size: 12.5px;
-      text-align: center;
-      color: #f87171;
-    }
+    #auth-msg { min-height: 18px; font-size: 12.5px; text-align: center; color: #f87171; }
     #auth-msg.info { color: var(--accent); }
     #auth-msg.success { color: #4ade80; }
 
@@ -202,7 +150,7 @@
     #chat-view {
       height: 100vh;
       display: none;
-      grid-template-columns: 310px 1fr;
+      grid-template-columns: 330px 1fr;
     }
     #chat-view.active { display: grid; }
 
@@ -215,7 +163,7 @@
     }
 
     .me-bar {
-      padding: 12px 14px;
+      padding: 10px 14px;
       border-bottom: 1px solid var(--border);
       display: flex;
       align-items: center;
@@ -223,40 +171,26 @@
       gap: 8px;
     }
 
-    .me-info {
-      display: flex;
-      align-items: center;
-      gap: 9px;
-      min-width: 0;
-    }
+    .me-info { display: flex; align-items: center; gap: 9px; min-width: 0; }
 
     .avatar {
-      width: 34px;
-      height: 34px;
+      width: 32px;
+      height: 32px;
       border-radius: 50%;
       background: rgba(34, 197, 94, 0.2);
       border: 1px solid rgba(34, 197, 94, 0.5);
       color: #86efac;
       font-weight: 800;
-      font-size: 13px;
+      font-size: 12px;
       display: flex;
       align-items: center;
       justify-content: center;
       flex-shrink: 0;
     }
 
-    .me-name {
-      font-size: 13.5px;
-      font-weight: 700;
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
-    }
-
-    .me-status {
-      font-size: 11px;
-      color: #4ade80;
-    }
+    .me-name { font-size: 13px; font-weight: 700; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .me-status { font-size: 11.5px; color: #cbd5e1; display: flex; align-items: center; gap: 6px; }
+    .dot-online { width: 8px; height: 8px; border-radius: 50%; background: #4ade80; flex-shrink: 0; display: inline-block; }
 
     .logout-btn {
       background: rgba(239, 68, 68, 0.16);
@@ -270,65 +204,65 @@
     }
     .logout-btn:hover { background: var(--danger); color: #fff; }
 
-    .nav-tabs {
+    .top-3-tabs {
       display: grid;
       grid-template-columns: repeat(3, 1fr);
-      gap: 4px;
-      padding: 8px;
+      gap: 8px;
+      padding: 10px 12px;
       border-bottom: 1px solid var(--border);
-      background: rgba(2, 6, 23, 0.35);
+      background: rgba(2, 6, 23, 0.3);
     }
 
-    .nav-tab {
-      border: 1px solid transparent;
-      background: transparent;
-      color: var(--muted);
-      border-radius: 7px;
-      padding: 6px 4px;
-      font-size: 11.5px;
+    .top-tab {
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      background: rgba(15, 23, 42, 0.75);
+      color: var(--text);
+      border-radius: 9px;
+      padding: 7px 6px;
+      font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
+      transition: background 0.12s, border-color 0.12s;
     }
-    .nav-tab:hover { color: var(--text); background: rgba(255, 255, 255, 0.05); }
-    .nav-tab.active {
-      background: rgba(34, 197, 94, 0.18);
-      border-color: rgba(34, 197, 94, 0.45);
-      color: #86efac;
+    .top-tab:hover { border-color: rgba(148, 163, 184, 0.55); }
+    .top-tab.active {
+      background: var(--green);
+      border-color: var(--green);
+      color: #052e16;
+    }
+
+    .side-scroll {
+      flex: 1;
+      overflow-y: auto;
+      padding: 10px 12px 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
     }
 
     .section-label {
-      padding: 10px 14px 6px;
+      padding: 4px 2px 2px;
       font-size: 11px;
-      font-weight: 700;
+      font-weight: 800;
       text-transform: uppercase;
       letter-spacing: 0.6px;
       color: var(--muted);
     }
 
-    .user-list {
-      flex: 1;
-      overflow-y: auto;
-      padding: 6px 8px 10px;
-      display: flex;
-      flex-direction: column;
-      gap: 5px;
-    }
-
     .new-group-btn {
       width: 100%;
-      background: rgba(34, 197, 94, 0.12);
-      border: 1px dashed rgba(34, 197, 94, 0.45);
-      color: #86efac;
+      background: rgba(15, 23, 42, 0.6);
+      border: 1px dashed rgba(148, 163, 184, 0.35);
+      color: var(--text);
       border-radius: 9px;
-      padding: 8px 10px;
+      padding: 9px 10px;
       font-size: 12.5px;
       font-weight: 700;
       cursor: pointer;
-      margin-bottom: 4px;
     }
     .new-group-btn:hover {
-      background: rgba(34, 197, 94, 0.22);
-      color: #fff;
+      border-color: var(--green);
+      background: rgba(34, 197, 94, 0.12);
     }
 
     .room-item {
@@ -336,7 +270,7 @@
       background: transparent;
       border: 1px solid transparent;
       color: var(--text);
-      padding: 9px 10px;
+      padding: 8px 10px;
       border-radius: 9px;
       display: flex;
       align-items: center;
@@ -348,73 +282,87 @@
     }
     .room-item:hover { background: rgba(255, 255, 255, 0.06); }
     .room-item.active {
-      background: rgba(34, 197, 94, 0.15);
+      background: rgba(34, 197, 94, 0.16);
       border-color: rgba(34, 197, 94, 0.45);
       font-weight: 700;
     }
 
-    .sub-tag {
-      font-size: 10.5px;
-      color: var(--muted);
-    }
+    .sub-tag { font-size: 11px; color: var(--muted); }
+    .empty-hint { font-size: 12px; color: var(--muted); line-height: 1.4; }
 
-    .dot-online {
-      width: 8px;
-      height: 8px;
-      border-radius: 50%;
-      background: #4ade80;
-      flex-shrink: 0;
-    }
-
-    .panel-box {
-      padding: 6px 2px;
+    /* ==================== FIND CARDS ==================== */
+    .find-card {
+      background: var(--bg-card);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      border-radius: 10px;
+      padding: 11px 12px;
       display: flex;
       flex-direction: column;
-      gap: 8px;
+      gap: 6px;
     }
 
-    .mini-input {
-      width: 100%;
-      background: var(--bg-input);
-      border: 1px solid var(--border);
+    .find-card-title { font-size: 13.5px; font-weight: 800; color: var(--text); }
+    .find-card-sub { font-size: 11.5px; color: var(--muted); line-height: 1.38; }
+
+    .find-search-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 2px;
+    }
+
+    .find-input {
+      flex: 1;
+      min-width: 0;
+      background: rgba(6, 19, 38, 0.85);
+      border: 1px solid rgba(148, 163, 184, 0.25);
       border-radius: 8px;
       padding: 8px 10px;
       color: var(--text);
       font-size: 12.5px;
       outline: none;
     }
-    .mini-input:focus { border-color: var(--accent); }
+    .find-input:focus { border-color: var(--green); }
 
-    .user-card {
-      background: var(--bg-card);
-      border: 1px solid var(--border);
-      border-radius: 9px;
-      padding: 9px 10px;
+    .find-search-btn {
+      background: var(--green);
+      color: #052e16;
+      border: none;
+      border-radius: 8px;
+      padding: 0 12px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .find-search-btn:hover { background: var(--green-hover); color: #fff; }
+
+    .results-stack {
       display: flex;
       flex-direction: column;
       gap: 6px;
-      font-size: 12.5px;
+      margin-top: 4px;
     }
 
-    .card-row {
+    .person-item {
+      background: rgba(6, 19, 38, 0.65);
+      border: 1px solid rgba(148, 163, 184, 0.16);
+      border-radius: 8px;
+      padding: 7px 9px;
       display: flex;
-      align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+      flex-direction: column;
+      gap: 5px;
+      font-size: 12px;
     }
 
-    .btn-row {
-      display: flex;
-      gap: 6px;
-      flex-wrap: wrap;
-    }
+    .card-row { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
+    .btn-row { display: flex; gap: 5px; flex-wrap: wrap; }
 
     .act-btn {
       border: 1px solid var(--border);
       background: rgba(255, 255, 255, 0.06);
       color: var(--text);
       border-radius: 6px;
-      padding: 4px 8px;
+      padding: 3px 7px;
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
@@ -424,11 +372,36 @@
     .act-btn.warn { background: rgba(245, 158, 11, 0.16); border-color: rgba(245, 158, 11, 0.45); color: #fcd34d; }
     .act-btn.danger { background: rgba(239, 68, 68, 0.18); border-color: rgba(239, 68, 68, 0.45); color: #fca5a5; }
 
+    .online-scroll {
+      max-height: 185px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      padding-right: 4px;
+    }
+
+    .online-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 6px;
+      border-radius: 6px;
+      font-size: 12.5px;
+      color: #e2e8f0;
+    }
+    .online-row:hover { background: rgba(255, 255, 255, 0.05); }
+    .online-left { display: flex; align-items: center; gap: 8px; min-width: 0; }
+    .online-name { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    /* ==================== CHAT MAIN ==================== */
     .chat-main {
       display: flex;
       flex-direction: column;
       min-height: 0;
       background: var(--bg-main);
+      position: relative;
     }
 
     .chat-header {
@@ -479,7 +452,57 @@
     .msg-author { font-weight: 700; color: var(--accent); }
     .msg.mine .msg-author { color: #86efac; }
     .msg-time { color: var(--muted); font-size: 10.5px; }
+
+    .del-msg-btn {
+      margin-left: auto;
+      background: transparent;
+      border: 1px solid transparent;
+      color: #fca5a5;
+      border-radius: 5px;
+      padding: 1px 6px;
+      font-size: 10.5px;
+      font-weight: 700;
+      cursor: pointer;
+      opacity: 0.75;
+    }
+    .del-msg-btn:hover {
+      opacity: 1;
+      background: rgba(239, 68, 68, 0.22);
+      border-color: rgba(239, 68, 68, 0.45);
+    }
+
     .msg-body { font-size: 13.5px; line-height: 1.45; word-break: break-word; white-space: pre-wrap; }
+
+    /* ==================== EMOJI PICKER ==================== */
+    .emoji-popover {
+      position: absolute;
+      left: 14px;
+      bottom: 66px;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 8px;
+      display: none;
+      grid-template-columns: repeat(8, 1fr);
+      gap: 4px;
+      box-shadow: 0 12px 30px rgba(0, 0, 0, 0.5);
+      z-index: 20;
+    }
+    .emoji-popover.open { display: grid; }
+
+    .emoji-btn {
+      width: 32px;
+      height: 32px;
+      border: none;
+      background: transparent;
+      border-radius: 7px;
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .emoji-btn:hover { background: rgba(255, 255, 255, 0.1); }
 
     .composer {
       padding: 10px 14px;
@@ -487,7 +510,24 @@
       background: var(--bg-panel);
       display: flex;
       gap: 8px;
+      align-items: center;
     }
+
+    .emoji-toggle-btn {
+      width: 38px;
+      height: 38px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg-input);
+      color: var(--text);
+      font-size: 18px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .emoji-toggle-btn:hover { border-color: var(--accent); }
 
     .composer input {
       flex: 1;
@@ -507,6 +547,7 @@
       border: none;
       border-radius: 10px;
       padding: 0 16px;
+      height: 38px;
       font-weight: 800;
       font-size: 13px;
       cursor: pointer;
@@ -514,9 +555,10 @@
     .send-btn:hover { background: var(--green-hover); color: #fff; }
     .send-btn:disabled { opacity: 0.6; cursor: not-allowed; }
 
-    @media (max-width: 680px) {
-      #chat-view.active { grid-template-columns: 1fr; grid-template-rows: 230px 1fr; }
+    @media (max-width: 720px) {
+      #chat-view.active { grid-template-columns: 1fr; grid-template-rows: 265px 1fr; }
       .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
+      .emoji-popover { grid-template-columns: repeat(6, 1fr); }
     }
   </style>
 </head>
@@ -571,21 +613,19 @@
           <div class="avatar" id="me-avatar">Y</div>
           <div style="min-width:0;">
             <div class="me-name" id="me-name">user</div>
-            <div class="me-status" id="me-id-status">● Online</div>
+            <div class="me-status"><span class="dot-online"></span><span id="me-id-text">ID ------</span></div>
           </div>
         </div>
         <button type="button" class="logout-btn" id="btn-logout">Log Out</button>
       </div>
 
-      <div class="nav-tabs">
-        <button type="button" class="nav-tab active" data-tab="chats">Chats</button>
-        <button type="button" class="nav-tab" data-tab="find">Find</button>
-        <button type="button" class="nav-tab" data-tab="requests">Req (<span id="req-count">0</span>)</button>
-        <button type="button" class="nav-tab" data-tab="hidden">Hidden (<span id="hid-count">0</span>)</button>
-        <button type="button" class="nav-tab" data-tab="blocked">Blocked (<span id="blk-count">0</span>)</button>
+      <div class="top-3-tabs">
+        <button type="button" class="top-tab" data-tab="chats">Chats</button>
+        <button type="button" class="top-tab active" data-tab="find">Find</button>
+        <button type="button" class="top-tab" data-tab="blocked">Blocked</button>
       </div>
 
-      <div class="user-list" id="side-panel"></div>
+      <div class="side-scroll" id="side-panel"></div>
     </aside>
 
     <main class="chat-main">
@@ -598,7 +638,10 @@
 
       <div class="messages" id="messages"></div>
 
+      <div class="emoji-popover" id="emoji-popover" role="dialog" aria-label="Pilih emoticon"></div>
+
       <form class="composer" id="msg-form">
+        <button type="button" class="emoji-toggle-btn" id="btn-emoji" title="Emoticon" aria-label="Buka emoticon">😀</button>
         <input type="text" id="msg-input" placeholder="Tulis pesan..." autocomplete="off" required />
         <button type="submit" class="send-btn" id="btn-send">Kirim</button>
       </form>
@@ -612,8 +655,7 @@
       signInWithEmailAndPassword,
       createUserWithEmailAndPassword,
       updateProfile,
-      onAuthStateChanged,
-      signOut
+      onAuthStateChanged
     } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
     import {
       getFirestore,
@@ -623,6 +665,7 @@
       setDoc,
       updateDoc,
       addDoc,
+      deleteDoc,
       query,
       where,
       onSnapshot,
@@ -643,14 +686,23 @@
     const auth = getAuth(app);
     const db = getFirestore(app);
 
+    const STANDARD_EMOJIS = [
+      "😀", "😂", "🤣", "😊", "😍", "🤔", "😎", "😅",
+      "👍", "👏", "🙏", "🔥", "❤️", "🎉", "🙌", "🤩"
+    ];
+
+    const DM_SESSION_KEY = "yos_dm_active_session";
     const toInternalEmail = (username) => `${username.toLowerCase().trim()}@yos.local`;
     const genShortId = () => String(Math.floor(100000 + Math.random() * 900000));
+    const historyCacheKey = (target) => `yos_dm_hist_${encodeURIComponent(target)}`;
 
     let mode = "signup";
     let currentUser = null;
-    let activeTab = "chats"; // chats | find | requests | hidden | blocked
-    let activeTarget = "room:general"; // room:general | group:<id> | dm:userA__userB
-    let findQuery = "";
+    let firebaseAuthUser = null;
+    let activeTab = "find";
+    let activeTarget = "room:general";
+    let searchInputVal = "";
+    let searchSubmittedVal = "";
     let knownUsers = [];
     let groupsList = [];
     let allMessages = [];
@@ -675,6 +727,84 @@
     const authMsg = document.getElementById("auth-msg");
     const userHint = document.getElementById("user-hint");
     const btnSend = document.getElementById("btn-send");
+    const btnEmoji = document.getElementById("btn-emoji");
+    const emojiPopover = document.getElementById("emoji-popover");
+    const msgInput = document.getElementById("msg-input");
+
+    function saveDmSession(userObj) {
+      try {
+        sessionStorage.setItem(DM_SESSION_KEY, JSON.stringify({
+          uid: userObj.uid,
+          username: userObj.username,
+          lowerName: userObj.lowerName,
+          shortId: userObj.shortId || ""
+        }));
+      } catch (_) {}
+    }
+
+    function readDmSession() {
+      try {
+        const raw = sessionStorage.getItem(DM_SESSION_KEY);
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        return parsed && parsed.username ? parsed : null;
+      } catch (_) {
+        return null;
+      }
+    }
+
+    function clearDmSession() {
+      try {
+        sessionStorage.removeItem(DM_SESSION_KEY);
+      } catch (_) {}
+    }
+
+    function initEmojiPicker() {
+      emojiPopover.innerHTML = "";
+      STANDARD_EMOJIS.forEach((em) => {
+        const b = document.createElement("button");
+        b.type = "button";
+        b.className = "emoji-btn";
+        b.textContent = em;
+        b.onclick = () => {
+          const start = msgInput.selectionStart ?? msgInput.value.length;
+          const end = msgInput.selectionEnd ?? msgInput.value.length;
+          msgInput.value = msgInput.value.slice(0, start) + em + msgInput.value.slice(end);
+          msgInput.focus();
+          const nextPos = start + em.length;
+          msgInput.setSelectionRange(nextPos, nextPos);
+        };
+        emojiPopover.appendChild(b);
+      });
+    }
+    initEmojiPicker();
+
+    btnEmoji.addEventListener("click", (e) => {
+      e.stopPropagation();
+      emojiPopover.classList.toggle("open");
+    });
+
+    document.addEventListener("click", (e) => {
+      if (!e.target.closest("#emoji-popover") && e.target !== btnEmoji) {
+        emojiPopover.classList.remove("open");
+      }
+    });
+
+    function readHistoryCache(target) {
+      try {
+        const raw = localStorage.getItem(historyCacheKey(target));
+        const parsed = JSON.parse(raw || "[]");
+        return Array.isArray(parsed) ? parsed : [];
+      } catch (_) {
+        return [];
+      }
+    }
+
+    function writeHistoryCache(target, list) {
+      try {
+        localStorage.setItem(historyCacheKey(target), JSON.stringify(list.slice(-100)));
+      } catch (_) {}
+    }
 
     function setMsg(text, type = "") {
       authMsg.textContent = text;
@@ -736,6 +866,9 @@
       authSubmit.disabled = true;
 
       try {
+        let shortId = "";
+        let uid = firebaseAuthUser?.uid || "";
+
         if (mode === "signup") {
           if (password !== confirm) {
             setMsg("Konfirmasi password tidak cocok.");
@@ -749,11 +882,16 @@
             return;
           }
 
-          const cred = await createUserWithEmailAndPassword(auth, toInternalEmail(lowerName), password);
-          await updateProfile(cred.user, { displayName: username });
-          const shortId = genShortId();
+          if (!firebaseAuthUser) {
+            const cred = await createUserWithEmailAndPassword(auth, toInternalEmail(lowerName), password);
+            await updateProfile(cred.user, { displayName: username });
+            firebaseAuthUser = cred.user;
+            uid = cred.user.uid;
+          }
+
+          shortId = genShortId();
           await setDoc(userDocRef, {
-            uid: cred.user.uid,
+            uid,
             username,
             lowerName,
             shortId,
@@ -769,10 +907,17 @@
           setMsg("Akun berhasil dibuat!", "success");
         } else {
           setMsg("Memverifikasi akun...", "info");
-          await signInWithEmailAndPassword(auth, toInternalEmail(lowerName), password);
           const existingSnap = await getDoc(doc(db, "yos_users", lowerName));
-          const shortId = existingSnap.exists() && existingSnap.data().shortId ? existingSnap.data().shortId : genShortId();
+
+          if (!firebaseAuthUser) {
+            const cred = await signInWithEmailAndPassword(auth, toInternalEmail(lowerName), password);
+            firebaseAuthUser = cred.user;
+            uid = cred.user.uid;
+          }
+
+          shortId = existingSnap.exists() && existingSnap.data().shortId ? existingSnap.data().shortId : genShortId();
           await setDoc(doc(db, "yos_users", lowerName), {
+            uid,
             username,
             lowerName,
             shortId,
@@ -782,6 +927,10 @@
           authPass.value = "";
           setMsg("");
         }
+
+        const loggedUser = { uid, username, lowerName, shortId };
+        saveDmSession(loggedUser);
+        enterChat(loggedUser);
       } catch (err) {
         if (err.code === "auth/email-already-in-use") {
           setMsg("Username sudah terdaftar.");
@@ -797,19 +946,17 @@
       return "dm:" + [a.toLowerCase(), b.toLowerCase()].sort().join("__");
     }
 
-    function updateBadges() {
-      const pendingIn = incomingRequests.filter((r) => r.status === "pending");
-      const hiddenIn = incomingRequests.filter((r) => r.status === "hidden");
-      document.getElementById("req-count").textContent = String(pendingIn.length);
-      document.getElementById("hid-count").textContent = String(hiddenIn.length);
-      document.getElementById("blk-count").textContent = String(blockedSet.size);
-    }
-
     function startMessageListener() {
       if (unsubscribeMessages) { unsubscribeMessages(); unsubscribeMessages = null; }
+      const targetAtStart = activeTarget;
+      allMessages = readHistoryCache(targetAtStart);
+      renderMessages();
+
+      if (!firebaseAuthUser) return;
+
       const q = query(
         collection(db, "yos_dm_messages"),
-        where("to", "==", activeTarget)
+        where("to", "==", targetAtStart)
       );
 
       unsubscribeMessages = onSnapshot(q, (snap) => {
@@ -817,7 +964,10 @@
         snap.forEach((d) => list.push({ id: d.id, ...d.data() }));
         list.sort((a, b) => (a.ts || 0) - (b.ts || 0));
         allMessages = list;
-        renderMessages();
+        writeHistoryCache(targetAtStart, list);
+        if (activeTarget === targetAtStart) {
+          renderMessages();
+        }
       });
     }
 
@@ -827,6 +977,9 @@
       if (unsubscribeReqIn) { unsubscribeReqIn(); unsubscribeReqIn = null; }
       if (unsubscribeReqOut) { unsubscribeReqOut(); unsubscribeReqOut = null; }
 
+      startMessageListener();
+      if (!firebaseAuthUser) return;
+
       unsubscribeUsers = onSnapshot(collection(db, "yos_users"), (snap) => {
         knownUsers = [];
         snap.forEach((d) => {
@@ -835,12 +988,12 @@
           if (data.lowerName === userObj.lowerName) {
             if (data.shortId) {
               userObj.shortId = data.shortId;
-              document.getElementById("me-id-status").textContent = `● Online · ID #${data.shortId}`;
+              document.getElementById("me-id-text").textContent = `ID ${data.shortId}`;
+              saveDmSession(userObj);
             }
             blockedSet = new Set(Array.isArray(data.blocked) ? data.blocked : []);
           }
         });
-        updateBadges();
         renderSidePanel();
         updateHeaderMeta();
         renderMessages();
@@ -865,10 +1018,7 @@
         (snap) => {
           incomingRequests = [];
           snap.forEach((d) => incomingRequests.push({ id: d.id, ...d.data() }));
-          updateBadges();
-          if (activeTab === "requests" || activeTab === "hidden" || activeTab === "chats") {
-            renderSidePanel();
-          }
+          renderSidePanel();
         }
       );
 
@@ -877,19 +1027,16 @@
         (snap) => {
           outgoingRequests = [];
           snap.forEach((d) => outgoingRequests.push({ id: d.id, ...d.data() }));
-          if (activeTab === "find" || activeTab === "chats") {
-            renderSidePanel();
-          }
+          renderSidePanel();
         }
       );
-
-      startMessageListener();
     }
 
     function enterChat(userObj) {
       currentUser = userObj;
       document.getElementById("me-name").textContent = userObj.username;
       document.getElementById("me-avatar").textContent = userObj.username.slice(0, 2).toUpperCase();
+      document.getElementById("me-id-text").textContent = userObj.shortId ? `ID ${userObj.shortId}` : "ID ------";
       document.getElementById("auth-view").classList.add("hidden");
       document.getElementById("chat-view").classList.add("active");
       renderSidePanel();
@@ -913,17 +1060,15 @@
       setAuthMode("login");
     }
 
-    document.getElementById("btn-logout").onclick = async () => {
-      await signOut(auth);
-      if (window.parent && window.parent !== window) {
-        window.parent.postMessage({ type: "yos:force-lock" }, "*");
-      }
+    document.getElementById("btn-logout").onclick = () => {
+      clearDmSession();
+      leaveChat();
     };
 
-    document.querySelectorAll(".nav-tab").forEach((btn) => {
+    document.querySelectorAll(".top-tab").forEach((btn) => {
       btn.addEventListener("click", () => {
         activeTab = btn.getAttribute("data-tab");
-        document.querySelectorAll(".nav-tab").forEach((b) => b.classList.toggle("active", b === btn));
+        document.querySelectorAll(".top-tab").forEach((b) => b.classList.toggle("active", b === btn));
         renderSidePanel();
       });
     });
@@ -933,6 +1078,13 @@
       return [...incomingRequests, ...outgoingRequests].some(
         (r) => r.status === "accepted" && (r.fromLower === peerLower || r.toLower === peerLower)
       );
+    }
+
+    function openDirectChatWith(peerLower) {
+      if (!currentUser || !peerLower || peerLower === currentUser.lowerName) return;
+      activeTab = "chats";
+      document.querySelectorAll(".top-tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === "chats"));
+      selectChatTarget(getDmKey(currentUser.lowerName, peerLower));
     }
 
     async function createNewGroup() {
@@ -950,18 +1102,23 @@
         .map((s) => s.trim().toLowerCase())
         .filter((s) => s && s !== currentUser.lowerName);
 
-      const docRef = await addDoc(collection(db, "yos_groups"), {
-        name,
-        createdBy: currentUser.lowerName,
-        members: [currentUser.lowerName, ...extraMembers],
-        createdAt: serverTimestamp()
-      });
-
-      selectChatTarget("group:" + docRef.id);
+      if (firebaseAuthUser) {
+        const docRef = await addDoc(collection(db, "yos_groups"), {
+          name,
+          createdBy: currentUser.lowerName,
+          members: [currentUser.lowerName, ...extraMembers],
+          createdAt: serverTimestamp()
+        });
+        selectChatTarget("group:" + docRef.id);
+      } else {
+        const localId = "local_" + Date.now();
+        groupsList = [...groupsList, { id: localId, name, createdBy: currentUser.lowerName, members: [currentUser.lowerName, ...extraMembers] }];
+        selectChatTarget("group:" + localId);
+      }
     }
 
     async function sendChatRequest(targetUser) {
-      if (!currentUser || targetUser.lowerName === currentUser.lowerName) return;
+      if (!currentUser || !firebaseAuthUser || targetUser.lowerName === currentUser.lowerName) return;
       if (blockedSet.has(targetUser.lowerName)) return;
       const existing = outgoingRequests.find((r) => r.toLower === targetUser.lowerName);
       if (existing) return;
@@ -979,6 +1136,7 @@
     }
 
     async function setRequestStatus(reqId, nextStatus) {
+      if (!firebaseAuthUser) return;
       await updateDoc(doc(db, "yos_dm_requests", reqId), { status: nextStatus });
     }
 
@@ -988,10 +1146,11 @@
       if (shouldBlock) next.add(peerLower);
       else next.delete(peerLower);
       blockedSet = next;
-      await setDoc(doc(db, "yos_users", currentUser.lowerName), {
-        blocked: [...next]
-      }, { merge: true });
-      updateBadges();
+      if (firebaseAuthUser) {
+        await setDoc(doc(db, "yos_users", currentUser.lowerName), {
+          blocked: [...next]
+        }, { merge: true });
+      }
       renderSidePanel();
       renderMessages();
     }
@@ -1003,15 +1162,48 @@
       renderSidePanel();
     }
 
+    async function deleteOwnMessage(msg) {
+      if (!currentUser || !msg || !msg.id) return;
+      if ((msg.sender || "").toLowerCase() !== currentUser.lowerName) return;
+      try {
+        if (firebaseAuthUser && !String(msg.id).startsWith("local_")) {
+          await deleteDoc(doc(db, "yos_dm_messages", msg.id));
+        }
+        allMessages = allMessages.filter((m) => m.id !== msg.id);
+        writeHistoryCache(activeTarget, allMessages);
+        renderMessages();
+      } catch (err) {
+        console.error("Gagal menghapus pesan:", err);
+      }
+    }
+
+    function matchesSearchQuery(u, q) {
+      if (!q) return false;
+      const clean = q.trim().toLowerCase();
+      if (!clean) return false;
+      const shortIdStr = String(u.shortId || "");
+      if (/^\d{6}$/.test(clean)) {
+        return shortIdStr === clean;
+      }
+      return (u.lowerName || "").startsWith(clean) || shortIdStr === clean;
+    }
+
     function renderSidePanel() {
       const panel = document.getElementById("side-panel");
       panel.innerHTML = "";
       if (!currentUser) return;
 
       if (activeTab === "chats") {
+        const newGrpBtn = document.createElement("button");
+        newGrpBtn.type = "button";
+        newGrpBtn.className = "new-group-btn";
+        newGrpBtn.textContent = "+ New Group";
+        newGrpBtn.onclick = createNewGroup;
+        panel.appendChild(newGrpBtn);
+
         const pubLbl = document.createElement("div");
         pubLbl.className = "section-label";
-        pubLbl.textContent = "Publik";
+        pubLbl.textContent = "PUBLIC & GROUPS";
         panel.appendChild(pubLbl);
 
         const generalBtn = document.createElement("button");
@@ -1021,22 +1213,10 @@
         generalBtn.onclick = () => selectChatTarget("room:general");
         panel.appendChild(generalBtn);
 
-        const grpLbl = document.createElement("div");
-        grpLbl.className = "section-label";
-        grpLbl.textContent = "Groups";
-        panel.appendChild(grpLbl);
-
-        const newGrpBtn = document.createElement("button");
-        newGrpBtn.type = "button";
-        newGrpBtn.className = "new-group-btn";
-        newGrpBtn.textContent = "+ New Group";
-        newGrpBtn.onclick = createNewGroup;
-        panel.appendChild(newGrpBtn);
-
         if (!groupsList.length) {
           const emptyGrp = document.createElement("div");
-          emptyGrp.style.cssText = "padding:6px 10px;font-size:12px;color:var(--muted);";
-          emptyGrp.textContent = "Belum ada grup.";
+          emptyGrp.className = "empty-hint";
+          emptyGrp.textContent = "No groups yet.";
           panel.appendChild(emptyGrp);
         } else {
           groupsList.forEach((g) => {
@@ -1053,17 +1233,17 @@
 
         const frLbl = document.createElement("div");
         frLbl.className = "section-label";
-        frLbl.textContent = "Friends & DM";
+        frLbl.textContent = "FRIENDS";
         panel.appendChild(frLbl);
 
         const peers = knownUsers.filter(
-          (u) => u.lowerName !== currentUser.lowerName && !blockedSet.has(u.lowerName) && isConnectedWith(u.lowerName)
+          (u) => u.lowerName !== currentUser.lowerName && !blockedSet.has(u.lowerName)
         );
 
         if (!peers.length) {
           const empty = document.createElement("div");
-          empty.style.cssText = "padding:6px 10px;font-size:12px;color:var(--muted);";
-          empty.textContent = "Belum ada teman DM — gunakan Find untuk mencari pengguna.";
+          empty.className = "empty-hint";
+          empty.textContent = "No friends yet — use Find to add someone.";
           panel.appendChild(empty);
         }
 
@@ -1072,125 +1252,215 @@
           const btn = document.createElement("button");
           btn.type = "button";
           btn.className = "room-item" + (activeTarget === key ? " active" : "");
-          btn.innerHTML = `<span>@${u.username} <span class="sub-tag">#${u.shortId || ""}</span></span><span class="dot-online"></span>`;
+          const badgeText = isConnectedWith(u.lowerName) ? "DM" : "Chat";
+          btn.innerHTML = `<span>@${u.username} <span class="sub-tag">#${u.shortId || ""}</span></span><span class="sub-tag">${badgeText}</span>`;
           btn.onclick = () => selectChatTarget(key);
           panel.appendChild(btn);
         });
       } else if (activeTab === "find") {
-        const box = document.createElement("div");
-        box.className = "panel-box";
+        const findCard = document.createElement("div");
+        findCard.className = "find-card";
+        findCard.innerHTML = `
+          <div class="find-card-title">Find people</div>
+          <div class="find-search-row">
+            <input type="text" class="find-input" id="find-people-input" placeholder="Username or 6-digit ID..." />
+            <button type="button" class="find-search-btn" id="find-people-btn">Search</button>
+          </div>
+          <div class="find-card-sub">Matches the start of a username, or an exact 6-digit ID. Blocking controls whether requests reach you, not whether you can be found.</div>
+          <div class="results-stack" id="find-results"></div>
+        `;
+        panel.appendChild(findCard);
 
-        const input = document.createElement("input");
-        input.type = "text";
-        input.className = "mini-input";
-        input.placeholder = "Cari username atau 6-digit ID...";
-        input.value = findQuery;
-        input.oninput = (e) => {
-          findQuery = e.target.value.trim().toLowerCase();
-          renderSidePanel();
+        const fInput = findCard.querySelector("#find-people-input");
+        const fBtn = findCard.querySelector("#find-people-btn");
+        const fResults = findCard.querySelector("#find-results");
+        fInput.value = searchInputVal;
+
+        const runSearch = () => {
+          searchSubmittedVal = fInput.value.trim().toLowerCase();
+          searchInputVal = fInput.value;
+          renderSearchResults();
         };
-        box.appendChild(input);
 
-        const matches = knownUsers.filter((u) => {
-          if (u.lowerName === currentUser.lowerName || blockedSet.has(u.lowerName)) return false;
-          if (!findQuery) return true;
-          return u.lowerName.includes(findQuery) || String(u.shortId || "").includes(findQuery);
-        });
-
-        matches.forEach((u) => {
-          const card = document.createElement("div");
-          card.className = "user-card";
-          const connected = isConnectedWith(u.lowerName);
-          const sentPending = outgoingRequests.some((r) => r.toLower === u.lowerName && r.status === "pending");
-
-          const actionHtml = connected
-            ? `<button type="button" class="act-btn primary" data-open-dm="${u.lowerName}">Buka DM</button>`
-            : sentPending
-              ? `<span class="sub-tag">Request terkirim</span>`
-              : `<button type="button" class="act-btn primary" data-req="${u.lowerName}">Kirim Request</button>`;
-
-          card.innerHTML = `
-            <div class="card-row">
-              <strong>@${u.username}</strong>
-              <span class="sub-tag">ID: #${u.shortId || "------"}</span>
-            </div>
-            <div class="btn-row">
-              ${actionHtml}
-              <button type="button" class="act-btn danger" data-blk="${u.lowerName}">Block</button>
-            </div>
-          `;
-
-          card.querySelector("[data-open-dm]")?.addEventListener("click", () => {
-            activeTab = "chats";
-            document.querySelectorAll(".nav-tab").forEach((b) => b.classList.toggle("active", b.dataset.tab === "chats"));
-            selectChatTarget(getDmKey(currentUser.lowerName, u.lowerName));
+        const renderSearchResults = () => {
+          fResults.innerHTML = "";
+          if (!searchSubmittedVal) return;
+          const matches = knownUsers.filter(
+            (u) => u.lowerName !== currentUser.lowerName && matchesSearchQuery(u, searchSubmittedVal)
+          );
+          if (!matches.length) {
+            fResults.innerHTML = `<div class="empty-hint">No matching user found.</div>`;
+            return;
+          }
+          matches.forEach((u) => {
+            const isBlk = blockedSet.has(u.lowerName);
+            const sentPending = outgoingRequests.some((r) => r.toLower === u.lowerName && r.status === "pending");
+            const item = document.createElement("div");
+            item.className = "person-item";
+            item.innerHTML = `
+              <div class="card-row">
+                <strong>@${u.username}</strong>
+                <span class="sub-tag">ID ${u.shortId || "------"}</span>
+              </div>
+              <div class="btn-row">
+                <button type="button" class="act-btn primary" data-chat="${u.lowerName}">Chat</button>
+                ${!isBlk && !isConnectedWith(u.lowerName) && !sentPending ? `<button type="button" class="act-btn" data-req="${u.lowerName}">Add Friend</button>` : ""}
+                ${sentPending ? `<span class="sub-tag">Request sent</span>` : ""}
+                ${!isBlk ? `<button type="button" class="act-btn danger" data-blk="${u.lowerName}">Block</button>` : `<span class="sub-tag">Blocked</span>`}
+              </div>
+            `;
+            item.querySelector("[data-chat]")?.addEventListener("click", () => openDirectChatWith(u.lowerName));
+            item.querySelector("[data-req]")?.addEventListener("click", () => sendChatRequest(u));
+            item.querySelector("[data-blk]")?.addEventListener("click", () => toggleBlockUser(u.lowerName, true));
+            fResults.appendChild(item);
           });
-          card.querySelector("[data-req]")?.addEventListener("click", () => sendChatRequest(u));
-          card.querySelector("[data-blk]")?.addEventListener("click", () => toggleBlockUser(u.lowerName, true));
-          box.appendChild(card);
+        };
+
+        fInput.addEventListener("input", (e) => {
+          searchInputVal = e.target.value;
+          if (!searchInputVal.trim()) {
+            searchSubmittedVal = "";
+            fResults.innerHTML = "";
+          }
         });
+        fInput.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            runSearch();
+          }
+        });
+        fBtn.addEventListener("click", runSearch);
+        if (searchSubmittedVal) renderSearchResults();
 
-        panel.appendChild(box);
-      } else if (activeTab === "requests" || activeTab === "hidden") {
-        const box = document.createElement("div");
-        box.className = "panel-box";
-        const targetStatus = activeTab === "requests" ? "pending" : "hidden";
-        const items = incomingRequests.filter((r) => r.status === targetStatus && !blockedSet.has(r.fromLower));
-
-        if (!items.length) {
-          const empty = document.createElement("div");
-          empty.style.cssText = "padding:10px;font-size:12px;color:var(--muted);";
-          empty.textContent = targetStatus === "pending" ? "Tidak ada permintaan masuk." : "Tidak ada permintaan tersembunyi.";
-          box.appendChild(empty);
+        const normalIncoming = incomingRequests.filter((r) => r.status === "pending" && !blockedSet.has(r.fromLower));
+        const reqCard = document.createElement("div");
+        reqCard.className = "find-card";
+        reqCard.innerHTML = `<div class="find-card-title">Friend requests</div><div class="results-stack" id="req-list"></div>`;
+        const reqListEl = reqCard.querySelector("#req-list");
+        if (!normalIncoming.length) {
+          reqListEl.innerHTML = `<div class="empty-hint">No incoming requests.</div>`;
+        } else {
+          normalIncoming.forEach((r) => {
+            const row = document.createElement("div");
+            row.className = "person-item";
+            row.innerHTML = `
+              <div class="card-row"><strong>@${r.fromUsername}</strong><span class="sub-tag">ID ${r.fromShortId || ""}</span></div>
+              <div class="btn-row">
+                <button type="button" class="act-btn primary" data-acc="${r.id}">Accept</button>
+                <button type="button" class="act-btn warn" data-hid="${r.id}">Hide</button>
+                <button type="button" class="act-btn danger" data-blk="${r.fromLower}">Block</button>
+              </div>
+            `;
+            row.querySelector("[data-acc]")?.addEventListener("click", () => setRequestStatus(r.id, "accepted"));
+            row.querySelector("[data-hid]")?.addEventListener("click", () => setRequestStatus(r.id, "hidden"));
+            row.querySelector("[data-blk]")?.addEventListener("click", () => toggleBlockUser(r.fromLower, true));
+            reqListEl.appendChild(row);
+          });
         }
+        panel.appendChild(reqCard);
 
-        items.forEach((r) => {
-          const card = document.createElement("div");
-          card.className = "user-card";
-          card.innerHTML = `
-            <div class="card-row">
-              <strong>@${r.fromUsername}</strong>
-              <span class="sub-tag">#${r.fromShortId || ""}</span>
-            </div>
-            <div class="btn-row">
-              <button type="button" class="act-btn primary" data-acc="${r.id}">Accept</button>
-              ${targetStatus === "pending" ? `<button type="button" class="act-btn warn" data-hid="${r.id}">Hide</button>` : ""}
-              <button type="button" class="act-btn danger" data-blk="${r.fromLower}">Block</button>
-            </div>
-          `;
-          card.querySelector("[data-acc]")?.addEventListener("click", () => setRequestStatus(r.id, "accepted"));
-          card.querySelector("[data-hid]")?.addEventListener("click", () => setRequestStatus(r.id, "hidden"));
-          card.querySelector("[data-blk]")?.addEventListener("click", () => toggleBlockUser(r.fromLower, true));
-          box.appendChild(card);
-        });
+        const hiddenItems = incomingRequests.filter(
+          (r) => r.status === "hidden" || blockedSet.has(r.fromLower)
+        );
+        const hidCard = document.createElement("div");
+        hidCard.className = "find-card";
+        hidCard.innerHTML = `
+          <div class="find-card-title">Hidden requests</div>
+          <div class="find-card-sub">Requests from people you've blocked land here instead.</div>
+          <div class="results-stack" id="hid-list"></div>
+        `;
+        const hidListEl = hidCard.querySelector("#hid-list");
+        if (!hiddenItems.length) {
+          hidListEl.innerHTML = `<div class="empty-hint">No hidden requests.</div>`;
+        } else {
+          hiddenItems.forEach((r) => {
+            const isFromBlocked = blockedSet.has(r.fromLower);
+            const row = document.createElement("div");
+            row.className = "person-item";
+            row.innerHTML = `
+              <div class="card-row"><strong>@${r.fromUsername}</strong><span class="sub-tag">${isFromBlocked ? "Blocked" : "Hidden"}</span></div>
+              <div class="btn-row">
+                ${!isFromBlocked ? `<button type="button" class="act-btn primary" data-acc="${r.id}">Accept</button>` : `<button type="button" class="act-btn" data-unblk="${r.fromLower}">Unblock</button>`}
+              </div>
+            `;
+            row.querySelector("[data-acc]")?.addEventListener("click", () => setRequestStatus(r.id, "accepted"));
+            row.querySelector("[data-unblk]")?.addEventListener("click", () => toggleBlockUser(r.fromLower, false));
+            hidListEl.appendChild(row);
+          });
+        }
+        panel.appendChild(hidCard);
 
-        panel.appendChild(box);
+        const pendingSent = outgoingRequests.filter((r) => r.status === "pending");
+        const sentCard = document.createElement("div");
+        sentCard.className = "find-card";
+        sentCard.innerHTML = `<div class="find-card-title">Sent requests</div><div class="results-stack" id="sent-list"></div>`;
+        const sentListEl = sentCard.querySelector("#sent-list");
+        if (!pendingSent.length) {
+          sentListEl.innerHTML = `<div class="empty-hint">No pending sent requests.</div>`;
+        } else {
+          pendingSent.forEach((r) => {
+            const row = document.createElement("div");
+            row.className = "person-item";
+            row.innerHTML = `<div class="card-row"><strong>@${r.toUsername}</strong><span class="sub-tag">Pending</span></div>`;
+            sentListEl.appendChild(row);
+          });
+        }
+        panel.appendChild(sentCard);
+
+        const onlineThreshold = Date.now() - 1000 * 60 * 60 * 24;
+        const onlineUsers = knownUsers.filter((u) => (u.onlineAt || 0) >= onlineThreshold);
+        const onlineCard = document.createElement("div");
+        onlineCard.className = "find-card";
+        onlineCard.innerHTML = `
+          <div class="card-row">
+            <div class="find-card-title">Online now</div>
+            <span class="sub-tag">${onlineUsers.length} online</span>
+          </div>
+          <div class="online-scroll" id="online-list"></div>
+        `;
+        const onlineListEl = onlineCard.querySelector("#online-list");
+        if (!onlineUsers.length) {
+          onlineListEl.innerHTML = `<div class="empty-hint">No users online.</div>`;
+        } else {
+          onlineUsers.forEach((u) => {
+            const row = document.createElement("div");
+            row.className = "online-row";
+            row.innerHTML = `
+              <div class="online-left">
+                <span class="dot-online"></span>
+                <span class="online-name">${u.username}</span>
+              </div>
+              ${u.lowerName !== currentUser.lowerName ? `<button type="button" class="act-btn" data-dm="${u.lowerName}">Chat</button>` : `<span class="sub-tag">You</span>`}
+            `;
+            row.querySelector("[data-dm]")?.addEventListener("click", () => openDirectChatWith(u.lowerName));
+            onlineListEl.appendChild(row);
+          });
+        }
+        panel.appendChild(onlineCard);
       } else if (activeTab === "blocked") {
-        const box = document.createElement("div");
-        box.className = "panel-box";
+        const blkCard = document.createElement("div");
+        blkCard.className = "find-card";
+        blkCard.innerHTML = `<div class="find-card-title">Blocked users</div><div class="results-stack" id="blk-list"></div>`;
+        const blkListEl = blkCard.querySelector("#blk-list");
         const list = [...blockedSet];
 
         if (!list.length) {
-          const empty = document.createElement("div");
-          empty.style.cssText = "padding:10px;font-size:12px;color:var(--muted);";
-          empty.textContent = "Belum ada pengguna yang diblokir.";
-          box.appendChild(empty);
+          blkListEl.innerHTML = `<div class="empty-hint">Belum ada pengguna yang diblokir.</div>`;
+        } else {
+          list.forEach((peerLower) => {
+            const row = document.createElement("div");
+            row.className = "person-item";
+            row.innerHTML = `
+              <div class="card-row">
+                <strong>@${peerLower}</strong>
+                <button type="button" class="act-btn primary" data-unblk="${peerLower}">Unblock</button>
+              </div>
+            `;
+            row.querySelector("[data-unblk]")?.addEventListener("click", () => toggleBlockUser(peerLower, false));
+            blkListEl.appendChild(row);
+          });
         }
-
-        list.forEach((peerLower) => {
-          const card = document.createElement("div");
-          card.className = "user-card";
-          card.innerHTML = `
-            <div class="card-row">
-              <strong>@${peerLower}</strong>
-              <button type="button" class="act-btn primary" data-unblk="${peerLower}">Unblock</button>
-            </div>
-          `;
-          card.querySelector("[data-unblk]")?.addEventListener("click", () => toggleBlockUser(peerLower, false));
-          box.appendChild(card);
-        });
-
-        panel.appendChild(box);
+        panel.appendChild(blkCard);
       }
     }
 
@@ -1228,7 +1498,7 @@
             <span class="msg-author">system</span>
             <span class="msg-time">Firebase</span>
           </div>
-          <div class="msg-body">Selamat datang di ruang publik # general! Buat grup lewat + New Group untuk diskusi grup tersendiri atau cari teman di tab Find.</div>
+          <div class="msg-body">Selamat datang di ruang publik # general! Buat grup lewat + New Group atau cari teman di tab Find.</div>
         `;
         box.appendChild(welcome);
       }
@@ -1248,10 +1518,14 @@
           <div class="msg-head">
             <span class="msg-author">${m.sender}</span>
             <span class="msg-time">${timeStr}</span>
+            ${isMine ? `<button type="button" class="del-msg-btn" title="Hapus pesan">Hapus</button>` : ""}
           </div>
           <div class="msg-body"></div>
         `;
         item.querySelector(".msg-body").textContent = m.text;
+        if (isMine) {
+          item.querySelector(".del-msg-btn")?.addEventListener("click", () => deleteOwnMessage(m));
+        }
         box.appendChild(item);
       });
 
@@ -1262,21 +1536,34 @@
       e.preventDefault();
       if (!currentUser) return;
 
-      const input = document.getElementById("msg-input");
-      const text = input.value.trim();
+      const text = msgInput.value.trim();
       if (!text) return;
 
+      emojiPopover.classList.remove("open");
       btnSend.disabled = true;
+      const nowTs = Date.now();
+      const targetNow = activeTarget;
+      let msgId = "local_" + nowTs;
+
       try {
-        await addDoc(collection(db, "yos_dm_messages"), {
-          sender: currentUser.username,
-          to: activeTarget,
-          text,
-          ts: Date.now(),
-          createdAt: serverTimestamp()
-        });
-        input.value = "";
-        input.focus();
+        if (firebaseAuthUser) {
+          const docRef = await addDoc(collection(db, "yos_dm_messages"), {
+            sender: currentUser.username,
+            to: targetNow,
+            text,
+            ts: nowTs,
+            createdAt: serverTimestamp()
+          });
+          msgId = docRef.id;
+        }
+        if (!allMessages.some((m) => m.id === msgId)) {
+          const nextList = [...allMessages, { id: msgId, sender: currentUser.username, to: targetNow, text, ts: nowTs }];
+          allMessages = nextList;
+          writeHistoryCache(targetNow, nextList);
+          renderMessages();
+        }
+        msgInput.value = "";
+        msgInput.focus();
       } catch (err) {
         console.error("Gagal mengirim pesan:", err);
       } finally {
@@ -1285,13 +1572,15 @@
     });
 
     onAuthStateChanged(auth, (user) => {
-      if (user) {
-        const uname = user.displayName || (user.email ? user.email.split("@")[0] : "user");
+      firebaseAuthUser = user || null;
+      const savedSession = readDmSession();
+
+      if (savedSession) {
         enterChat({
-          uid: user.uid,
-          username: uname,
-          lowerName: uname.toLowerCase(),
-          shortId: ""
+          uid: user ? user.uid : savedSession.uid || "",
+          username: savedSession.username,
+          lowerName: savedSession.username.toLowerCase(),
+          shortId: savedSession.shortId || ""
         });
       } else {
         leaveChat();
