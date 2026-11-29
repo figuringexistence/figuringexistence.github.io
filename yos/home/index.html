@@ -1,0 +1,521 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Yos Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@500&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#0a0e1a;--el:#111827;--card:rgba(17,24,39,.6);--hover:rgba(30,41,59,.7);--border:rgba(51,65,85,.5);--bh:rgba(74,222,128,.3);--fg:#f1f5f9;--mut:#94a3b8;--dim:#475569;--accent:#22c55e;--soft:rgba(34,197,94,.08);--r:14px;--font:'Space Grotesk',sans-serif;--mono:'JetBrains Mono',monospace}
+*{box-sizing:border-box;margin:0;padding:0}
+body{background:radial-gradient(ellipse at 50% -10%,rgba(34,197,94,.12),transparent 60%) var(--bg);background-attachment:fixed;color:var(--fg);font-family:var(--font);min-height:100vh;overflow-x:hidden}
+.shell{max-width:1100px;margin:0 auto;padding:20px 20px 40px}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;padding:8px 0 16px}
+.logo,.hr{display:flex;align-items:center;gap:12px}
+.hr{gap:10px}
+.mark{width:40px;height:40px;border-radius:10px;background:linear-gradient(135deg,var(--accent),#10b981);display:flex;align-items:center;justify-content:center;font-weight:700;font-size:18px;color:#000;overflow:hidden}
+.sname{font-size:24px;font-weight:700;letter-spacing:-.5px}
+.clock{font:500 14px var(--mono);color:var(--dim);background:var(--card);border:1px solid var(--border);border-radius:8px;padding:6px 14px}
+.ibtn{height:32px;padding:0 12px;background:var(--card);border:1px solid var(--border);border-radius:8px;color:var(--mut);font:600 13px var(--font);cursor:pointer}
+.ibtn:hover{color:var(--fg);border-color:var(--bh)}
+.yos-message{display:flex;gap:12px;align-items:baseline;margin-bottom:16px;padding:12px 16px;background:var(--soft);border:1px solid rgba(34,197,94,.3);border-radius:12px;font-size:14px;line-height:1.5}
+.yos-message[hidden]{display:none}
+.ym-label{font:500 11px var(--mono);color:var(--accent);text-transform:uppercase;letter-spacing:.5px;white-space:nowrap}
+.sticky{position:sticky;top:0;z-index:20;padding-top:8px;background:linear-gradient(var(--bg) 85%,transparent)}
+.search{width:100%;background:var(--card);border:1px solid var(--border);border-radius:12px;padding:14px 16px;font:15px var(--font);color:var(--fg);outline:none;backdrop-filter:blur(12px);margin-bottom:14px}
+.search:focus{border-color:var(--accent);box-shadow:0 0 0 3px rgba(34,197,94,.15)}
+.tabs{display:flex;gap:4px;padding:4px;background:var(--card);border:1px solid var(--border);border-radius:12px;margin-bottom:20px;backdrop-filter:blur(12px);position:relative}
+.tab{flex:1;padding:10px 12px;border-radius:9px;cursor:pointer;font:500 14px var(--font);color:var(--mut);background:transparent;border:none;position:relative;z-index:1;display:flex;align-items:center;justify-content:center;gap:8px}
+.tab:hover{color:var(--fg)}.tab.active{color:#000}
+.ind{position:absolute;top:4px;bottom:4px;background:var(--accent);border-radius:9px;transition:left .35s cubic-bezier(.4,0,.2,1),width .35s cubic-bezier(.4,0,.2,1);z-index:0}
+.cnt{font-size:11px;font-weight:600;background:rgba(255,255,255,.15);border-radius:6px;padding:1px 7px}
+.tab.active .cnt{background:rgba(0,0,0,.2)}
+.grid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;min-height:200px}
+@media(max-width:768px){.grid{grid-template-columns:repeat(2,1fr)}}
+@media(max-width:480px){.grid{grid-template-columns:1fr}.tab .cnt{display:none}}
+.home-dash{display:none;flex-direction:column;gap:16px}
+.home-dash.on{display:flex}
+.dash-row{display:grid;grid-template-columns:repeat(2,1fr);gap:14px}
+@media(max-width:640px){.dash-row{grid-template-columns:1fr}}
+.dash-box{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:16px}
+.dash-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px}
+.dash-head h3{font-size:14px;color:var(--accent)}
+.mini-list{display:flex;flex-direction:column;gap:8px}
+.mini-item{display:flex;justify-content:space-between;align-items:center;padding:8px 10px;border-radius:9px;background:rgba(2,6,23,.55);border:1px solid rgba(51,65,85,.45);cursor:pointer;font-size:13px}
+.mini-item:hover{border-color:var(--bh);background:var(--hover)}
+.card{background:var(--card);border:1px solid var(--border);border-radius:var(--r);padding:20px 18px;cursor:pointer;backdrop-filter:blur(12px);transition:border-color .25s,background .25s,transform .25s;position:relative;opacity:0;animation:cardIn .4s ease forwards}
+.card:hover{border-color:var(--bh);background:var(--hover);transform:translateY(-3px)}
+@keyframes cardIn{to{opacity:1}}
+.ci{width:36px;height:36px;border-radius:9px;display:flex;align-items:center;justify-content:center;margin-bottom:14px;font-size:16px;font-weight:700;background:rgba(34,197,94,.12);color:#4ade80}
+.ci.blue{background:rgba(59,130,246,.12);color:#60a5fa}.ci.amber{background:rgba(245,158,11,.12);color:#fbbf24}.ci.rose{background:rgba(244,63,94,.12);color:#fb7185}.ci.violet{background:rgba(139,92,246,.12);color:#a78bfa}.ci.cyan{background:rgba(6,182,212,.12);color:#22d3ee}.ci.lime{background:rgba(132,204,22,.12);color:#a3e635}.ci.orange{background:rgba(249,115,22,.12);color:#fb923c}.ci.red{background:rgba(239,68,68,.12);color:#f87171}
+.ct{font-size:15px;font-weight:600;margin-bottom:6px;padding-right:26px}
+.cd{font-size:13px;color:var(--mut);line-height:1.5;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.src{margin-top:8px;font:500 11px var(--mono);color:var(--accent);text-transform:uppercase}
+.fav{position:absolute;top:14px;right:14px;width:28px;height:28px;border-radius:8px;border:none;background:transparent;color:var(--dim);cursor:pointer;display:flex;align-items:center;justify-content:center}
+.fav:hover{background:rgba(255,255,255,.06);color:#fbbf24}
+.fav svg{width:16px;height:16px}.fav.active{color:#fbbf24}.fav.active svg{fill:#fbbf24}
+body.compact .grid{grid-template-columns:repeat(4,1fr);gap:10px}
+body.compact .card{padding:12px}body.compact .cd{display:none}body.compact .ci{width:30px;height:30px;margin-bottom:8px;font-size:14px}
+@media(max-width:768px){body.compact .grid{grid-template-columns:repeat(3,1fr)}}
+@media(max-width:480px){body.compact .grid{grid-template-columns:repeat(2,1fr)}}
+.skel{height:110px;border-radius:var(--r);border:1px solid var(--border);background:linear-gradient(90deg,var(--card) 25%,var(--hover) 50%,var(--card) 75%);background-size:200% 100%;animation:shim 1.4s linear infinite}
+@keyframes shim{to{background-position:-200% 0}}
+.empty{grid-column:1/-1;text-align:center;padding:40px 20px;color:var(--dim)}
+.empty b{display:block;font-size:15px;color:var(--mut);margin-bottom:6px}
+footer{margin-top:32px;padding-top:20px;border-top:1px solid var(--border);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;font-size:13px;color:var(--dim)}
+.ov{position:fixed;inset:0;background:rgba(0,0,0,.6);backdrop-filter:blur(6px);z-index:150;display:flex;align-items:center;justify-content:center;opacity:0;pointer-events:none;transition:opacity .3s;padding:20px}
+.ov.open{opacity:1;pointer-events:auto}
+.modal{background:var(--el);border:1px solid var(--border);border-radius:16px;width:100%;max-width:640px;max-height:80vh;overflow:hidden;display:flex;flex-direction:column}
+.mh{display:flex;justify-content:space-between;align-items:center;padding:20px 24px;border-bottom:1px solid var(--border)}
+.mh h2{font-size:20px}
+.x{width:32px;height:32px;border-radius:8px;background:var(--card);border:1px solid var(--border);color:var(--mut);cursor:pointer;font-size:18px}
+.mb{padding:16px 24px 24px;overflow-y:auto}
+.qa{padding:16px;background:var(--card);border:1px solid var(--border);border-radius:12px;margin-bottom:10px;font-size:14px;line-height:1.6}
+.qa b{color:var(--accent);margin-right:8px;font-size:13px}.qa .a b{color:#60a5fa}.qa div+div{margin-top:10px}
+.sec{margin-bottom:22px}
+.lbl{font-size:13px;font-weight:600;display:block;margin-bottom:6px}
+.sub{font-size:12px;color:var(--dim);margin-bottom:10px}
+.inp{width:100%;background:var(--card);border:1px solid var(--border);border-radius:10px;padding:11px 14px;font:14px var(--font);color:var(--fg);outline:none}
+.inp:focus{border-color:var(--accent)}
+.og{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:8px}
+.opt,.btn{background:var(--card);border:1px solid var(--border);border-radius:10px;padding:10px 14px;font:500 13px var(--font);color:var(--mut);cursor:pointer}
+.opt:hover,.btn:hover{color:var(--fg);border-color:var(--bh)}
+.opt.active{border-color:var(--accent);background:var(--soft);color:var(--fg)}
+.btn{font-weight:600;padding:10px 20px}
+.btn.pri{background:linear-gradient(135deg,var(--accent),#10b981);border:none;color:#000}
+.btn.arm{background:rgba(239,68,68,.12);border-color:#ef4444;color:#fca5a5}
+.foot{display:flex;justify-content:flex-end;gap:10px;padding-top:18px;border-top:1px solid var(--border)}
+.toasts{position:fixed;top:20px;right:20px;z-index:200;display:flex;flex-direction:column;gap:8px;pointer-events:none}
+.toast{background:var(--el);border:1px solid rgba(34,197,94,.4);border-radius:10px;padding:12px 18px;font-size:14px;max-width:360px}
+.toast.err{border-color:rgba(239,68,68,.4)}.toast.load{border-color:rgba(59,130,246,.4)}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.search:focus-visible{outline:none}
+body.rm *,body.rm *::before,body.rm *::after{animation:none!important;transition:none!important;backdrop-filter:none!important;box-shadow:none!important}
+body.rm .card{opacity:1;transform:none}
+body.rm .card,body.rm .tabs,body.rm .search,body.rm .clock,body.rm .ibtn{background:var(--el)}
+</style>
+</head>
+<body>
+<div class="toasts" id="toasts"></div>
+
+<div class="ov" id="qaOv"><div class="modal"><div class="mh"><h2>Q / A</h2><button class="x" id="qaX" aria-label="Tutup panel Q/A">&times;</button></div><div class="mb" id="qaBody"></div></div></div>
+
+<div class="ov" id="setOv"><div class="modal"><div class="mh"><h2>Settings</h2><button class="x" id="setX" aria-label="Tutup panel Settings">&times;</button></div><div class="mb">
+  <div class="sec"><label class="lbl" for="sName">Site Name</label><input class="inp" id="sName" maxlength="40" autocomplete="off"></div>
+  <div class="sec"><label class="lbl">Default Tab</label><div class="og" id="sTab"></div></div>
+  <div class="sec"><label class="lbl">Background</label><div class="og" id="sBg"></div><div id="sColorWrap" style="margin-top:10px" hidden><input class="inp" id="sColor" type="color" style="height:44px;padding:4px"></div></div>
+  <div class="sec"><label class="lbl">Animations</label><div class="sub">Off mematikan animasi, blur, dan shadow agar lebih ringan.</div><div class="og" id="sAnim"></div></div>
+  <div class="sec"><label class="lbl">Card Size</label><div class="sub">Compact menyembunyikan deskripsi dan memperkecil kartu.</div><div class="og" id="sSize"></div></div>
+  <div class="foot"><button class="btn" id="sReset">Reset</button><button class="btn pri" id="sSave">Simpan</button></div>
+  <div class="sec" style="margin-top:20px"><label class="lbl" style="color:#f87171">Danger Zone</label><div class="sub">Menghapus Favorites, Recently Used, dan Settings di browser.</div><button class="btn" id="clearBtn" style="width:100%;border-color:#7f1d1d;color:#f87171">🗑️ Clear All Data</button></div>
+</div></div></div>
+
+<div class="shell">
+  <header>
+    <div class="logo">
+      <div class="mark">Y</div>
+      <span class="sname" id="siteName">Yos Hub</span>
+    </div>
+    <div class="hr">
+      <button class="ibtn" id="qaBtn" aria-label="Buka panel Q/A">Q/A</button>
+      <button class="ibtn" id="settingsBtn" aria-label="Buka panel Settings">⚙ Settings</button>
+      <div class="clock" id="clock"></div>
+    </div>
+  </header>
+
+  <div class="yos-message" id="yosMessage" hidden><span class="ym-label">Yos Notice</span><span class="ym-text"></span></div>
+
+  <div class="sticky">
+    <input class="search" id="searchInput" type="text" placeholder="Cari aplikasi, tools, atau links..." autocomplete="off" aria-label="Search">
+    <nav class="tabs" id="tabs" role="tablist"><div class="ind" id="ind"></div></nav>
+  </div>
+
+  <section class="home-dash" id="homeDash">
+    <div class="dash-row">
+      <div class="dash-box">
+        <div class="dash-head"><h3>🕒 Recently Used</h3><button class="ibtn" id="clearRecentBtn" style="height:26px;font-size:11px;">Clear</button></div>
+        <div class="mini-list" id="recentList"></div>
+      </div>
+      <div class="dash-box">
+        <div class="dash-head"><h3>⭐ Favorites</h3></div>
+        <div class="mini-list" id="favList"></div>
+      </div>
+    </div>
+  </section>
+
+  <main class="grid" id="grid"></main>
+
+  <footer>
+    <span>Yos Hub · <code>/home/index.html</code> <span id="footerVersion"></span></span>
+    <span>Tekan <b>/</b> untuk cari · <b>Esc</b> untuk tutup/reset</span>
+  </footer>
+</div>
+
+<script>
+const APPS_URL = "../apps.json";
+const FAV_KEY = "yos_hub_favorites", RECENT_KEY = "yos_hub_recent", SKEY = "yos_hub_settings", CACHE_KEY = "yos_hub_cache";
+const tabLabels = { home: "Home", apps: "Apps", hubs: "Hubs", tools: "Tools", links: "Links" };
+
+const DEFAULT_DATA = {
+  updated: "2026-11-29",
+  message: "Selamat datang di Yos Hub — pilih item untuk membuka di jendela Yos atau tab baru.",
+  apps: [
+    { id: "file-explorer", name: "FileExplorer.exe", icon: "📁", color: "amber", desc: "Jelajahi file dan folder di dalam Yos.", url: "Tools/file-explorer.html", width: 680, height: 440 },
+    { id: "dos-runner", name: "DosRunner.exe", icon: "🖥️", color: "cyan", desc: "Jalankan program .exe / .zip / .jsdos berbasis DOS.", url: "Tools/exe-runner.html", width: 840, height: 560 },
+    { id: "win32-runner", name: "Win32Runner.exe", icon: "🪟", color: "blue", desc: "Emulator x86 / Win32 untuk menjalankan .exe atau .img/.iso.", url: "Tools/win32-runner.html", width: 880, height: 600 }
+  ],
+  hubs: [
+    { id: "yos-desktop", name: "Yos Desktop", icon: "YH", color: "violet", desc: "Buka tampilan desktop utama Yos.", url: "../index.html", width: 960, height: 620 }
+  ],
+  tools: [
+    { id: "browser", name: "Browser.exe", icon: "🌐", color: "blue", desc: "Browser mini dengan tab, bookmark, dan DNS.", url: "Tools/browser.html", width: 920, height: 580 }
+  ],
+  links: [],
+  qa: [
+    { q: "Bagaimana cara menambah item baru ke /home/index.html?", a: "Tambahkan objek { id, name, icon, color, desc, url, width, height } ke array apps, hubs, tools, atau links di file apps.json." },
+    { q: "Bagaimana cara membuka item di dalam jendela Yos?", a: "Jika /home/index.html dibuka di dalam jendela/iframe Yos, klik item akan otomatis memanggil window.parent.launchApp()." }
+  ]
+};
+
+const $ = id => document.getElementById(id);
+const esc = s => (s || "").replace(/[&<>"']/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const bust = u => u + (u.includes("?") ? "&" : "?") + "v=" + Date.now();
+
+let apps = null, qaEntries = [], currentTab = "home", searchQuery = "";
+const tabButtons = [];
+const searchInput = $("searchInput");
+
+function toast(msg, type) {
+  const t = document.createElement("div");
+  t.className = "toast " + (type || "ok");
+  t.textContent = msg;
+  $("toasts").appendChild(t);
+  setTimeout(() => t.remove(), 3000);
+}
+
+function updateClock() {
+  $("clock").textContent = new Date().toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" });
+}
+updateClock();
+setInterval(updateClock, 15000);
+
+const DEF = {
+  siteName: "Yos Hub",
+  defaultTab: "home",
+  backgroundMode: "default",
+  backgroundColor: "#0a0e1a",
+  compactView: false,
+  animationsEnabled: !matchMedia("(prefers-reduced-motion: reduce)").matches
+};
+function loadSettings() {
+  try { return { ...DEF, ...JSON.parse(localStorage.getItem(SKEY) || "{}") }; } catch (_) { return { ...DEF }; }
+}
+let cur = loadSettings(), draft = { ...cur };
+currentTab = cur.defaultTab || "home";
+
+function applySettings(s) {
+  $("siteName").textContent = s.siteName || DEF.siteName;
+  document.title = s.siteName || DEF.siteName;
+  document.body.style.background = s.backgroundMode === "block" ? s.backgroundColor : "";
+  document.body.classList.toggle("rm", s.animationsEnabled === false);
+  document.body.classList.toggle("compact", s.compactView === true);
+}
+applySettings(cur);
+
+const getFavs = () => { try { return JSON.parse(localStorage.getItem(FAV_KEY) || "[]"); } catch (_) { return []; } };
+const isFav = a => getFavs().some(f => f.name === a.name);
+function toggleFav(app) {
+  try {
+    let favs = getFavs();
+    const exists = favs.some(f => f.name === app.name);
+    favs = exists ? favs.filter(f => f.name !== app.name) : [...favs, { id: app.id || app.name, name: app.name, url: app.url || "", icon: app.icon || "", color: app.color || "", width: app.width, height: app.height }];
+    localStorage.setItem(FAV_KEY, JSON.stringify(favs));
+    renderHomeDashboard();
+    return !exists;
+  } catch (_) { toast("Gagal menyimpan favorite", "err"); return false; }
+}
+
+const getRecent = () => { try { return JSON.parse(localStorage.getItem(RECENT_KEY) || "[]"); } catch (_) { return []; } };
+function trackRecent(app) {
+  try {
+    let r = getRecent().filter(x => x.name !== app.name);
+    r.unshift({ id: app.id || app.name, name: app.name, url: app.url || "", icon: app.icon || "", color: app.color || "", width: app.width, height: app.height });
+    localStorage.setItem(RECENT_KEY, JSON.stringify(r.slice(0, 6)));
+    renderHomeDashboard();
+  } catch (_) {}
+}
+
+function resolveStandaloneUrl(rawUrl) {
+  if (/^(https?:|\/|\.\.\/)/i.test(rawUrl)) return rawUrl;
+  return "../" + rawUrl;
+}
+
+function openItem(app) {
+  if (!app || !app.url) return;
+  trackRecent(app);
+  if (window.parent && window.parent !== window && typeof window.parent.launchApp === "function") {
+    window.parent.launchApp({
+      id: app.id || app.name.toLowerCase().replace(/[^a-z0-9]+/g, "-"),
+      name: app.name,
+      icon: app.icon || "📦",
+      url: app.url,
+      width: app.width || 820,
+      height: app.height || 540
+    });
+    return;
+  }
+  window.open(resolveStandaloneUrl(app.url), "_blank", "noopener");
+}
+
+function showMessage(text) {
+  const el = $("yosMessage");
+  text = (text || "").trim();
+  if (!text) { el.hidden = true; return; }
+  el.querySelector(".ym-text").textContent = text;
+  el.hidden = false;
+}
+
+function setAppsData(d) {
+  if (Array.isArray(d)) {
+    apps = {
+      home: [],
+      apps: d.filter(a => !(a.url || "").toLowerCase().startsWith("tools/")),
+      hubs: DEFAULT_DATA.hubs,
+      tools: d.filter(a => (a.url || "").toLowerCase().startsWith("tools/")),
+      links: []
+    };
+    qaEntries = DEFAULT_DATA.qa;
+    $("footerVersion").textContent = "· Updated " + DEFAULT_DATA.updated;
+    showMessage(DEFAULT_DATA.message);
+    return;
+  }
+
+  const src = d && (d.apps || d.hubs || d.tools || d.links) ? d : DEFAULT_DATA;
+  apps = {
+    home: [],
+    apps: src.apps || [],
+    hubs: src.hubs || [],
+    tools: src.tools || [],
+    links: src.links || []
+  };
+  qaEntries = src.qa || DEFAULT_DATA.qa;
+  $("footerVersion").textContent = src.updated ? "· Updated " + src.updated : "";
+  showMessage(src.message);
+}
+
+async function loadApps() {
+  try {
+    const r = await fetch(bust(APPS_URL), { cache: "no-store" });
+    if (!r.ok) throw new Error();
+    const d = await r.json();
+    setAppsData(d);
+    try { localStorage.setItem(CACHE_KEY, JSON.stringify(d)); } catch (_) {}
+  } catch (_) {
+    try {
+      const c = JSON.parse(localStorage.getItem(CACHE_KEY) || "null");
+      if (c) { setAppsData(c); return; }
+    } catch (_) {}
+    setAppsData(DEFAULT_DATA);
+  }
+}
+
+function buildTabs() {
+  $("tabs").querySelectorAll(".tab").forEach(el => el.remove());
+  tabButtons.length = 0;
+  Object.keys(apps).forEach(key => {
+    const b = document.createElement("button");
+    b.className = "tab" + (key === currentTab ? " active" : "");
+    b.setAttribute("role", "tab");
+    const count = key === "home" ? "" : '<span class="cnt">' + apps[key].filter(a => a && a.name && a.url).length + "</span>";
+    b.innerHTML = tabLabels[key] + count;
+    b.onclick = () => switchTab(key);
+    $("tabs").appendChild(b);
+    tabButtons.push({ key, el: b });
+  });
+}
+
+function switchTab(key) {
+  currentTab = key;
+  tabButtons.forEach(t => t.el.classList.toggle("active", t.key === key));
+  updateIndicator();
+  render();
+}
+
+function updateIndicator() {
+  const a = tabButtons.find(t => t.key === currentTab);
+  if (!a) return;
+  $("ind").style.left = (a.el.getBoundingClientRect().left - $("tabs").getBoundingClientRect().left) + "px";
+  $("ind").style.width = a.el.getBoundingClientRect().width + "px";
+}
+addEventListener("resize", updateIndicator);
+
+function renderHomeDashboard() {
+  const recent = getRecent();
+  const favs = getFavs();
+  $("recentList").innerHTML = recent.length
+    ? recent.map((a, idx) => `<div class="mini-item" data-r="${idx}"><span>${esc(a.icon || "📦")} ${esc(a.name)}</span><span>↗</span></div>`).join("")
+    : `<div style="color:var(--dim);font-size:12.5px;">Belum ada item yang baru dibuka.</div>`;
+
+  $("favList").innerHTML = favs.length
+    ? favs.map((a, idx) => `<div class="mini-item" data-f="${idx}"><span>${esc(a.icon || "★")} ${esc(a.name)}</span><span>↗</span></div>`).join("")
+    : `<div style="color:var(--dim);font-size:12.5px;">Klik ikon bintang pada kartu untuk menambah favorite.</div>`;
+
+  $("recentList").querySelectorAll("[data-r]").forEach(el => {
+    el.onclick = () => openItem(recent[Number(el.dataset.r)]);
+  });
+  $("favList").querySelectorAll("[data-f]").forEach(el => {
+    el.onclick = () => openItem(favs[Number(el.dataset.f)]);
+  });
+}
+
+$("clearRecentBtn").onclick = () => {
+  localStorage.removeItem(RECENT_KEY);
+  renderHomeDashboard();
+  toast("Riwayat Recently Used dibersihkan");
+};
+
+const valid = a => a && a.name && a.name.trim() && a.url && a.url.trim();
+const match = a => !searchQuery || a.name.toLowerCase().includes(searchQuery) || (a.desc || "").toLowerCase().includes(searchQuery);
+
+function render() {
+  if (!apps) return;
+  const grid = $("grid"), hd = $("homeDash");
+  const showHomeDash = currentTab === "home" && !searchQuery;
+  hd.classList.toggle("on", showHomeDash);
+  if (showHomeDash) {
+    renderHomeDashboard();
+    grid.innerHTML = "";
+    grid.style.display = "none";
+    return;
+  }
+  grid.style.display = "";
+
+  let items = [], fromSearch = false;
+  if (currentTab === "home") {
+    fromSearch = true;
+    Object.keys(apps).filter(k => k !== "home").forEach(k => {
+      apps[k].filter(valid).filter(match).forEach(a => items.push({ ...a, _tab: k }));
+    });
+  } else {
+    items = apps[currentTab].filter(valid).filter(match);
+    const favSet = new Set(getFavs().map(f => f.name));
+    items = [...items.filter(a => favSet.has(a.name)), ...items.filter(a => !favSet.has(a.name))];
+  }
+  renderCards(grid, items, fromSearch);
+}
+
+function renderCards(grid, items, fromSearch) {
+  grid.innerHTML = "";
+  if (!items.length) {
+    grid.innerHTML = '<div class="empty"><b>' + (searchQuery ? "Tidak ada hasil" : "Belum ada item") + "</b>" + (searchQuery ? "Coba kata kunci lain" : "Tambahkan item ke apps.json") + "</div>";
+    return;
+  }
+  items.forEach((app, i) => {
+    const c = document.createElement("article");
+    c.className = "card";
+    c.style.animationDelay = (i * 0.04) + "s";
+    c.tabIndex = 0;
+    c.setAttribute("role", "button");
+    const f = isFav(app);
+    c.innerHTML =
+      '<div class="ci ' + esc(app.color || "") + '">' + esc(app.icon || app.name.substring(0, 2).toUpperCase()) + "</div>" +
+      '<button type="button" class="fav' + (f ? " active" : "") + '" aria-label="Favorite"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg></button>' +
+      '<div class="ct">' + esc(app.name) + '</div><div class="cd">' + esc(app.desc || "") + "</div>" +
+      (app._tab ? '<div class="src">' + tabLabels[app._tab] + "</div>" : "");
+
+    const go = () => {
+      if (fromSearch && app._tab) { searchInput.value = ""; searchQuery = ""; switchTab(app._tab); }
+      openItem(app);
+    };
+    const fb = c.querySelector(".fav");
+    fb.onclick = e => {
+      e.stopPropagation();
+      const on = toggleFav(app);
+      fb.classList.toggle("active", on);
+    };
+    c.onclick = go;
+    c.onkeydown = e => { if (e.target === c && (e.key === "Enter" || e.key === " ")) { e.preventDefault(); go(); } };
+    grid.appendChild(c);
+  });
+}
+
+searchInput.addEventListener("input", e => { searchQuery = e.target.value.toLowerCase().trim(); render(); });
+
+function openQA() {
+  const rows = qaEntries.filter(i => (i.q && i.q.trim()) || (i.a && i.a.trim()));
+  $("qaBody").innerHTML = rows.length
+    ? rows.map(i => '<div class="qa"><div><b>Q:</b>' + esc(i.q) + '</div><div class="a"><b>A:</b>' + esc(i.a) + "</div></div>").join("")
+    : '<div class="empty">Belum ada Q/A.</div>';
+  $("qaOv").classList.add("open");
+}
+const closeQA = () => $("qaOv").classList.remove("open");
+$("qaBtn").onclick = openQA;
+$("qaX").onclick = closeQA;
+
+function group(wrap, opts, get, set) {
+  wrap.innerHTML = "";
+  const paint = () => [...wrap.children].forEach(b => b.classList.toggle("active", b._v === get()));
+  opts.forEach(([v, l]) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.className = "opt"; b.textContent = l; b._v = v;
+    b.onclick = () => { set(v); paint(); };
+    wrap.appendChild(b);
+  });
+  paint();
+}
+
+function buildSettingsUI() {
+  $("sName").value = draft.siteName;
+  $("sColor").value = draft.backgroundColor;
+  $("sColorWrap").hidden = draft.backgroundMode !== "block";
+  group($("sTab"), Object.entries(tabLabels), () => draft.defaultTab, v => draft.defaultTab = v);
+  group($("sBg"), [["default", "Default"], ["block", "Solid Color"]], () => draft.backgroundMode, v => { draft.backgroundMode = v; $("sColorWrap").hidden = v !== "block"; });
+  group($("sAnim"), [[true, "On"], [false, "Off"]], () => draft.animationsEnabled !== false, v => draft.animationsEnabled = v);
+  group($("sSize"), [[false, "Normal"], [true, "Compact"]], () => draft.compactView === true, v => draft.compactView = v);
+}
+
+$("settingsBtn").onclick = () => { draft = { ...cur }; buildSettingsUI(); $("setOv").classList.add("open"); };
+$("setX").onclick = () => $("setOv").classList.remove("open");
+$("sColor").addEventListener("input", e => draft.backgroundColor = e.target.value);
+$("sReset").onclick = () => { draft = { ...DEF }; buildSettingsUI(); };
+$("sSave").onclick = () => {
+  draft.siteName = $("sName").value.trim() || DEF.siteName;
+  localStorage.setItem(SKEY, JSON.stringify(draft));
+  cur = { ...draft };
+  applySettings(cur);
+  toast("Settings disimpan");
+  $("setOv").classList.remove("open");
+};
+
+let clearArmed = false, clearTimer = null;
+$("clearBtn").onclick = () => {
+  if (!clearArmed) {
+    clearArmed = true;
+    $("clearBtn").classList.add("arm");
+    $("clearBtn").textContent = "⚠️ Klik lagi untuk hapus";
+    clearTimer = setTimeout(() => { clearArmed = false; $("clearBtn").classList.remove("arm"); $("clearBtn").textContent = "🗑️ Clear All Data"; }, 3500);
+    return;
+  }
+  [FAV_KEY, RECENT_KEY, SKEY, CACHE_KEY].forEach(k => localStorage.removeItem(k));
+  location.reload();
+};
+
+document.addEventListener("keydown", e => {
+  const typing = /^(INPUT|TEXTAREA)$/.test(document.activeElement.tagName);
+  if (e.key === "/" && !typing) { e.preventDefault(); searchInput.focus(); }
+  if (e.key === "Escape") {
+    closeQA();
+    $("setOv").classList.remove("open");
+    if (document.activeElement === searchInput) { searchInput.blur(); searchInput.value = ""; searchQuery = ""; render(); }
+  }
+});
+
+$("grid").innerHTML = '<div class="skel"></div>'.repeat(6);
+loadApps().then(() => {
+  buildTabs();
+  requestAnimationFrame(updateIndicator);
+  render();
+});
+</script>
+</body>
+</html>
