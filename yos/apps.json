@@ -1,14 +1,5 @@
 [
   {
-    "id": "file-explorer",
-    "name": "FileExplorer.exe",
-    "icon": "📁",
-    "url": "Tools/file-explorer.html",
-    "folder": "C:\\yos\\Tools\\",
-    "width": 680,
-    "height": 440
-  },
-  {
     "id": "yos-hub",
     "name": "YosHub.exe",
     "icon": "🏠",
@@ -16,15 +7,6 @@
     "folder": "C:\\yos\\",
     "width": 940,
     "height": 600
-  },
-  {
-    "id": "yos-dm",
-    "name": "YosDM.exe",
-    "icon": "💬",
-    "url": "Tools/yos-dm.html",
-    "folder": "C:\\yos\\Tools\\",
-    "width": 860,
-    "height": 560
   },
   {
     "id": "browser",
@@ -45,21 +27,21 @@
     "height": 560
   },
   {
-    "id": "win32-runner",
-    "name": "Win32Runner.exe",
-    "icon": "🪟",
-    "url": "Tools/win32-runner.html",
+    "id": "file-explorer",
+    "name": "FileExplorer.exe",
+    "icon": "📁",
+    "url": "Tools/file-explorer.html",
     "folder": "C:\\yos\\Tools\\",
-    "width": 880,
-    "height": 600
+    "width": 680,
+    "height": 440
   },
   {
-    "id": "rat-exe",
-    "name": "rat.exe",
-    "icon": "🐀",
-    "url": "Tools/win32-runner.html?run=../programs/rat.exe",
-    "folder": "C:\\yos\\programs\\",
-    "width": 880,
+    "id": "github-tool",
+    "name": "GitHubTool.exe",
+    "icon": "🐙",
+    "url": "Tools/github-tool.html",
+    "folder": "C:\\yos\\Tools\\",
+    "width": 920,
     "height": 600
   },
   {
@@ -72,28 +54,19 @@
     "height": 600
   },
   {
-    "id": "github-tool",
-    "name": "GitHubTool.exe",
-    "icon": "🐙",
-    "url": "Tools/github-tool.html",
+    "id": "win32-runner",
+    "name": "Win32Runner.exe",
+    "icon": "🪟",
+    "url": "Tools/win32-runner.html",
     "folder": "C:\\yos\\Tools\\",
-    "width": 920,
+    "width": 880,
     "height": 600
   },
   {
-    "id": "link-file-hub",
-    "name": "LinkFileHub.exe",
-    "icon": "🛠️",
-    "url": "Tools/link-file-hub.htm",
-    "folder": "C:\\yos\\Tools\\",
-    "width": 860,
-    "height": 560
-  },
-  {
-    "id": "vus-hub-builder",
-    "name": "VusHubBuilder.exe",
-    "icon": "🛠️",
-    "url": "Tools/vus-hub-builder.html",
+    "id": "yos-dm",
+    "name": "YosDM.exe",
+    "icon": "💬",
+    "url": "Tools/yos-dm.html",
     "folder": "C:\\yos\\Tools\\",
     "width": 860,
     "height": 560
