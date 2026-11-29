@@ -746,6 +746,7 @@
     let activeWindowId = null;
     let topZ = 100;
     let bgIndex = 0;
+    let lastDockTrigger = "";
     const openWindows = new Map();
 
     function formatAppLabel(rawName) {
@@ -1516,15 +1517,30 @@
       }
     });
 
-    window.addEventListener("mousemove", (e) => {
-      if (e.clientY <= 14) {
-        taskbarFrame.contentWindow?.postMessage({ type: "yos:reveal-dock" }, "*");
+    function notifyDockHoverZone(clientY) {
+      const win = taskbarFrame.contentWindow;
+      if (!win) return;
+      if (clientY <= 16) {
+        if (lastDockTrigger !== "reveal") {
+          lastDockTrigger = "reveal";
+          taskbarFrame.classList.remove("is-hidden");
+          win.postMessage({ type: "yos:reveal-dock" }, "*");
+        }
+      } else if (clientY > 72) {
+        if (lastDockTrigger !== "hide") {
+          lastDockTrigger = "hide";
+          win.postMessage({ type: "yos:hide-dock" }, "*");
+        }
       }
+    }
+
+    window.addEventListener("mousemove", (e) => {
+      notifyDockHoverZone(e.clientY);
     });
 
     window.addEventListener("touchstart", (e) => {
-      if (e.touches[0] && e.touches[0].clientY <= 24) {
-        taskbarFrame.contentWindow?.postMessage({ type: "yos:reveal-dock" }, "*");
+      if (e.touches[0]) {
+        notifyDockHoverZone(e.touches[0].clientY);
       }
     }, { passive: true });
 
@@ -1534,6 +1550,7 @@
 
       if (data.type === "yos:dock-visibility") {
         taskbarFrame.classList.toggle("is-hidden", !data.visible);
+        if (!data.visible) lastDockTrigger = "hide";
       } else if (data.type === "yos:taskbar-ready") {
         syncTaskbar();
       } else if (data.type === "yos:toggle-start") {
