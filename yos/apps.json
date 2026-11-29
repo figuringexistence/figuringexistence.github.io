@@ -61,5 +61,47 @@
     "folder": "C:\\yos\\programs\\",
     "width": 880,
     "height": 600
+  },
+  {
+    "id": "browser-2",
+    "name": "browser.exe",
+    "title": "browser",
+    "path": "Tools/browser.html",
+    "folder": "C:\\yos\\programs\\"
+  },
+  {
+    "id": "exe-runner",
+    "name": "exe-runner.exe",
+    "title": "exe-runner",
+    "path": "Tools/exe-runner.html",
+    "folder": "C:\\yos\\programs\\"
+  },
+  {
+    "id": "file-explorer-2",
+    "name": "file-explorer.exe",
+    "title": "file-explorer",
+    "path": "Tools/file-explorer.html",
+    "folder": "C:\\yos\\programs\\"
+  },
+  {
+    "id": "program-builder",
+    "name": "program-builder.exe",
+    "title": "program-builder",
+    "path": "Tools/program-builder.html",
+    "folder": "C:\\yos\\programs\\"
+  },
+  {
+    "id": "win32-runner-2",
+    "name": "win32-runner.exe",
+    "title": "win32-runner",
+    "path": "Tools/win32-runner.html",
+    "folder": "C:\\yos\\programs\\"
+  },
+  {
+    "id": "yos-dm-2",
+    "name": "yos-dm.exe",
+    "title": "yos-dm",
+    "path": "Tools/yos-dm.html",
+    "folder": "C:\\yos\\programs\\"
   }
 ]
