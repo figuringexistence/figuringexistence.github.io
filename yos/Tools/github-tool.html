@@ -1,0 +1,450 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GitHub Tool — Yos OS</title>
+  <style>
+    :root {
+      --bg-main: #061326;
+      --bg-panel: #0b1b33;
+      --bg-card: #0e223d;
+      --bg-input: #1b2c44;
+      --border: rgba(148, 163, 184, 0.22);
+      --green: #22c55e;
+      --green-hover: #16a34a;
+      --accent: #38bdf8;
+      --danger: #ef4444;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      scrollbar-width: thin;
+      scrollbar-color: rgba(148, 163, 184, 0.3) rgba(6, 19, 38, 0.5);
+    }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg-main);
+      color: var(--text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .topbar {
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      padding: 10px 12px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      align-items: center;
+    }
+
+    .brand {
+      font-weight: 800;
+      font-size: 14px;
+      color: var(--text);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin-right: 4px;
+    }
+
+    .input {
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 7px 10px;
+      color: var(--text);
+      font-size: 12.5px;
+      outline: none;
+    }
+    .input:focus { border-color: var(--green); }
+    .input.owner { width: 145px; }
+    .input.repo { width: 195px; }
+    .input.token { width: 170px; }
+
+    .btn {
+      background: var(--green);
+      color: #052e16;
+      border: none;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 12.5px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn:hover { background: var(--green-hover); color: #fff; }
+    .btn.secondary {
+      background: var(--bg-input);
+      color: var(--text);
+      border: 1px solid var(--border);
+      font-weight: 700;
+    }
+    .btn.secondary:hover { border-color: var(--accent); }
+    .btn.danger {
+      background: rgba(239, 68, 68, 0.18);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.4);
+      font-weight: 700;
+    }
+
+    .status-bar {
+      background: rgba(2, 6, 23, 0.45);
+      border-bottom: 1px solid var(--border);
+      padding: 6px 12px;
+      font-size: 11.5px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    .status-bar .ok { color: #4ade80; }
+    .status-bar .err { color: #f87171; }
+
+    .workspace {
+      flex: 1;
+      min-height: 0;
+      display: grid;
+      grid-template-columns: 290px 1fr;
+    }
+
+    .pane {
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      border-right: 1px solid var(--border);
+      background: var(--bg-panel);
+    }
+
+    .pane-head {
+      padding: 8px 12px;
+      border-bottom: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .path-crumb {
+      color: var(--accent);
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .tree-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .tree-item {
+      width: 100%;
+      background: transparent;
+      border: 1px solid transparent;
+      border-radius: 7px;
+      padding: 7px 9px;
+      color: var(--text);
+      font-size: 12.5px;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+    .tree-item:hover { background: rgba(255, 255, 255, 0.06); }
+    .tree-item.active {
+      background: rgba(34, 197, 94, 0.16);
+      border-color: rgba(34, 197, 94, 0.45);
+      font-weight: 700;
+    }
+    .tree-size { font-size: 11px; color: var(--muted); flex-shrink: 0; }
+
+    .viewer-pane {
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      background: var(--bg-main);
+    }
+
+    .code-box {
+      flex: 1;
+      overflow: auto;
+      padding: 14px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+      font-size: 12.5px;
+      line-height: 1.5;
+      white-space: pre;
+      color: #e2e8f0;
+    }
+
+    .empty {
+      padding: 16px;
+      font-size: 12.5px;
+      color: var(--muted);
+    }
+
+    @media (max-width: 720px) {
+      .workspace {
+        grid-template-columns: 1fr;
+        grid-template-rows: 42vh 1fr;
+      }
+      .pane {
+        border-right: none;
+        border-bottom: 1px solid var(--border);
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">🐙 GitHub Tool</div>
+    <input type="text" id="gh-owner" class="input owner" value="figuringexistence" placeholder="Owner / User" />
+    <input type="text" id="gh-repo" class="input repo" value="figuringexistence.github.io" placeholder="Repository" />
+    <input type="password" id="gh-token" class="input token" placeholder="Token (opsional)" autocomplete="off" />
+    <button type="button" class="btn" id="btn-load">Load Repo</button>
+    <button type="button" class="btn secondary" id="btn-save-token">Simpan Token</button>
+    <button type="button" class="btn danger" id="btn-clear-token">Hapus</button>
+  </header>
+
+  <div class="status-bar">
+    <span id="status-text">Siap memuat repository.</span>
+    <span id="meta-text">Branch: -</span>
+  </div>
+
+  <div class="workspace">
+    <aside class="pane">
+      <div class="pane-head">
+        <span class="path-crumb" id="cur-path">/</span>
+        <button type="button" class="btn secondary" id="btn-up" style="padding:3px 8px;font-size:11px;">↑ Naik</button>
+      </div>
+      <div class="tree-list" id="file-list">
+        <div class="empty">Klik <strong>Load Repo</strong> untuk melihat isi repository.</div>
+      </div>
+    </aside>
+
+    <main class="viewer-pane">
+      <div class="pane-head">
+        <span id="file-title">Belum ada file dipilih</span>
+        <div style="display:flex;gap:6px;">
+          <button type="button" class="btn secondary" id="btn-copy" style="padding:3px 9px;font-size:11px;">Copy</button>
+          <a id="btn-gh-link" href="#" target="_blank" rel="noopener" class="btn secondary" style="padding:3px 9px;font-size:11px;text-decoration:none;">Buka di GitHub</a>
+        </div>
+      </div>
+      <pre class="code-box" id="code-view">// Pilih file di panel kiri untuk melihat isinya.</pre>
+    </main>
+  </div>
+
+  <script>
+    const TOKEN_KEY = "yos_gh_tool_token";
+    const PREF_KEY = "yos_gh_tool_target";
+
+    const ownerEl = document.getElementById("gh-owner");
+    const repoEl = document.getElementById("gh-repo");
+    const tokenEl = document.getElementById("gh-token");
+    const statusEl = document.getElementById("status-text");
+    const metaEl = document.getElementById("meta-text");
+    const curPathEl = document.getElementById("cur-path");
+    const listEl = document.getElementById("file-list");
+    const titleEl = document.getElementById("file-title");
+    const codeEl = document.getElementById("code-view");
+    const ghLinkEl = document.getElementById("btn-gh-link");
+
+    let currentPath = "";
+    let defaultBranch = "main";
+    let selectedFilePath = "";
+
+    function initSaved() {
+      try {
+        const savedTok = localStorage.getItem(TOKEN_KEY);
+        if (savedTok) tokenEl.value = savedTok;
+        const savedPref = JSON.parse(localStorage.getItem(PREF_KEY) || "null");
+        if (savedPref?.owner) ownerEl.value = savedPref.owner;
+        if (savedPref?.repo) repoEl.value = savedPref.repo;
+      } catch (_) {}
+    }
+
+    function saveTargetPref() {
+      try {
+        localStorage.setItem(PREF_KEY, JSON.stringify({
+          owner: ownerEl.value.trim(),
+          repo: repoEl.value.trim()
+        }));
+      } catch (_) {}
+    }
+
+    function getHeaders() {
+      const headers = { "Accept": "application/vnd.github+json" };
+      const tok = tokenEl.value.trim();
+      if (tok) headers["Authorization"] = `Bearer ${tok}`;
+      return headers;
+    }
+
+    function setStatus(msg, cls = "") {
+      statusEl.textContent = msg;
+      statusEl.className = cls;
+    }
+
+    async function ghFetch(url) {
+      const res = await fetch(url, { headers: getHeaders() });
+      const data = await res.json().catch(() => ({}));
+      if (!res.ok) {
+        throw new Error(data.message || `HTTP ${res.status}`);
+      }
+      return data;
+    }
+
+    async function loadRepoMeta() {
+      const owner = ownerEl.value.trim();
+      const repo = repoEl.value.trim();
+      if (!owner || !repo) {
+        setStatus("Isi Owner dan Repository terlebih dahulu.", "err");
+        return false;
+      }
+      saveTargetPref();
+      const info = await ghFetch(`https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}`);
+      defaultBranch = info.default_branch || "main";
+      metaEl.textContent = `Branch: ${defaultBranch} · ★ ${info.stargazers_count ?? 0}`;
+      return true;
+    }
+
+    async function loadDirectory(dirPath = "") {
+      const owner = ownerEl.value.trim();
+      const repo = repoEl.value.trim();
+      setStatus(`Memuat /${dirPath}...`);
+      listEl.innerHTML = `<div class="empty">Memuat...</div>`;
+
+      try {
+        const encodedPath = dirPath
+          ? dirPath.split("/").filter(Boolean).map(encodeURIComponent).join("/")
+          : "";
+        const apiUrl = `https://api.github.com/repos/${encodeURIComponent(owner)}/${encodeURIComponent(repo)}/contents/${encodedPath}?ref=${encodeURIComponent(defaultBranch)}`;
+        const items = await ghFetch(apiUrl);
+        if (!Array.isArray(items)) {
+          throw new Error("Path bukan folder.");
+        }
+
+        currentPath = dirPath;
+        curPathEl.textContent = "/" + currentPath;
+
+        items.sort((a, b) => {
+          if (a.type === b.type) return a.name.localeCompare(b.name);
+          return a.type === "dir" ? -1 : 1;
+        });
+
+        listEl.innerHTML = "";
+        if (!items.length) {
+          listEl.innerHTML = `<div class="empty">Folder kosong.</div>`;
+        }
+
+        items.forEach((item) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "tree-item" + (item.path === selectedFilePath ? " active" : "");
+          const icon = item.type === "dir" ? "📁" : "📄";
+          const sizeTxt = item.type === "file" ? `${Math.max(1, Math.round((item.size || 0) / 1024))} KB` : "DIR";
+          btn.innerHTML = `<span>${icon} ${item.name}</span><span class="tree-size">${sizeTxt}</span>`;
+          btn.onclick = () => {
+            if (item.type === "dir") loadDirectory(item.path);
+            else openFile(item);
+          };
+          listEl.appendChild(btn);
+        });
+
+        setStatus(`Terhubung ke ${owner}/${repo} (${items.length} item)`, "ok");
+      } catch (err) {
+        listEl.innerHTML = `<div class="empty">Gagal memuat folder.</div>`;
+        setStatus(`Error: ${err.message}`, "err");
+      }
+    }
+
+    async function openFile(item) {
+      const owner = ownerEl.value.trim();
+      const repo = repoEl.value.trim();
+      selectedFilePath = item.path;
+      titleEl.textContent = item.path;
+      ghLinkEl.href = item.html_url || `https://github.com/${owner}/${repo}/blob/${defaultBranch}/${item.path}`;
+      codeEl.textContent = "Memuat isi file...";
+
+      document.querySelectorAll(".tree-item").forEach((el) => {
+        el.classList.toggle("active", el.textContent.includes(item.name));
+      });
+
+      try {
+        const fileData = await ghFetch(item.url);
+        if (fileData.encoding === "base64" && typeof fileData.content === "string") {
+          const binary = atob(fileData.content.replace(/\n/g, ""));
+          const bytes = new Uint8Array(binary.length);
+          for (let i = 0; i < binary.length; i++) bytes[i] = binary.charCodeAt(i);
+          codeEl.textContent = new TextDecoder("utf-8").decode(bytes);
+        } else if (fileData.download_url) {
+          const rawRes = await fetch(fileData.download_url);
+          codeEl.textContent = await rawRes.text();
+        } else {
+          codeEl.textContent = "// Konten tidak bisa ditampilkan langsung.";
+        }
+        setStatus(`Menampilkan ${item.path}`, "ok");
+      } catch (err) {
+        codeEl.textContent = `// Gagal membaca file: ${err.message}`;
+        setStatus(`Error: ${err.message}`, "err");
+      }
+    }
+
+    document.getElementById("btn-load").addEventListener("click", async () => {
+      try {
+        setStatus("Menghubungkan ke GitHub API...");
+        const ok = await loadRepoMeta();
+        if (ok) await loadDirectory(currentPath);
+      } catch (err) {
+        setStatus(`Error: ${err.message}`, "err");
+      }
+    });
+
+    document.getElementById("btn-up").addEventListener("click", () => {
+      if (!currentPath) return;
+      const parts = currentPath.split("/").filter(Boolean);
+      parts.pop();
+      loadDirectory(parts.join("/"));
+    });
+
+    document.getElementById("btn-save-token").addEventListener("click", () => {
+      const tok = tokenEl.value.trim();
+      if (!tok) return;
+      localStorage.setItem(TOKEN_KEY, tok);
+      setStatus("Token disimpan di localStorage browser.", "ok");
+    });
+
+    document.getElementById("btn-clear-token").addEventListener("click", () => {
+      tokenEl.value = "";
+      localStorage.removeItem(TOKEN_KEY);
+      setStatus("Token dihapus.", "ok");
+    });
+
+    document.getElementById("btn-copy").addEventListener("click", async () => {
+      try {
+        await navigator.clipboard.writeText(codeEl.textContent);
+        setStatus("Isi file disalin ke clipboard.", "ok");
+      } catch (_) {
+        setStatus("Gagal menyalin ke clipboard.", "err");
+      }
+    });
+
+    initSaved();
+  </script>
+</body>
+</html>
