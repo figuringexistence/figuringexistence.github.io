@@ -1,0 +1,805 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Yos DM's — Chat & Messaging</title>
+  <style>
+    :root {
+      --bg-main: #061326;
+      --bg-panel: #0b1b33;
+      --bg-input: #1b2c44;
+      --border: rgba(148, 163, 184, 0.22);
+      --green: #22c55e;
+      --green-hover: #16a34a;
+      --accent: #38bdf8;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+      background: var(--bg-main);
+      color: var(--text);
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    /* ==================== AUTH VIEW ==================== */
+    #auth-view {
+      height: 100vh;
+      overflow-y: auto;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 24px 16px;
+      background: radial-gradient(circle at top, #0d2342, var(--bg-main) 70%);
+    }
+    #auth-view.hidden { display: none; }
+
+    .auth-box {
+      width: 100%;
+      max-width: 440px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .auth-title {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: 0.4px;
+      text-align: center;
+    }
+
+    .auth-subtitle {
+      font-size: 13.5px;
+      color: #cbd5e1;
+      text-align: center;
+      margin-top: -6px;
+      margin-bottom: 4px;
+    }
+
+    .mode-switch {
+      width: 100%;
+      background: #1b2738;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 5px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 6px;
+    }
+
+    .mode-btn {
+      border: none;
+      border-radius: 8px;
+      padding: 10px 12px;
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+      background: transparent;
+      color: #cbd5e1;
+      transition: background 0.15s, color 0.15s;
+    }
+
+    .mode-btn.active {
+      background: var(--green);
+      color: #052e16;
+    }
+
+    .auth-form {
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .field-group {
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .field-group.hidden { display: none; }
+
+    .field-label {
+      font-size: 13px;
+      font-weight: 600;
+      color: #e2e8f0;
+    }
+
+    .field-input {
+      width: 100%;
+      background: var(--bg-input);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 14px;
+      color: var(--text);
+      outline: none;
+    }
+    .field-input::placeholder { color: #8da0b8; }
+    .field-input:focus { border-color: var(--green); }
+
+    .field-hint {
+      font-size: 11.5px;
+      color: var(--muted);
+    }
+
+    .submit-btn {
+      width: 100%;
+      background: var(--green);
+      color: #052e16;
+      border: none;
+      border-radius: 10px;
+      padding: 13px;
+      font-size: 15px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+    .submit-btn:hover { background: var(--green-hover); color: #fff; }
+
+    #auth-msg {
+      min-height: 18px;
+      font-size: 12.5px;
+      text-align: center;
+      color: #f87171;
+    }
+
+    .storage-badge {
+      font-size: 11px;
+      color: var(--muted);
+      background: rgba(255, 255, 255, 0.05);
+      border: 1px solid var(--border);
+      padding: 4px 10px;
+      border-radius: 999px;
+    }
+
+    /* ==================== CHAT VIEW ==================== */
+    #chat-view {
+      height: 100vh;
+      display: none;
+      grid-template-columns: 270px 1fr;
+    }
+    #chat-view.active { display: grid; }
+
+    .sidebar {
+      background: var(--bg-panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+
+    .me-bar {
+      padding: 12px 14px;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+    }
+
+    .me-info {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      min-width: 0;
+    }
+
+    .avatar {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: rgba(34, 197, 94, 0.2);
+      border: 1px solid rgba(34, 197, 94, 0.5);
+      color: #86efac;
+      font-weight: 800;
+      font-size: 13px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .me-name {
+      font-size: 13.5px;
+      font-weight: 700;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .me-status {
+      font-size: 11px;
+      color: #4ade80;
+    }
+
+    .logout-btn {
+      background: rgba(239, 68, 68, 0.16);
+      color: #fca5a5;
+      border: 1px solid rgba(239, 68, 68, 0.35);
+      border-radius: 7px;
+      padding: 5px 9px;
+      font-size: 11.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .logout-btn:hover { background: #ef4444; color: #fff; }
+
+    .section-label {
+      padding: 10px 14px 6px;
+      font-size: 11px;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+    }
+
+    .user-list {
+      flex: 1;
+      overflow-y: auto;
+      padding: 0 8px 10px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .room-item {
+      width: 100%;
+      background: transparent;
+      border: 1px solid transparent;
+      color: var(--text);
+      padding: 9px 10px;
+      border-radius: 9px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      font-size: 13px;
+      cursor: pointer;
+      text-align: left;
+    }
+    .room-item:hover { background: rgba(255, 255, 255, 0.06); }
+    .room-item.active {
+      background: rgba(34, 197, 94, 0.15);
+      border-color: rgba(34, 197, 94, 0.45);
+      font-weight: 700;
+    }
+
+    .dot-online {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #4ade80;
+      flex-shrink: 0;
+    }
+
+    .chat-main {
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+      background: var(--bg-main);
+    }
+
+    .chat-header {
+      padding: 12px 16px;
+      border-bottom: 1px solid var(--border);
+      background: var(--bg-panel);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .chat-target { font-size: 15px; font-weight: 700; }
+    .chat-meta { font-size: 11.5px; color: var(--muted); }
+
+    .messages {
+      flex: 1;
+      overflow-y: auto;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .msg {
+      max-width: 78%;
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 9px 12px;
+      align-self: flex-start;
+    }
+
+    .msg.mine {
+      align-self: flex-end;
+      background: rgba(34, 197, 94, 0.18);
+      border-color: rgba(34, 197, 94, 0.45);
+    }
+
+    .msg-head {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 4px;
+      font-size: 11.5px;
+    }
+
+    .msg-author { font-weight: 700; color: var(--accent); }
+    .msg.mine .msg-author { color: #86efac; }
+    .msg-time { color: var(--muted); font-size: 10.5px; }
+    .msg-body { font-size: 13.5px; line-height: 1.45; word-break: break-word; white-space: pre-wrap; }
+
+    .composer {
+      padding: 10px 14px;
+      border-top: 1px solid var(--border);
+      background: var(--bg-panel);
+      display: flex;
+      gap: 8px;
+    }
+
+    .composer input {
+      flex: 1;
+      background: var(--bg-input);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 10px 13px;
+      color: var(--text);
+      font-size: 13.5px;
+      outline: none;
+    }
+    .composer input:focus { border-color: var(--green); }
+
+    .send-btn {
+      background: var(--green);
+      color: #052e16;
+      border: none;
+      border-radius: 10px;
+      padding: 0 16px;
+      font-weight: 800;
+      font-size: 13px;
+      cursor: pointer;
+    }
+    .send-btn:hover { background: var(--green-hover); color: #fff; }
+
+    @media (max-width: 680px) {
+      #chat-view.active { grid-template-columns: 1fr; grid-template-rows: 170px 1fr; }
+      .sidebar { border-right: none; border-bottom: 1px solid var(--border); }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Layar Sign Up / Log In -->
+  <section id="auth-view">
+    <div class="auth-box">
+      <h1 class="auth-title">Yos DM's</h1>
+      <p class="auth-subtitle">Log in or create an account to start messaging.</p>
+
+      <div class="mode-switch">
+        <button type="button" class="mode-btn" id="tab-login">Log In</button>
+        <button type="button" class="mode-btn active" id="tab-signup">Sign Up</button>
+      </div>
+
+      <form class="auth-form" id="auth-form">
+        <div class="field-group">
+          <label class="field-label" for="auth-user">Username</label>
+          <input type="text" id="auth-user" class="field-input" placeholder="Pick a username" autocomplete="username" required />
+          <span class="field-hint" id="user-hint">Letters, numbers, underscores. Must be unique.</span>
+        </div>
+
+        <div class="field-group">
+          <label class="field-label" for="auth-pass">Password</label>
+          <input type="password" id="auth-pass" class="field-input" placeholder="Choose a password" autocomplete="new-password" required />
+        </div>
+
+        <div class="field-group" id="confirm-group">
+          <label class="field-label" for="auth-confirm">Confirm password</label>
+          <input type="password" id="auth-confirm" class="field-input" placeholder="Retype your password" autocomplete="new-password" required />
+        </div>
+
+        <button type="submit" class="submit-btn" id="auth-submit">Sign Up</button>
+        <div id="auth-msg"></div>
+      </form>
+
+      <div class="storage-badge" id="storage-badge">Mode: Local Storage</div>
+    </div>
+  </section>
+
+  <!-- Layar Chat Multi-Pengguna & DM -->
+  <section id="chat-view">
+    <aside class="sidebar">
+      <div class="me-bar">
+        <div class="me-info">
+          <div class="avatar" id="me-avatar">Y</div>
+          <div style="min-width:0;">
+            <div class="me-name" id="me-name">user</div>
+            <div class="me-status">● Online</div>
+          </div>
+        </div>
+        <button type="button" class="logout-btn" id="btn-logout">Log Out</button>
+      </div>
+
+      <div class="section-label">Ruang & Pengguna</div>
+      <div class="user-list" id="room-list"></div>
+    </aside>
+
+    <main class="chat-main">
+      <header class="chat-header">
+        <div>
+          <div class="chat-target" id="chat-target"># general (Chat Semua Pengguna)</div>
+          <div class="chat-meta" id="chat-meta">Kirim pesan ke semua pengguna aktif</div>
+        </div>
+      </header>
+
+      <div class="messages" id="messages"></div>
+
+      <form class="composer" id="msg-form">
+        <input type="text" id="msg-input" placeholder="Tulis pesan..." autocomplete="off" required />
+        <button type="submit" class="send-btn">Kirim</button>
+      </form>
+    </main>
+  </section>
+
+  <script type="module">
+    // Isi databaseURL jika ingin chat real-time lintas perangkat via Firebase Realtime Database.
+    // Kosongkan agar otomatis berjalan di penyimpanan lokal browser.
+    const FIREBASE_DB_URL = "";
+
+    const USERS_KEY = "yos_dm_users_v1";
+    const SESSION_KEY = "yos_dm_session_v1";
+    const MSGS_KEY = "yos_dm_messages_v1";
+
+    let mode = "signup"; // "login" | "signup"
+    let currentUser = null;
+    let activeTarget = "room:general"; // "room:general" atau "dm:username"
+    let knownUsers = [];
+    let allMessages = [];
+    let fbDb = null;
+    let bc = null;
+
+    try {
+      bc = new BroadcastChannel("yos_dm_channel_v1");
+      bc.onmessage = () => {
+        loadLocalState();
+        renderUserList();
+        renderMessages();
+      };
+    } catch (_) {}
+
+    const storageBadge = document.getElementById("storage-badge");
+    const tabLogin = document.getElementById("tab-login");
+    const tabSignup = document.getElementById("tab-signup");
+    const confirmGroup = document.getElementById("confirm-group");
+    const authConfirm = document.getElementById("auth-confirm");
+    const authPass = document.getElementById("auth-pass");
+    const authUser = document.getElementById("auth-user");
+    const authSubmit = document.getElementById("auth-submit");
+    const authMsg = document.getElementById("auth-msg");
+    const userHint = document.getElementById("user-hint");
+
+    function safeGet(key, fallback) {
+      try {
+        const raw = localStorage.getItem(key);
+        return raw ? JSON.parse(raw) : fallback;
+      } catch (_) {
+        return fallback;
+      }
+    }
+
+    function safeSet(key, val) {
+      try {
+        localStorage.setItem(key, JSON.stringify(val));
+      } catch (_) {}
+    }
+
+    function loadLocalState() {
+      knownUsers = safeGet(USERS_KEY, []);
+      allMessages = safeGet(MSGS_KEY, [
+        {
+          id: "welcome-1",
+          sender: "system",
+          to: "room:general",
+          text: "Selamat datang di Yos DM's! Pilih # general untuk chat ramai atau pilih nama pengguna untuk DM.",
+          ts: Date.now()
+        }
+      ]);
+    }
+
+    async function initFirebaseIfConfigured() {
+      if (!FIREBASE_DB_URL) return;
+      try {
+        const { initializeApp } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js");
+        const { getDatabase, ref, set, get, push, onValue } = await import("https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js");
+
+        const app = initializeApp({ databaseURL: FIREBASE_DB_URL });
+        const db = getDatabase(app);
+        fbDb = { db, ref, set, get, push, onValue };
+        storageBadge.textContent = "Mode: Firebase Realtime (Multi-Device)";
+
+        onValue(ref(db, "yos_dm/users"), (snap) => {
+          const val = snap.val() || {};
+          knownUsers = Object.values(val);
+          renderUserList();
+          updateHeaderMeta();
+        });
+
+        onValue(ref(db, "yos_dm/messages"), (snap) => {
+          const val = snap.val() || {};
+          allMessages = Object.values(val).sort((a, b) => (a.ts || 0) - (b.ts || 0));
+          renderMessages();
+        });
+      } catch (err) {
+        console.warn("Fallback ke Local Storage:", err);
+      }
+    }
+
+    async function hashPassword(plain) {
+      try {
+        const buf = new TextEncoder().encode(plain);
+        const digest = await crypto.subtle.digest("SHA-256", buf);
+        return Array.from(new Uint8Array(digest)).map((b) => b.toString(16).padStart(2, "0")).join("");
+      } catch (_) {
+        return btoa(unescape(encodeURIComponent(plain)));
+      }
+    }
+
+    function setAuthMode(nextMode) {
+      mode = nextMode;
+      authMsg.textContent = "";
+      if (nextMode === "signup") {
+        tabSignup.classList.add("active");
+        tabLogin.classList.remove("active");
+        confirmGroup.classList.remove("hidden");
+        authConfirm.required = true;
+        authPass.placeholder = "Choose a password";
+        authPass.autocomplete = "new-password";
+        userHint.textContent = "Letters, numbers, underscores. Must be unique.";
+        authSubmit.textContent = "Sign Up";
+      } else {
+        tabLogin.classList.add("active");
+        tabSignup.classList.remove("active");
+        confirmGroup.classList.add("hidden");
+        authConfirm.required = false;
+        authConfirm.value = "";
+        authPass.placeholder = "Enter your password";
+        authPass.autocomplete = "current-password";
+        userHint.textContent = "Enter your registered username.";
+        authSubmit.textContent = "Log In";
+      }
+    }
+
+    tabLogin.onclick = () => setAuthMode("login");
+    tabSignup.onclick = () => setAuthMode("signup");
+
+    document.getElementById("auth-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      authMsg.textContent = "";
+
+      const username = authUser.value.trim();
+      const password = authPass.value;
+      const confirm = authConfirm.value;
+
+      if (!/^[a-zA-Z0-9_]{3,20}$/.test(username)) {
+        authMsg.textContent = "Username 3-20 karakter: huruf, angka, atau underscore (_).";
+        return;
+      }
+
+      if (password.length < 3) {
+        authMsg.textContent = "Password minimal 3 karakter.";
+        return;
+      }
+
+      const passHash = await hashPassword(password);
+      const lowerName = username.toLowerCase();
+
+      if (fbDb) {
+        const userRef = fbDb.ref(fbDb.db, `yos_dm/users/${lowerName}`);
+        const snap = await fbDb.get(userRef);
+        const existing = snap.val();
+
+        if (mode === "signup") {
+          if (existing) {
+            authMsg.textContent = "Username sudah dipakai. Pilih username lain.";
+            return;
+          }
+          if (password !== confirm) {
+            authMsg.textContent = "Konfirmasi password tidak cocok.";
+            return;
+          }
+          const newUser = { username, lowerName, passHash, onlineAt: Date.now() };
+          await fbDb.set(userRef, newUser);
+          enterChat(newUser);
+        } else {
+          if (!existing || existing.passHash !== passHash) {
+            authMsg.textContent = "Username atau password salah.";
+            return;
+          }
+          const updated = { ...existing, onlineAt: Date.now() };
+          await fbDb.set(userRef, updated);
+          enterChat(updated);
+        }
+        return;
+      }
+
+      // Mode Local Storage
+      loadLocalState();
+      const existing = knownUsers.find((u) => u.lowerName === lowerName);
+
+      if (mode === "signup") {
+        if (existing) {
+          authMsg.textContent = "Username sudah dipakai. Pilih username lain.";
+          return;
+        }
+        if (password !== confirm) {
+          authMsg.textContent = "Konfirmasi password tidak cocok.";
+          return;
+        }
+        const newUser = { username, lowerName, passHash, onlineAt: Date.now() };
+        knownUsers.push(newUser);
+        safeSet(USERS_KEY, knownUsers);
+        bc?.postMessage({ type: "sync" });
+        enterChat(newUser);
+      } else {
+        if (!existing || existing.passHash !== passHash) {
+          authMsg.textContent = "Username atau password salah.";
+          return;
+        }
+        existing.onlineAt = Date.now();
+        safeSet(USERS_KEY, knownUsers);
+        bc?.postMessage({ type: "sync" });
+        enterChat(existing);
+      }
+    });
+
+    function enterChat(user) {
+      currentUser = user;
+      safeSet(SESSION_KEY, { username: user.username, lowerName: user.lowerName });
+      authPass.value = "";
+      authConfirm.value = "";
+
+      document.getElementById("me-name").textContent = user.username;
+      document.getElementById("me-avatar").textContent = user.username.slice(0, 2).toUpperCase();
+
+      document.getElementById("auth-view").classList.add("hidden");
+      document.getElementById("chat-view").classList.add("active");
+
+      renderUserList();
+      updateHeaderMeta();
+      renderMessages();
+    }
+
+    document.getElementById("btn-logout").onclick = () => {
+      currentUser = null;
+      try { sessionStorage.removeItem(SESSION_KEY); } catch (_) {}
+      document.getElementById("chat-view").classList.remove("active");
+      document.getElementById("auth-view").classList.remove("hidden");
+      setAuthMode("login");
+    };
+
+    function getDmKey(a, b) {
+      return "dm:" + [a.toLowerCase(), b.toLowerCase()].sort().join("__");
+    }
+
+    function renderUserList() {
+      const listEl = document.getElementById("room-list");
+      listEl.innerHTML = "";
+
+      const generalBtn = document.createElement("button");
+      generalBtn.type = "button";
+      generalBtn.className = "room-item" + (activeTarget === "room:general" ? " active" : "");
+      generalBtn.innerHTML = `<span># general (Semua)</span><span class="dot-online"></span>`;
+      generalBtn.onclick = () => {
+        activeTarget = "room:general";
+        renderUserList();
+        updateHeaderMeta();
+        renderMessages();
+      };
+      listEl.appendChild(generalBtn);
+
+      const others = knownUsers.filter((u) => currentUser && u.lowerName !== currentUser.lowerName);
+      others.forEach((u) => {
+        const key = getDmKey(currentUser.lowerName, u.lowerName);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "room-item" + (activeTarget === key ? " active" : "");
+        btn.innerHTML = `<span>@${u.username}</span><span class="dot-online"></span>`;
+        btn.onclick = () => {
+          activeTarget = key;
+          renderUserList();
+          updateHeaderMeta();
+          renderMessages();
+        };
+        listEl.appendChild(btn);
+      });
+    }
+
+    function updateHeaderMeta() {
+      const targetEl = document.getElementById("chat-target");
+      const metaEl = document.getElementById("chat-meta");
+      const totalUsers = Math.max(1, knownUsers.length);
+
+      if (activeTarget === "room:general") {
+        targetEl.textContent = "# general (Chat Semua Pengguna)";
+        metaEl.textContent = `${totalUsers} pengguna terdaftar di Yos DM's`;
+      } else {
+        const parts = activeTarget.replace("dm:", "").split("__");
+        const peer = parts.find((p) => p !== currentUser?.lowerName) || "user";
+        targetEl.textContent = `DM @${peer}`;
+        metaEl.textContent = `Pesan langsung antara @${currentUser?.username} dan @${peer}`;
+      }
+    }
+
+    function renderMessages() {
+      const box = document.getElementById("messages");
+      box.innerHTML = "";
+
+      const filtered = allMessages.filter((m) => m.to === activeTarget);
+      filtered.forEach((m) => {
+        const isMine = currentUser && m.sender?.toLowerCase() === currentUser.lowerName;
+        const item = document.createElement("div");
+        item.className = "msg" + (isMine ? " mine" : "");
+
+        const timeStr = m.ts
+          ? new Date(m.ts).toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })
+          : "";
+
+        item.innerHTML = `
+          <div class="msg-head">
+            <span class="msg-author">${m.sender}</span>
+            <span class="msg-time">${timeStr}</span>
+          </div>
+          <div class="msg-body"></div>
+        `;
+        item.querySelector(".msg-body").textContent = m.text;
+        box.appendChild(item);
+      });
+
+      box.scrollTop = box.scrollHeight;
+    }
+
+    document.getElementById("msg-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      if (!currentUser) return;
+
+      const input = document.getElementById("msg-input");
+      const text = input.value.trim();
+      if (!text) return;
+
+      const payload = {
+        id: "msg_" + Date.now() + "_" + Math.random().toString(36).slice(2, 7),
+        sender: currentUser.username,
+        to: activeTarget,
+        text,
+        ts: Date.now()
+      };
+
+      input.value = "";
+
+      if (fbDb) {
+        const msgListRef = fbDb.ref(fbDb.db, "yos_dm/messages");
+        const newRef = fbDb.push(msgListRef);
+        await fbDb.set(newRef, payload);
+        return;
+      }
+
+      loadLocalState();
+      allMessages.push(payload);
+      safeSet(MSGS_KEY, allMessages.slice(-300));
+      bc?.postMessage({ type: "sync" });
+      renderMessages();
+    });
+
+    loadLocalState();
+    setAuthMode("signup");
+    initFirebaseIfConfigured();
+  </script>
+</body>
+</html>
