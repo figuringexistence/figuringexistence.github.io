@@ -22,13 +22,14 @@
       padding: 8px 12px 0;
       font-family: -apple-system, BlinkMacSystemFont, "SF Pro Text", "Segoe UI", sans-serif;
       overflow: hidden;
+      pointer-events: none;
     }
 
     /* Kontainer Dock Mengambang di Atas */
     .mac-dock {
       height: 54px;
       max-width: calc(100vw - 24px);
-      background: rgba(15, 23, 42, 0.52);
+      background: rgba(15, 23, 42, 0.56);
       backdrop-filter: blur(24px) saturate(180%);
       -webkit-backdrop-filter: blur(24px) saturate(180%);
       border: 1px solid rgba(255, 255, 255, 0.28);
@@ -38,6 +39,7 @@
       display: flex;
       align-items: center;
       gap: 6px;
+      pointer-events: auto;
       transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
     }
 
@@ -55,6 +57,7 @@
       right: 0;
       height: 10px;
       z-index: 9999;
+      pointer-events: auto;
     }
 
     /* Tombol Ikon Dock */
@@ -292,7 +295,7 @@
       sendToParent({ type: "yos:dock-visibility", visible });
     }
 
-    function scheduleHide(delay = 1400) {
+    function scheduleHide(delay = 700) {
       clearTimeout(hideTimer);
       if (!autoHideEnabled) return;
       hideTimer = setTimeout(() => {
@@ -313,7 +316,8 @@
       if (!autoHideEnabled) {
         revealDock();
       } else {
-        scheduleHide(1200);
+        isHovered = false;
+        scheduleHide(700);
       }
     }
 
@@ -323,19 +327,24 @@
       syncAutoHideMode();
     };
 
-    hoverZone.addEventListener("mouseenter", () => {
+    hoverZone.addEventListener("pointerenter", () => {
       isHovered = true;
       revealDock();
     });
 
-    dockEl.addEventListener("mouseenter", () => {
+    dockEl.addEventListener("pointerenter", () => {
       isHovered = true;
       revealDock();
     });
 
-    dockEl.addEventListener("mouseleave", () => {
+    dockEl.addEventListener("pointerleave", () => {
       isHovered = false;
-      scheduleHide(900);
+      scheduleHide(500);
+    });
+
+    document.addEventListener("pointerleave", () => {
+      isHovered = false;
+      scheduleHide(500);
     });
 
     document.getElementById("start-btn").onclick = () => {
@@ -373,7 +382,7 @@
         renderDockApps(data.apps || [], data.windows || []);
       } else if (data.type === "yos:reveal-dock") {
         revealDock();
-        if (!isHovered) scheduleHide(2000);
+        if (!isHovered) scheduleHide(1500);
       }
     });
 
