@@ -84,4 +84,5 @@ jobs:
           git config user.email "github-actions[bot]@users.noreply.github.com"
           git add yos/apps.json
           git commit -m "chore(yos): auto-sync Tools into apps.json"
+          git pull --rebase origin main
           git push
