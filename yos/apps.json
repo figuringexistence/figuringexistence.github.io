@@ -71,4 +71,13 @@
     "width": 860,
     "height": 560
   }
+  {
+  "id": "rat-exe",
+  "name": "rat.exe",
+  "icon": "🐀",
+  "url": "Tools/win32-runner.html?run=../programs/rat.exe",
+  "folder": "C:\\yos\\programs\\",
+  "width": 880,
+  "height": 600
+}
 ]
