@@ -43,9 +43,10 @@ jobs:
               .replace(/^\.?\//, "")
               .split("?")[0];
 
-          const isToolsUrl = (v) => {
+          // Hanya file di folder Tools/ (bukan programs/ atau URL eksternal) yang disinkronkan dengan yos/Tools/
+          const isDirectToolsFile = (v) => {
             const clean = normRelPath(v).toLowerCase();
-            if (/^https?:\/\//i.test(clean)) return false;
+            if (!clean || /^https?:\/\//i.test(clean)) return false;
             return clean.startsWith("tools/");
           };
 
@@ -55,28 +56,27 @@ jobs:
             return clean.slice("tools/".length);
           };
 
-          // Map file di Tools/ -> entri lama yang masih ada di apps.json
           const existingByFile = new Map();
           for (const item of originalList) {
             const target = item.url || item.path || "";
-            if (!isToolsUrl(target)) continue;
+            if (!isDirectToolsFile(target)) continue;
             const key = getToolFileKey(target);
             if (key && !existingByFile.has(key)) {
               existingByFile.set(key, item);
             }
           }
 
-          // Simpan item non-Tools/ (seperti home/index.html, programs/..., atau URL eksternal)
-          const nonToolItems = originalList.filter((item) => {
+          // Pertahankan semua item non-Tools/ (termasuk programs/rat.exe, home/index.html, dll.)
+          const preservedItems = originalList.filter((item) => {
             const target = item.url || item.path || "";
-            return !isToolsUrl(target);
+            return !isDirectToolsFile(target);
           });
 
           const usedIds = new Set(
-            nonToolItems.map((item) => String(item.id || "").trim().toLowerCase()).filter(Boolean)
+            preservedItems.map((item) => String(item.id || "").trim().toLowerCase()).filter(Boolean)
           );
           const usedNames = new Set(
-            nonToolItems.map((item) => String(item.name || "").trim().toLowerCase()).filter(Boolean)
+            preservedItems.map((item) => String(item.name || "").trim().toLowerCase()).filter(Boolean)
           );
 
           const toPascalExe = (base) => {
@@ -153,9 +153,9 @@ jobs:
             }
           }
 
-          const prevToolCount = originalList.length - nonToolItems.length;
+          const prevToolCount = originalList.length - preservedItems.length;
           const removed = Math.max(0, prevToolCount - syncedToolItems.length);
-          const nextList = [...nonToolItems, ...syncedToolItems];
+          const nextList = [...preservedItems, ...syncedToolItems];
 
           const prevSerialized = JSON.stringify(raw, null, 2) + "\n";
           const out = isObj ? { ...raw, apps: nextList } : nextList;
