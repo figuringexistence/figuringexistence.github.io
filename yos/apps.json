@@ -88,5 +88,14 @@
     "folder": "C:\\yos\\Tools\\",
     "width": 860,
     "height": 560
+  },
+  {
+    "id": "vus-hub-builder",
+    "name": "VusHubBuilder.exe",
+    "icon": "🛠️",
+    "url": "Tools/vus-hub-builder.html",
+    "folder": "C:\\yos\\Tools\\",
+    "width": 860,
+    "height": 560
   }
 ]
