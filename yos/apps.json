@@ -103,5 +103,12 @@
     "title": "yos-dm",
     "path": "Tools/yos-dm.html",
     "folder": "C:\\yos\\programs\\"
+  },
+  {
+    "id": "github-tool",
+    "name": "github-tool.exe",
+    "title": "github-tool",
+    "path": "Tools/github-tool.html",
+    "folder": "C:\\yos\\programs\\"
   }
 ]
