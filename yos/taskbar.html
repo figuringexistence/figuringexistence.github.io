@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>yos macOS Dock</title>
+  <title>yos Taskbar</title>
   <style>
     * {
       box-sizing: border-box;
@@ -24,20 +24,37 @@
       overflow: hidden;
     }
 
-    /* Kontainer Dock Mengambang ala macOS */
+    /* Kontainer Dock Mengambang */
     .mac-dock {
       height: 54px;
       max-width: 100%;
-      background: rgba(255, 255, 255, 0.24);
+      background: rgba(15, 23, 42, 0.52);
       backdrop-filter: blur(24px) saturate(180%);
       -webkit-backdrop-filter: blur(24px) saturate(180%);
-      border: 1px solid rgba(255, 255, 255, 0.38);
+      border: 1px solid rgba(255, 255, 255, 0.28);
       border-radius: 18px;
-      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.45);
+      box-shadow: 0 12px 32px rgba(0, 0, 0, 0.35), inset 0 1px 0 rgba(255, 255, 255, 0.35);
       padding: 0 10px;
       display: flex;
       align-items: center;
       gap: 6px;
+      transition: transform 0.26s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.2s ease;
+    }
+
+    /* Mode Auto-Hide */
+    body.dock-hidden .mac-dock {
+      transform: translateY(76px);
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    #bottom-hover-zone {
+      position: fixed;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      height: 10px;
+      z-index: 9999;
     }
 
     /* Tombol Ikon Dock */
@@ -67,13 +84,12 @@
       transform: translateY(-2px) scale(1.04);
     }
 
-    /* Tombol Finder / Start Menu */
     .finder-btn {
       background: linear-gradient(145deg, #38bdf8, #0284c7);
       box-shadow: 0 3px 10px rgba(2, 132, 199, 0.4);
     }
 
-    /* Titik Indikator Aplikasi Aktif di Bawah Ikon (Ciri Khas macOS) */
+    /* Indikator Aplikasi Terbuka / Fokus */
     .dock-item.open::after {
       content: "";
       position: absolute;
@@ -91,16 +107,14 @@
       box-shadow: 0 0 6px rgba(255, 255, 255, 0.9);
     }
 
-    /* Garis Pemisah Vertikal Dock */
     .dock-divider {
       width: 1px;
       height: 30px;
-      background: rgba(255, 255, 255, 0.32);
+      background: rgba(255, 255, 255, 0.3);
       margin: 0 3px;
       flex-shrink: 0;
     }
 
-    /* Daftar Aplikasi */
     #dock-apps {
       display: flex;
       align-items: center;
@@ -112,12 +126,12 @@
     }
     #dock-apps::-webkit-scrollbar { display: none; }
 
-    /* Control Center / System Tray Perangkat */
+    /* System Tray: Koneksi, Baterai, Jam & Tanggal */
     .dock-tray {
       display: flex;
       align-items: center;
       gap: 8px;
-      padding: 0 6px;
+      padding: 0 4px 0 6px;
       color: #ffffff;
       text-shadow: 0 1px 2px rgba(0, 0, 0, 0.45);
       flex-shrink: 0;
@@ -127,7 +141,7 @@
       display: flex;
       align-items: center;
       gap: 7px;
-      background: rgba(15, 23, 42, 0.28);
+      background: rgba(15, 23, 42, 0.32);
       border: 1px solid rgba(255, 255, 255, 0.18);
       padding: 5px 9px;
       border-radius: 10px;
@@ -147,7 +161,6 @@
       flex-shrink: 0;
     }
 
-    /* Ikon Baterai Dinamis */
     .battery-shell {
       width: 22px;
       height: 11px;
@@ -177,7 +190,6 @@
     .battery-fill.low { background: #f87171; }
     .battery-fill.charging { background: #38bdf8; }
 
-    /* Jam & Tanggal */
     .clock-group {
       display: flex;
       flex-direction: column;
@@ -186,13 +198,26 @@
       font-variant-numeric: tabular-nums;
       cursor: default;
     }
-    #clock-time {
-      font-size: 12.5px;
-      font-weight: 700;
+    #clock-time { font-size: 12.5px; font-weight: 700; }
+    #clock-date { font-size: 10.5px; opacity: 0.9; }
+
+    .pin-btn {
+      width: 28px;
+      height: 28px;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      background: rgba(255, 255, 255, 0.12);
+      color: #ffffff;
+      font-size: 13px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
     }
-    #clock-date {
-      font-size: 10.5px;
-      opacity: 0.9;
+    .pin-btn.active {
+      background: rgba(56, 189, 248, 0.35);
+      border-color: #38bdf8;
     }
 
     @media (max-width: 640px) {
@@ -207,28 +232,18 @@
 </head>
 <body>
 
-  <div class="mac-dock">
-    <!-- Start / Launchpad -->
-    <button class="dock-item finder-btn" id="start-btn" title="Start / Launchpad (yos)">
-      🚀
-    </button>
+  <div id="bottom-hover-zone"></div>
 
-    <!-- Tombol Ganti Wallpaper Cepat -->
-    <button class="dock-item" id="bg-btn" title="Ganti Wallpaper Desktop">
-      🖼️
-    </button>
+  <div class="mac-dock" id="mac-dock">
+    <button class="dock-item finder-btn" id="start-btn" title="Start / Launchpad (yos)">🚀</button>
+    <button class="dock-item" id="bg-btn" title="Ganti Wallpaper Desktop">🖼️</button>
 
     <div class="dock-divider"></div>
-
-    <!-- Ikon Aplikasi Terpasang & Berjalan -->
     <div id="dock-apps"></div>
-
     <div class="dock-divider"></div>
 
-    <!-- System Tray: Wi-Fi, Baterai, Jam & Tanggal Sesuai Perangkat -->
     <div class="dock-tray">
       <div class="status-pill" id="device-status" title="Status Koneksi & Baterai Perangkat">
-        <!-- Wi-Fi -->
         <div class="tray-unit" id="wifi-unit">
           <svg id="wifi-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
             <path d="M5 12.55a11 11 0 0 1 14.08 0"></path>
@@ -239,7 +254,6 @@
           <span id="wifi-label">Wi-Fi</span>
         </div>
 
-        <!-- Baterai -->
         <div class="tray-unit" id="bat-unit">
           <div class="battery-shell">
             <div class="battery-fill" id="bat-fill"></div>
@@ -248,37 +262,104 @@
         </div>
       </div>
 
-      <!-- Jam & Tanggal Perangkat -->
       <div class="clock-group" id="clock-box">
         <span id="clock-time">00:00</span>
         <span id="clock-date">Min, 29 Nov</span>
       </div>
+
+      <button class="pin-btn" id="autohide-toggle" title="Toggle Auto-Hide">📌</button>
     </div>
   </div>
 
   <script>
     const dockAppsEl = document.getElementById("dock-apps");
+    const dockEl = document.getElementById("mac-dock");
+    const hoverZone = document.getElementById("bottom-hover-zone");
+    const pinBtn = document.getElementById("autohide-toggle");
+
+    let autoHideEnabled = localStorage.getItem("yos_dock_autohide") === "true";
+    let hideTimer = null;
+    let isHovered = false;
+
+    function sendToParent(payload) {
+      window.parent.postMessage(payload, "*");
+    }
+
+    function setDockVisibility(visible) {
+      if (!autoHideEnabled) visible = true;
+      document.body.classList.toggle("dock-hidden", !visible);
+      sendToParent({ type: "yos:dock-visibility", visible });
+    }
+
+    function scheduleHide(delay = 1400) {
+      clearTimeout(hideTimer);
+      if (!autoHideEnabled) return;
+      hideTimer = setTimeout(() => {
+        if (!isHovered) setDockVisibility(false);
+      }, delay);
+    }
+
+    function revealDock() {
+      clearTimeout(hideTimer);
+      setDockVisibility(true);
+    }
+
+    function syncAutoHideMode() {
+      pinBtn.classList.toggle("active", autoHideEnabled);
+      pinBtn.title = autoHideEnabled
+        ? "Auto-Hide: ON (Klik untuk menampilkan permanen)"
+        : "Auto-Hide: OFF (Klik untuk menyembunyikan otomatis)";
+      if (!autoHideEnabled) {
+        revealDock();
+      } else {
+        scheduleHide(1200);
+      }
+    }
+
+    pinBtn.onclick = () => {
+      autoHideEnabled = !autoHideEnabled;
+      localStorage.setItem("yos_dock_autohide", String(autoHideEnabled));
+      syncAutoHideMode();
+    };
+
+    hoverZone.addEventListener("mouseenter", () => {
+      isHovered = true;
+      revealDock();
+    });
+
+    dockEl.addEventListener("mouseenter", () => {
+      isHovered = true;
+      revealDock();
+    });
+
+    dockEl.addEventListener("mouseleave", () => {
+      isHovered = false;
+      scheduleHide(900);
+    });
 
     document.getElementById("start-btn").onclick = () => {
-      window.parent.postMessage({ type: "yos:toggle-start" }, "*");
+      sendToParent({ type: "yos:toggle-start" });
     };
 
     document.getElementById("bg-btn").onclick = () => {
-      window.parent.postMessage({ type: "yos:open-wallpaper" }, "*");
+      sendToParent({ type: "yos:open-wallpaper" });
     };
 
     function renderDockApps(apps, windows) {
       dockAppsEl.innerHTML = "";
-      const winMap = new Map(windows.map((w) => [w.id, w]));
+      const winMap = new Map((windows || []).map((w) => [w.id, w]));
 
-      apps.forEach((app) => {
+      (apps || []).forEach((app) => {
         const state = winMap.get(app.id);
         const btn = document.createElement("button");
-        btn.className = "dock-item" + (state ? " open" : "") + (state?.focused && !state?.minimized ? " focused" : "");
-        btn.title = app.name;
+        btn.className =
+          "dock-item" +
+          (state ? " open" : "") +
+          (state?.focused && !state?.minimized ? " focused" : "");
+        btn.title = String(app.name || "App").replace(/\.exe$/i, "");
         btn.textContent = app.icon || "📦";
         btn.onclick = () => {
-          window.parent.postMessage({ type: "yos:taskbar-app-click", appId: app.id }, "*");
+          sendToParent({ type: "yos:taskbar-app-click", appId: app.id });
         };
         dockAppsEl.appendChild(btn);
       });
@@ -289,10 +370,12 @@
       if (!data || typeof data !== "object") return;
       if (data.type === "yos:sync-state") {
         renderDockApps(data.apps || [], data.windows || []);
+      } else if (data.type === "yos:reveal-dock") {
+        revealDock();
+        if (!isHovered) scheduleHide(2000);
       }
     });
 
-    /* 1. Sinkronisasi Wi-Fi / Koneksi Internet Perangkat */
     function updateNetworkStatus() {
       const wifiLabel = document.getElementById("wifi-label");
       const wifiIcon = document.getElementById("wifi-icon");
@@ -319,7 +402,6 @@
     }
     updateNetworkStatus();
 
-    /* 2. Sinkronisasi Baterai Asli Perangkat */
     async function initBatteryStatus() {
       const batFill = document.getElementById("bat-fill");
       const batText = document.getElementById("bat-text");
@@ -353,7 +435,6 @@
     }
     initBatteryStatus();
 
-    /* 3. Jam & Tanggal Sesuai Waktu Lokal Perangkat */
     function updateClock() {
       const now = new Date();
       document.getElementById("clock-time").textContent = now.toLocaleTimeString(undefined, {
@@ -375,7 +456,11 @@
 
     updateClock();
     setInterval(updateClock, 1000);
-    window.parent.postMessage({ type: "yos:taskbar-ready" }, "*");
+    syncAutoHideMode();
+    sendToParent({ type: "yos:taskbar-ready" });
   </script>
 </body>
 </html>
+```[cite: 6]
+
+Simpan file ini sebagai **`yos/taskbar.html`** dan pastikan di **`yos/index.html`** terdapat `<iframe id="taskbar-frame" src="taskbar.html"></iframe>` agar sinkronisasi ikon aplikasi, Start Menu, dan perubahan tinggi *iframe* saat mode *auto-hide* berjalan mulus[cite: 5, 6].
