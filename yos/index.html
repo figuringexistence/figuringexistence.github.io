@@ -36,7 +36,7 @@
       pointer-events: none;
     }
 
-    /* ================= LOGIN OVERLAY ================= */
+    /* ================= LOGIN / REGISTER / RESET OVERLAY ================= */
     #login-screen {
       position: fixed;
       inset: 0;
@@ -54,8 +54,8 @@
 
     .login-card {
       width: 100%;
-      max-width: 360px;
-      background: rgba(15, 23, 42, 0.82);
+      max-width: 368px;
+      background: rgba(15, 23, 42, 0.85);
       backdrop-filter: blur(18px);
       border: 1px solid rgba(148, 163, 184, 0.25);
       border-radius: 16px;
@@ -72,10 +72,21 @@
       color: #f8fafc;
     }
 
-    .login-card p {
+    .login-card p.auth-sub {
       font-size: 12.5px;
       color: #94a3b8;
       text-align: center;
+      margin-top: -6px;
+    }
+
+    .auth-form {
+      display: none;
+      flex-direction: column;
+      gap: 12px;
+    }
+
+    .auth-form.active {
+      display: flex;
     }
 
     .login-card input {
@@ -94,7 +105,7 @@
       border-color: var(--accent);
     }
 
-    .login-card button {
+    .login-card button.btn-submit {
       background: var(--accent);
       color: #071121;
       border: none;
@@ -105,11 +116,52 @@
       cursor: pointer;
     }
 
+    .login-card button.btn-submit:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .auth-links {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-top: 2px;
+    }
+
+    .auth-links.center {
+      justify-content: center;
+    }
+
+    .auth-link-btn {
+      background: none;
+      border: none;
+      color: #7dd3fc;
+      font-size: 12px;
+      cursor: pointer;
+      padding: 2px 4px;
+    }
+
+    .auth-link-btn:hover {
+      text-decoration: underline;
+      color: #bae6fd;
+    }
+
     #login-error {
-      min-height: 16px;
+      min-height: 18px;
       font-size: 12px;
       color: #f87171;
       text-align: center;
+      line-height: 1.4;
+      user-select: text;
+    }
+
+    #login-error.success {
+      color: #34d399;
+    }
+
+    #login-error.info {
+      color: #38bdf8;
     }
 
     /* ================= DESKTOP AREA ================= */
@@ -517,16 +569,45 @@
 </head>
 <body>
 
-  <!-- LAYAR LOGIN -->
+  <!-- LAYAR LOGIN / REGISTER / HINT RESET (FIREBASE) -->
   <div id="login-screen">
-    <form class="login-card" id="login-form">
+    <div class="login-card">
       <h1>yos</h1>
-      <p>Masuk ke desktop yos</p>
-      <input type="text" id="login-user" placeholder="Username" autocomplete="username" required />
-      <input type="password" id="login-pass" placeholder="Password" autocomplete="current-password" required />
+      <p class="auth-sub" id="auth-sub">Masuk ke desktop yos</p>
+
+      <!-- FORM LOGIN -->
+      <form class="auth-form active" id="login-form">
+        <input type="text" id="login-user" placeholder="Username" autocomplete="username" required />
+        <input type="password" id="login-pass" placeholder="Password" autocomplete="current-password" required />
+        <button type="submit" class="btn-submit" id="btn-login">Masuk</button>
+        <div class="auth-links">
+          <button type="button" class="auth-link-btn" id="to-register-btn">Register Akun</button>
+          <button type="button" class="auth-link-btn" id="to-reset-btn">Lupa Password?</button>
+        </div>
+      </form>
+
+      <!-- FORM REGISTER -->
+      <form class="auth-form" id="register-form">
+        <input type="text" id="reg-user" placeholder="Username baru (tanpa spasi)" pattern="[a-zA-Z0-9_]+" autocomplete="username" required />
+        <input type="password" id="reg-pass" placeholder="Password (min. 6 karakter)" minlength="6" autocomplete="new-password" required />
+        <input type="text" id="reg-hint" placeholder="Hint password (petunjuk saat lupa)" required />
+        <button type="submit" class="btn-submit" id="btn-register">Register</button>
+        <div class="auth-links center">
+          <button type="button" class="auth-link-btn" id="back-login-reg">← Sudah punya akun? Login</button>
+        </div>
+      </form>
+
+      <!-- FORM CEK HINT PASSWORD -->
+      <div class="auth-form" id="reset-form">
+        <input type="text" id="reset-user" placeholder="Masukkan username kamu" autocomplete="username" />
+        <button type="button" class="btn-submit" id="btn-check-hint">Lihat Hint Password</button>
+        <div class="auth-links center">
+          <button type="button" class="auth-link-btn" id="back-login-reset">← Kembali ke Login</button>
+        </div>
+      </div>
+
       <div id="login-error"></div>
-      <button type="submit">Masuk</button>
-    </form>
+    </div>
   </div>
 
   <!-- DESKTOP -->
@@ -541,7 +622,7 @@
     </div>
     <div class="sm-list" id="start-apps"></div>
     <div class="sm-foot">
-      <span id="user-badge">yuditif</span>
+      <span id="user-badge">guest</span>
       <div style="display:flex;gap:6px;">
         <button type="button" onclick="openWallpaperModal()">🖼️ Wallpaper</button>
         <button type="button" id="lock-btn">🔒 Lock</button>
@@ -627,12 +708,6 @@
   <iframe id="taskbar-frame" src="taskbar.html" title="yos Taskbar"></iframe>
 
   <script>
-    const AUTH_CONFIG = {
-      username: "yuditif",
-      password: "yuditif",
-      sessionKey: "yos_auth_ok"
-    };
-
     const BUILTIN_APPS = [
       { id: "file-explorer", name: "FileExplorer.exe", icon: "📁", url: "Tools/file-explorer.html", width: 680, height: 440 },
       { id: "browser", name: "Browser.exe", icon: "🌐", url: "Tools/browser.html", width: 920, height: 580 },
@@ -660,10 +735,14 @@
     ];
 
     const loginScreen = document.getElementById("login-screen");
+    const authSub = document.getElementById("auth-sub");
     const loginForm = document.getElementById("login-form");
+    const registerForm = document.getElementById("register-form");
+    const resetForm = document.getElementById("reset-form");
     const loginUser = document.getElementById("login-user");
     const loginPass = document.getElementById("login-pass");
     const loginError = document.getElementById("login-error");
+    const userBadge = document.getElementById("user-badge");
     const desktop = document.getElementById("desktop");
     const desktopIconsEl = document.getElementById("desktop-icons");
     const startMenu = document.getElementById("start-menu");
@@ -674,6 +753,7 @@
     const toastEl = document.getElementById("toast");
     const taskbarFrame = document.getElementById("taskbar-frame");
 
+    let currentUsername = "guest";
     let registeredApps = [...BUILTIN_APPS];
     let customApps = [];
     let hiddenAppIds = new Set();
@@ -694,39 +774,54 @@
       showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2600);
     }
 
-    function setAuthenticated(ok) {
-      try {
-        if (ok) sessionStorage.setItem(AUTH_CONFIG.sessionKey, "1");
-        else sessionStorage.removeItem(AUTH_CONFIG.sessionKey);
-      } catch (_) {}
-      loginScreen.classList.toggle("hidden", ok);
-      if (!ok) {
-        loginPass.value = "";
-        loginError.textContent = "";
+    function setAuthMessage(text, type = "error") {
+      loginError.textContent = text;
+      loginError.className = type ? type : "";
+    }
+
+    function switchAuthMode(mode) {
+      setAuthMessage("", "");
+      loginForm.classList.remove("active");
+      registerForm.classList.remove("active");
+      resetForm.classList.remove("active");
+
+      if (mode === "login") {
+        authSub.textContent = "Masuk ke desktop yos";
+        loginForm.classList.add("active");
         setTimeout(() => loginUser.focus(), 40);
+      } else if (mode === "register") {
+        authSub.textContent = "Daftar akun multi-user yos";
+        registerForm.classList.add("active");
+        setTimeout(() => document.getElementById("reg-user")?.focus(), 40);
+      } else if (mode === "reset") {
+        authSub.textContent = "Cek hint password akun kamu";
+        resetForm.classList.add("active");
+        setTimeout(() => document.getElementById("reset-user")?.focus(), 40);
       }
     }
 
-    function checkSession() {
-      let authed = false;
-      try { authed = sessionStorage.getItem(AUTH_CONFIG.sessionKey) === "1"; } catch (_) {}
-      setAuthenticated(authed);
-    }
+    document.getElementById("to-register-btn").onclick = () => switchAuthMode("register");
+    document.getElementById("to-reset-btn").onclick = () => switchAuthMode("reset");
+    document.getElementById("back-login-reg").onclick = () => switchAuthMode("login");
+    document.getElementById("back-login-reset").onclick = () => switchAuthMode("login");
 
-    loginForm.addEventListener("submit", (e) => {
-      e.preventDefault();
-      const u = loginUser.value.trim().toLowerCase();
-      const p = loginPass.value;
-      if (u === AUTH_CONFIG.username.toLowerCase() && p === AUTH_CONFIG.password) {
-        setAuthenticated(true);
-      } else {
-        loginError.textContent = "Username atau password salah.";
+    window.__yosSetSessionUI = (isAuthed, username = "guest") => {
+      currentUsername = username || "guest";
+      userBadge.textContent = currentUsername;
+      loginScreen.classList.toggle("hidden", isAuthed);
+      if (!isAuthed) {
+        loginPass.value = "";
+        switchAuthMode("login");
       }
-    });
+    };
 
-    document.getElementById("lock-btn").onclick = () => {
+    document.getElementById("lock-btn").onclick = async () => {
       startMenu.classList.remove("open");
-      setAuthenticated(false);
+      if (window.__yosSignOut) {
+        await window.__yosSignOut();
+      } else {
+        window.__yosSetSessionUI(false, "guest");
+      }
     };
 
     function getAllApps() {
@@ -764,14 +859,12 @@
       const app = getSortedApps().find((a) => a.id === appId);
       if (!app) return;
 
-      // Tutup jendela aplikasi jika sedang terbuka
       if (openWindows.has(appId)) {
         openWindows.get(appId).win.remove();
         openWindows.delete(appId);
         if (activeWindowId === appId) activeWindowId = null;
       }
 
-      // Hapus permanen jika aplikasi buatan user, atau sembunyikan jika dari apps.json/bawaan
       const customIdx = customApps.findIndex((a) => a.id === appId);
       if (customIdx !== -1) {
         customApps.splice(customIdx, 1);
@@ -824,7 +917,6 @@
           launchApp(app);
         });
 
-        // Klik kanan pada ikon aplikasi -> buka menu Hapus / Buka / Rename
         el.addEventListener("contextmenu", (e) => {
           e.preventDefault();
           e.stopPropagation();
@@ -833,7 +925,6 @@
           openIconContextMenuAt(e.clientX, e.clientY, app);
         });
 
-        // Tahan jari (long-press) pada ikon di HP/tablet -> buka menu Hapus
         let iconTouchTimer = null;
         el.addEventListener("touchstart", (e) => {
           if (e.touches.length !== 1) return;
@@ -1282,7 +1373,7 @@
         <div id="term-box" style="height:100%;background:#020617;color:#e2e8f0;font-family:monospace;font-size:12.5px;padding:10px;display:flex;flex-direction:column;overflow-y:auto;user-select:text;">
           <div id="term-out" style="white-space:pre-wrap;line-height:1.5;margin-bottom:8px;">yos Web OS Terminal\nKetik 'help' untuk melihat perintah.\n</div>
           <form id="term-form" style="display:flex;align-items:center;gap:6px;">
-            <span style="color:#38bdf8;">yuditif@yos:~$</span>
+            <span style="color:#38bdf8;">${currentUsername}@yos:~$</span>
             <input id="term-in" type="text" autocomplete="off" autocapitalize="none" style="flex:1;min-width:80px;background:transparent;border:none;outline:none;color:#f8fafc;font-family:monospace;font-size:12.5px;user-select:text;" />
           </form>
         </div>
@@ -1297,7 +1388,7 @@
         e.preventDefault();
         const raw = input.value.trim();
         input.value = "";
-        out.textContent += `\nyuditif@yos:~$ ${raw}\n`;
+        out.textContent += `\n${currentUsername}@yos:~$ ${raw}\n`;
         const [cmd, ...args] = raw.split(" ");
         const c = (cmd || "").toLowerCase();
 
@@ -1306,7 +1397,7 @@
         } else if (c === "ls" || c === "dir") {
           out.textContent += getSortedApps().map((a) => ` - ${a.name}`).join("\n") + "\n";
         } else if (c === "whoami") {
-          out.textContent += "yuditif\n";
+          out.textContent += `${currentUsername}\n`;
         } else if (c === "bg") {
           applyWallpaper(bgIndex + 1);
           out.textContent += `Wallpaper diganti ke: ${WALLPAPERS[bgIndex].name}\n`;
@@ -1480,8 +1571,152 @@
     } catch (_) {}
 
     initWallpaper();
-    checkSession();
     loadExternalApps();
+  </script>
+
+  <!-- FIREBASE AUTH + FIRESTORE MULTI-USER -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-app.js";
+    import {
+      getAuth,
+      signInWithEmailAndPassword,
+      createUserWithEmailAndPassword,
+      updateProfile,
+      onAuthStateChanged,
+      signOut
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-auth.js";
+    import {
+      getFirestore,
+      doc,
+      setDoc,
+      getDoc,
+      serverTimestamp
+    } from "https://www.gstatic.com/firebasejs/10.14.1/firebase-firestore.js";
+
+    const firebaseConfig = {
+      apiKey: "AIzaSyAPxR_E_mG4eQLAS3ulIu7ARnYHQ6gR0Yk",
+      authDomain: "yos-web-os.firebaseapp.com",
+      projectId: "yos-web-os",
+      storageBucket: "yos-web-os.firebasestorage.app",
+      messagingSenderId: "29418665506",
+      appId: "1:29418665506:web:bc066082a94c742d603c7b",
+      measurementId: "G-ENQ7V16MXF"
+    };
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getFirestore(app);
+
+    const toInternalEmail = (username) => `${username.toLowerCase().trim()}@yos.local`;
+
+    function setMsg(text, type = "error") {
+      const el = document.getElementById("login-error");
+      if (!el) return;
+      el.textContent = text;
+      el.className = type ? type : "";
+    }
+
+    // 1. REGISTER USER BARU
+    document.getElementById("register-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const rawUser = document.getElementById("reg-user").value.trim();
+      const userKey = rawUser.toLowerCase();
+      const password = document.getElementById("reg-pass").value;
+      const hint = document.getElementById("reg-hint").value.trim();
+      const btn = document.getElementById("btn-register");
+
+      btn.disabled = true;
+      setMsg("Mengecek username...", "info");
+
+      try {
+        const userRef = doc(db, "yos_users", userKey);
+        const snap = await getDoc(userRef);
+        if (snap.exists()) {
+          throw new Error(`Username "${rawUser}" sudah dipakai user lain.`);
+        }
+
+        const cred = await createUserWithEmailAndPassword(auth, toInternalEmail(userKey), password);
+        await updateProfile(cred.user, { displayName: rawUser });
+
+        await setDoc(userRef, {
+          uid: cred.user.uid,
+          username: rawUser,
+          hint: hint,
+          createdAt: serverTimestamp()
+        });
+
+        e.target.reset();
+        setMsg("Akun berhasil dibuat! Membuka desktop...", "success");
+      } catch (err) {
+        if (err.code === "auth/email-already-in-use") {
+          setMsg("Username sudah terdaftar.", "error");
+        } else {
+          setMsg(err.message, "error");
+        }
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // 2. LOGIN MULTI-USER
+    document.getElementById("login-form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const rawUser = document.getElementById("login-user").value.trim();
+      const password = document.getElementById("login-pass").value;
+      const btn = document.getElementById("btn-login");
+
+      btn.disabled = true;
+      setMsg("Memverifikasi akun...", "info");
+
+      try {
+        await signInWithEmailAndPassword(auth, toInternalEmail(rawUser), password);
+        e.target.reset();
+        setMsg("", "");
+      } catch (_) {
+        setMsg("Username atau password salah.", "error");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    // 3. CEK HINT PASSWORD SAAT LUPA
+    document.getElementById("btn-check-hint").addEventListener("click", async () => {
+      const rawUser = document.getElementById("reset-user").value.trim();
+      if (!rawUser) {
+        setMsg("Masukkan username terlebih dahulu.", "error");
+        return;
+      }
+
+      const btn = document.getElementById("btn-check-hint");
+      btn.disabled = true;
+      setMsg("Mencari hint...", "info");
+
+      try {
+        const snap = await getDoc(doc(db, "yos_users", rawUser.toLowerCase()));
+        if (!snap.exists()) {
+          setMsg("Username tidak ditemukan.", "error");
+        } else {
+          setMsg(`Hint kamu: "${snap.data().hint}"`, "success");
+        }
+      } catch (err) {
+        setMsg("Gagal mengambil hint: " + err.message, "error");
+      } finally {
+        btn.disabled = false;
+      }
+    });
+
+    window.__yosSignOut = async () => {
+      await signOut(auth);
+    };
+
+    onAuthStateChanged(auth, (user) => {
+      if (user) {
+        const uname = user.displayName || (user.email ? user.email.split("@")[0] : "user");
+        window.__yosSetSessionUI(true, uname);
+      } else {
+        window.__yosSetSessionUI(false, "guest");
+      }
+    });
   </script>
 </body>
 </html>
