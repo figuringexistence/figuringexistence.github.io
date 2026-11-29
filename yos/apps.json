@@ -8,13 +8,21 @@
     "height": 440
   },
   {
-  "id": "yos-hub",
-  "name": "YosHub.exe",
-  "icon": "🏠",
-  "url": "home/index.html",
-  "width": 940,
-  "height": 600
-}
+    "id": "yos-hub",
+    "name": "YosHub.exe",
+    "icon": "🏠",
+    "url": "home/index.html",
+    "width": 940,
+    "height": 600
+  },
+  {
+    "id": "yos-dm",
+    "name": "YosDM.exe",
+    "icon": "💬",
+    "url": "Tools/yos-dm.html",
+    "width": 860,
+    "height": 560
+  },
   {
     "id": "browser",
     "name": "Browser.exe",
@@ -48,4 +56,3 @@
     "height": 600
   }
 ]
-
