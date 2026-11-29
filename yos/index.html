@@ -268,10 +268,10 @@
     }
 
     .window.maximized {
-      top: 0 !important;
+      top: 64px !important;
       left: 0 !important;
       width: 100% !important;
-      height: 100dvh !important;
+      height: calc(100dvh - 64px) !important;
       border-radius: 0;
     }
 
@@ -305,6 +305,8 @@
       display: flex;
       align-items: center;
       gap: 5px;
+      position: relative;
+      z-index: 2;
     }
 
     .win-btn {
@@ -527,6 +529,7 @@
       background: transparent;
       z-index: 9500;
       display: block;
+      pointer-events: none;
       transition: height 0.2s ease;
     }
 
@@ -837,15 +840,20 @@
       } catch (_) {}
     }
 
+    function closeWindowById(id) {
+      const entry = openWindows.get(id);
+      if (!entry) return;
+      entry.win.remove();
+      openWindows.delete(id);
+      if (activeWindowId === id) activeWindowId = null;
+      syncTaskbar();
+    }
+
     function deleteAppFromDesktop(appId) {
       const app = getSortedApps().find((a) => a.id === appId);
       if (!app) return;
 
-      if (openWindows.has(appId)) {
-        openWindows.get(appId).win.remove();
-        openWindows.delete(appId);
-        if (activeWindowId === appId) activeWindowId = null;
-      }
+      closeWindowById(appId);
 
       const customIdx = customApps.findIndex((a) => a.id === appId);
       if (customIdx !== -1) {
@@ -1246,9 +1254,9 @@
       if (vw <= 768) {
         win.classList.add("maximized");
         win.style.width = `${vw}px`;
-        win.style.height = `${vh}px`;
+        win.style.height = `${Math.max(200, vh - 64)}px`;
         win.style.left = "0px";
-        win.style.top = "0px";
+        win.style.top = "64px";
         return;
       }
 
@@ -1300,25 +1308,33 @@
       win.addEventListener("mousedown", () => focusWindow(id));
       win.addEventListener("touchstart", () => focusWindow(id), { passive: true });
 
-      win.querySelector(".min").onclick = (e) => {
+      const minBtn = win.querySelector(".min");
+      const maxBtn = win.querySelector(".max");
+      const closeBtn = win.querySelector(".close");
+
+      minBtn.addEventListener("pointerdown", (e) => e.stopPropagation());
+      minBtn.addEventListener("click", (e) => {
         e.stopPropagation();
         win.classList.add("minimized");
         if (activeWindowId === id) activeWindowId = null;
         syncTaskbar();
-      };
+      });
 
-      win.querySelector(".max").onclick = (e) => {
+      maxBtn.addEventListener("pointerdown", (e) => e.stopPropagation());
+      maxBtn.addEventListener("click", (e) => {
         e.stopPropagation();
         win.classList.toggle("maximized");
-      };
+      });
 
-      win.querySelector(".close").onclick = (e) => {
+      closeBtn.addEventListener("pointerdown", (e) => {
         e.stopPropagation();
-        win.remove();
-        openWindows.delete(id);
-        if (activeWindowId === id) activeWindowId = null;
-        syncTaskbar();
-      };
+        e.preventDefault();
+        closeWindowById(id);
+      });
+      closeBtn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        closeWindowById(id);
+      });
 
       makeDraggable(win, win.querySelector(".win-header"));
       desktop.appendChild(win);
@@ -1428,9 +1444,9 @@
       const moveDrag = (clientX, clientY) => {
         if (!dragging) return;
         const maxLeft = Math.max(0, window.innerWidth - 80);
-        const maxTop = Math.max(0, (desktop.clientHeight || window.innerHeight) - 40);
+        const maxTop = Math.max(58, (desktop.clientHeight || window.innerHeight) - 40);
         win.style.left = `${Math.max(0, Math.min(origX + (clientX - startX), maxLeft))}px`;
-        win.style.top = `${Math.max(0, Math.min(origY + (clientY - startY), maxTop))}px`;
+        win.style.top = `${Math.max(58, Math.min(origY + (clientY - startY), maxTop))}px`;
       };
 
       const endDrag = () => {
@@ -1459,16 +1475,17 @@
       openWindows.forEach(({ win }) => {
         if (win.classList.contains("maximized")) {
           win.style.width = `${vw}px`;
-          win.style.height = `${vh}px`;
+          win.style.height = `${Math.max(200, vh - 64)}px`;
+          win.style.top = "64px";
           return;
         }
         const rect = win.getBoundingClientRect();
         const clampedW = Math.min(rect.width, vw - 12);
-        const clampedH = Math.min(rect.height, vh - 12);
+        const clampedH = Math.min(rect.height, vh - 76);
         win.style.width = `${clampedW}px`;
         win.style.height = `${clampedH}px`;
         win.style.left = `${Math.max(0, Math.min(win.offsetLeft, vw - clampedW))}px`;
-        win.style.top = `${Math.max(0, Math.min(win.offsetTop, vh - clampedH))}px`;
+        win.style.top = `${Math.max(58, Math.min(win.offsetTop, vh - clampedH))}px`;
       });
     });
 
