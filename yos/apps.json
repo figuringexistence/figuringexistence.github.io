@@ -1,11 +1,11 @@
 [
   {
-    "id": "file-explorer",
-    "name": "Explorer",
-    "icon": "📁",
-    "url": "Tools/file-explorer.html",
-    "width": 680,
-    "height": 440
+    "id": "home",
+    "name": "home",
+    "icon": "🏠",
+    "url": "home/index.html",
+    "width": 940,
+    "height": 600
   },
   {
     "id": "browser",
@@ -24,36 +24,30 @@
     "height": 560
   },
   {
-    "id": "win32-runner",
-    "name": "Win32Runner",
-    "icon": "🪟",
-    "url": "Tools/win32-runner.html",
-    "width": 880,
-    "height": 600
+    "id": "file-explorer",
+    "name": "Explorer",
+    "icon": "📁",
+    "url": "Tools/file-explorer.html",
+    "width": 680,
+    "height": 440
   },
   {
-    "id": "home",
-    "name": "home",
-    "icon": "🏠",
-    "url": "home/index.html",
-    "width": 940,
-    "height": 600
-  },
-  {
-    "id": "chat",
-    "name": "chat",
-    "icon": "💬",
-    "url": "Tools/yos-dm.html",
+    "id": "github-tool",
+    "name": "GithubTool.exe",
+    "icon": "🛠️",
+    "url": "Tools/github-tool.html",
+    "folder": "C:\\yos\\Tools\\",
     "width": 860,
     "height": 560
   },
   {
-    "id": "rat-exe",
-    "name": "rat",
-    "icon": "🐀",
-    "url": "Tools/win32-runner.html?run=../programs/rat.exe",
-    "width": 880,
-    "height": 600
+    "id": "google-drive",
+    "name": "GoogleDrive.exe",
+    "icon": "🛠️",
+    "url": "Tools/google-drive.html",
+    "folder": "C:\\yos\\Tools\\",
+    "width": 860,
+    "height": 560
   },
   {
     "id": "program-builder",
@@ -64,11 +58,19 @@
     "height": 300
   },
   {
-    "id": "repo",
-    "name": "repo",
-    "icon": "🐙",
-    "url": "Tools/browser.html",
-    "width": 920,
-    "height": 580
+    "id": "win32-runner",
+    "name": "Win32Runner",
+    "icon": "🪟",
+    "url": "Tools/win32-runner.html",
+    "width": 880,
+    "height": 600
+  },
+  {
+    "id": "chat",
+    "name": "chat",
+    "icon": "💬",
+    "url": "Tools/yos-dm.html",
+    "width": 860,
+    "height": 560
   }
 ]
