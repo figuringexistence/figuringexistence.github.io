@@ -1,0 +1,775 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Slide & PDF Presenter — yos</title>
+  <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.min.js"></script>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    :root {
+      --bg: #0b1220;
+      --panel: #131c31;
+      --bar: #1e293b;
+      --border: rgba(148, 163, 184, 0.22);
+      --accent: #38bdf8;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Toolbar Atas */
+    .topbar {
+      background: var(--bar);
+      border-bottom: 1px solid var(--border);
+      padding: 8px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      font-weight: 700;
+      font-size: 13px;
+      color: var(--accent);
+      margin-right: 4px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      white-space: nowrap;
+    }
+
+    .btn:hover:not(:disabled) {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--accent);
+    }
+
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+
+    .btn.primary {
+      background: #0284c7;
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .btn.primary:hover:not(:disabled) {
+      background: #0369a1;
+    }
+
+    .url-box {
+      flex: 1;
+      min-width: 170px;
+      display: flex;
+      gap: 5px;
+    }
+
+    .url-input {
+      flex: 1;
+      min-width: 100px;
+      background: #020617;
+      border: 1px solid var(--border);
+      color: var(--text);
+      padding: 6px 9px;
+      border-radius: 7px;
+      font-size: 12px;
+      outline: none;
+    }
+
+    .url-input:focus {
+      border-color: var(--accent);
+    }
+
+    /* Bar Kontrol Slide / Halaman */
+    .nav-strip {
+      background: var(--panel);
+      border-bottom: 1px solid var(--border);
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      flex-shrink: 0;
+    }
+
+    .nav-group {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .page-indicator {
+      font-size: 12px;
+      color: #e2e8f0;
+      min-width: 84px;
+      text-align: center;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Area Stage Presentasi */
+    .stage-container {
+      position: relative;
+      flex: 1;
+      background: #020617;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: auto;
+      padding: 16px;
+    }
+
+    /* Mode Pseudo-Fullscreen jika browser/iframe memblokir native fullscreen */
+    body.pseudo-fullscreen .topbar,
+    body.pseudo-fullscreen .nav-strip,
+    body.pseudo-fullscreen .statusbar,
+    body.pseudo-fullscreen .notes-drawer {
+      display: none !important;
+    }
+
+    body.pseudo-fullscreen .stage-container {
+      position: fixed;
+      inset: 0;
+      z-index: 99999;
+      padding: 0;
+      background: #000;
+    }
+
+    .stage-container:fullscreen {
+      padding: 0;
+      background: #000;
+    }
+
+    .slide-canvas-box {
+      position: relative;
+      max-width: 100%;
+      max-height: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    #pdf-canvas {
+      max-width: 100%;
+      max-height: calc(100dvh - 145px);
+      height: auto;
+      width: auto;
+      border-radius: 8px;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.7);
+      background: #fff;
+      display: none;
+    }
+
+    .stage-container:fullscreen #pdf-canvas,
+    body.pseudo-fullscreen #pdf-canvas {
+      max-width: 100vw;
+      max-height: 100dvh;
+      border-radius: 0;
+    }
+
+    .pptx-slide {
+      width: min(960px, 92vw);
+      aspect-ratio: 16 / 9;
+      max-height: calc(100dvh - 148px);
+      background: linear-gradient(145deg, #1e293b 0%, #0f172a 100%);
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 14px;
+      padding: 32px 40px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.7);
+      display: none;
+      flex-direction: column;
+      justify-content: space-between;
+      overflow-y: auto;
+    }
+
+    .stage-container:fullscreen .pptx-slide,
+    body.pseudo-fullscreen .pptx-slide {
+      width: 100vw;
+      height: 100dvh;
+      max-width: none;
+      max-height: none;
+      aspect-ratio: auto;
+      border-radius: 0;
+      border: none;
+      padding: 48px 64px;
+    }
+
+    .pptx-slide-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 12px;
+      color: var(--accent);
+      margin-bottom: 12px;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+
+    .pptx-slide-title {
+      font-size: clamp(22px, 3vw, 36px);
+      font-weight: 700;
+      color: #ffffff;
+      margin-bottom: 16px;
+      line-height: 1.25;
+    }
+
+    .pptx-slide-body {
+      flex: 1;
+      font-size: clamp(15px, 2vw, 22px);
+      line-height: 1.6;
+      color: #e2e8f0;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .pptx-bullet {
+      padding-left: 18px;
+      position: relative;
+    }
+
+    .pptx-bullet::before {
+      content: "•";
+      color: var(--accent);
+      position: absolute;
+      left: 0;
+      font-weight: bold;
+    }
+
+    .pptx-media-grid {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .pptx-media-grid img {
+      max-height: 180px;
+      max-width: 100%;
+      border-radius: 8px;
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      object-fit: contain;
+      background: rgba(2, 6, 23, 0.5);
+    }
+
+    /* Tombol Keluar Fullscreen Mengambang */
+    .exit-fs-float {
+      position: fixed;
+      top: 14px;
+      right: 14px;
+      z-index: 100000;
+      display: none;
+      gap: 8px;
+      background: rgba(15, 23, 42, 0.85);
+      backdrop-filter: blur(8px);
+      padding: 6px;
+      border-radius: 10px;
+      border: 1px solid rgba(148, 163, 184, 0.35);
+    }
+
+    body.pseudo-fullscreen .exit-fs-float,
+    .stage-container.is-native-fs .exit-fs-float {
+      display: flex;
+    }
+
+    /* Empty / Dropzone */
+    .empty-state {
+      text-align: center;
+      max-width: 440px;
+      padding: 24px;
+      border: 1px dashed rgba(148, 163, 184, 0.35);
+      border-radius: 14px;
+      background: rgba(15, 23, 42, 0.75);
+    }
+
+    .empty-state h2 {
+      font-size: 17px;
+      color: var(--accent);
+      margin-bottom: 8px;
+    }
+
+    .empty-state p {
+      font-size: 12.5px;
+      color: var(--muted);
+      line-height: 1.55;
+      margin-bottom: 14px;
+    }
+
+    .notes-drawer {
+      background: #0f172a;
+      border-top: 1px solid var(--border);
+      padding: 8px 12px;
+      font-size: 12px;
+      color: #cbd5e1;
+      max-height: 76px;
+      overflow-y: auto;
+      display: none;
+      flex-shrink: 0;
+    }
+
+    .notes-drawer.open {
+      display: block;
+    }
+
+    .statusbar {
+      background: var(--bar);
+      border-top: 1px solid var(--border);
+      padding: 4px 10px;
+      font-size: 11px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">📊 Presenter</div>
+    <input type="file" id="file-picker" accept=".pdf,.pptx,application/pdf,application/vnd.openxmlformats-officedocument.presentationml.presentation" hidden />
+    <button type="button" class="btn primary" id="btn-pick">📂 Buka PDF / PPTX</button>
+    <div class="url-box">
+      <input type="text" id="url-input" class="url-input" placeholder="URL file .pdf atau .pptx (opsional)..." autocomplete="off" />
+      <button type="button" class="btn" id="btn-load-url">Muat</button>
+    </div>
+    <button type="button" class="btn primary" id="btn-fullscreen" disabled>⛶ Full Screen</button>
+  </header>
+
+  <div class="nav-strip">
+    <div class="nav-group">
+      <button type="button" class="btn" id="btn-prev" disabled>◀ Prev</button>
+      <span class="page-indicator" id="page-indicator">0 / 0</span>
+      <button type="button" class="btn" id="btn-next" disabled>Next ▶</button>
+    </div>
+    <div class="nav-group">
+      <button type="button" class="btn" id="btn-zoom-out" disabled>−</button>
+      <span class="page-indicator" id="zoom-label" style="min-width:52px;">100%</span>
+      <button type="button" class="btn" id="btn-zoom-in" disabled>+</button>
+      <button type="button" class="btn" id="btn-notes" disabled>📝 Notes</button>
+    </div>
+  </div>
+
+  <main class="stage-container" id="stage-container">
+    <div class="exit-fs-float" id="exit-fs-float">
+      <button type="button" class="btn" id="fs-prev">◀</button>
+      <span class="page-indicator" id="fs-indicator">1 / 1</span>
+      <button type="button" class="btn" id="fs-next">▶</button>
+      <button type="button" class="btn primary" id="fs-exit">✕ Keluar Full Screen</button>
+    </div>
+
+    <div class="empty-state" id="empty-state">
+      <h2>Pembaca PDF &amp; PPTX Presentasi</h2>
+      <p>
+        Pilih file <b>.PDF</b> atau <b>.PPTX</b> dari perangkat kamu (atau tarik file ke area ini), lalu klik <b>Full Screen</b> untuk memulai presentasi layar penuh.
+      </p>
+      <button type="button" class="btn primary" id="btn-empty-pick">Pilih File Presentasi</button>
+    </div>
+
+    <div class="slide-canvas-box">
+      <canvas id="pdf-canvas"></canvas>
+      <article class="pptx-slide" id="pptx-slide"></article>
+    </div>
+  </main>
+
+  <div class="notes-drawer" id="notes-drawer"></div>
+
+  <footer class="statusbar">
+    <span id="status-msg">Siap — mendukung .pdf dan .pptx</span>
+    <span>Shortcut: ← / → ganti slide · Esc keluar full screen</span>
+  </footer>
+
+  <script>
+    if (window.pdfjsLib) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc =
+        "https://cdnjs.cloudflare.com/ajax/libs/pdf.js/3.11.174/pdf.worker.min.js";
+    }
+
+    const filePicker = document.getElementById("file-picker");
+    const urlInput = document.getElementById("url-input");
+    const stageContainer = document.getElementById("stage-container");
+    const emptyState = document.getElementById("empty-state");
+    const pdfCanvas = document.getElementById("pdf-canvas");
+    const pptxSlideEl = document.getElementById("pptx-slide");
+    const notesDrawer = document.getElementById("notes-drawer");
+    const pageIndicator = document.getElementById("page-indicator");
+    const fsIndicator = document.getElementById("fs-indicator");
+    const zoomLabel = document.getElementById("zoom-label");
+    const statusMsg = document.getElementById("status-msg");
+
+    const btnPick = document.getElementById("btn-pick");
+    const btnEmptyPick = document.getElementById("btn-empty-pick");
+    const btnLoadUrl = document.getElementById("btn-load-url");
+    const btnPrev = document.getElementById("btn-prev");
+    const btnNext = document.getElementById("btn-next");
+    const btnZoomIn = document.getElementById("btn-zoom-in");
+    const btnZoomOut = document.getElementById("btn-zoom-out");
+    const btnNotes = document.getElementById("btn-notes");
+    const btnFullscreen = document.getElementById("btn-fullscreen");
+    const fsPrev = document.getElementById("fs-prev");
+    const fsNext = document.getElementById("fs-next");
+    const fsExit = document.getElementById("fs-exit");
+
+    let docMode = null; // "pdf" | "pptx"
+    let pdfDoc = null;
+    let pptxSlides = [];
+    let currentIndex = 0;
+    let totalItems = 0;
+    let zoomScale = 1.0;
+
+    function updateControlsState() {
+      const hasDoc = totalItems > 0;
+      btnPrev.disabled = !hasDoc || currentIndex <= 0;
+      btnNext.disabled = !hasDoc || currentIndex >= totalItems - 1;
+      fsPrev.disabled = btnPrev.disabled;
+      fsNext.disabled = btnNext.disabled;
+      btnZoomIn.disabled = !hasDoc;
+      btnZoomOut.disabled = !hasDoc;
+      btnFullscreen.disabled = !hasDoc;
+      btnNotes.disabled = docMode !== "pptx";
+
+      const label = hasDoc ? `${currentIndex + 1} / ${totalItems}` : "0 / 0";
+      pageIndicator.textContent = label;
+      fsIndicator.textContent = label;
+      zoomLabel.textContent = `${Math.round(zoomScale * 100)}%`;
+    }
+
+    async function renderPdfPage(index) {
+      if (!pdfDoc) return;
+      const pageNum = index + 1;
+      const page = await pdfDoc.getPage(pageNum);
+      const baseViewport = page.getViewport({ scale: 1 });
+      const fitScale = Math.min(1.6, Math.max(0.8, 920 / Math.max(1, baseViewport.width)));
+      const viewport = page.getViewport({ scale: fitScale * zoomScale });
+
+      const ctx = pdfCanvas.getContext("2d");
+      pdfCanvas.width = Math.floor(viewport.width);
+      pdfCanvas.height = Math.floor(viewport.height);
+
+      await page.render({ canvasContext: ctx, viewport }).promise;
+      statusMsg.textContent = `PDF — Halaman ${pageNum} dari ${totalItems}`;
+      updateControlsState();
+    }
+
+    function renderPptxSlide(index) {
+      const slide = pptxSlides[index];
+      if (!slide) return;
+
+      const linesHtml = slide.paragraphs
+        .map((line, i) => {
+          if (i === 0 && slide.paragraphs.length > 1 && line.length <= 95) {
+            return `<h3 class="pptx-slide-title">${escapeHtml(line)}</h3>`;
+          }
+          return `<div class="pptx-bullet">${escapeHtml(line)}</div>`;
+        })
+        .join("");
+
+      const fallbackTitle = slide.paragraphs.length === 0
+        ? `<h3 class="pptx-slide-title">Slide ${index + 1}</h3><p style="color:#94a3b8;">Slide ini berisi visual/grafis tanpa teks terdeteksi.</p>`
+        : "";
+
+      const mediaHtml = slide.images.length
+        ? `<div class="pptx-media-grid">${slide.images.map((src) => `<img src="${src}" alt="Slide media" />`).join("")}</div>`
+        : "";
+
+      pptxSlideEl.innerHTML = `
+        <div>
+          <div class="pptx-slide-header">
+            <span>Slide ${index + 1} / ${totalItems}</span>
+            <span>${escapeHtml(slide.title || "Presentasi")}</span>
+          </div>
+          <div class="pptx-slide-body">
+            ${linesHtml || fallbackTitle}
+            ${mediaHtml}
+          </div>
+        </div>
+      `;
+
+      notesDrawer.textContent = slide.notes
+        ? `Catatan Presenter (Slide ${index + 1}): ${slide.notes}`
+        : `Catatan Presenter (Slide ${index + 1}): Tidak ada catatan.`;
+
+      statusMsg.textContent = `PPTX — Slide ${index + 1} dari ${totalItems}`;
+      updateControlsState();
+    }
+
+    function escapeHtml(str) {
+      return String(str || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function goToSlide(nextIdx) {
+      if (totalItems === 0) return;
+      currentIndex = Math.max(0, Math.min(totalItems - 1, nextIdx));
+      if (docMode === "pdf") {
+        await renderPdfPage(currentIndex);
+      } else if (docMode === "pptx") {
+        renderPptxSlide(currentIndex);
+      }
+    }
+
+    async function parsePptxBuffer(arrayBuffer) {
+      const zip = await JSZip.loadAsync(arrayBuffer);
+      const slideEntries = Object.keys(zip.files)
+        .filter((name) => /^ppt\/slides\/slide\d+\.xml$/i.test(name))
+        .sort((a, b) => {
+          const numA = parseInt(a.match(/slide(\d+)\.xml/i)[1], 10);
+          const numB = parseInt(b.match(/slide(\d+)\.xml/i)[1], 10);
+          return numA - numB;
+        });
+
+      const parser = new DOMParser();
+      const slides = [];
+
+      for (let i = 0; i < slideEntries.length; i++) {
+        const entryPath = slideEntries[i];
+        const xmlText = await zip.file(entryPath).async("text");
+        const xmlDoc = parser.parseFromString(xmlText, "application/xml");
+
+        const paragraphs = [];
+        const pNodes = Array.from(xmlDoc.getElementsByTagNameNS("*", "p"));
+        for (const p of pNodes) {
+          const tNodes = Array.from(p.getElementsByTagNameNS("*", "t"));
+          const text = tNodes.map((t) => t.textContent || "").join("").trim();
+          if (text) paragraphs.push(text);
+        }
+
+        // Ambil gambar terkait lewat file rels slide jika ada
+        const slideNum = entryPath.match(/slide(\d+)\.xml/i)[1];
+        const relsPath = `ppt/slides/_rels/slide${slideNum}.xml.rels`;
+        const images = [];
+        if (zip.file(relsPath)) {
+          const relsText = await zip.file(relsPath).async("text");
+          const relsDoc = parser.parseFromString(relsText, "application/xml");
+          const relNodes = Array.from(relsDoc.getElementsByTagName("Relationship"));
+          for (const rel of relNodes) {
+            const target = rel.getAttribute("Target") || "";
+            if (/\.(png|jpe?g|gif|webp)$/i.test(target)) {
+              const cleanTarget = target.replace(/^(\.\.\/)+/, "ppt/");
+              const imgFile = zip.file(cleanTarget) || zip.file(target.replace(/^\//, ""));
+              if (imgFile) {
+                const base64 = await imgFile.async("base64");
+                const ext = cleanTarget.split(".").pop().toLowerCase();
+                const mime = ext === "jpg" || ext === "jpeg" ? "image/jpeg" : `image/${ext}`;
+                images.push(`data:${mime};base64,${base64}`);
+              }
+            }
+          }
+        }
+
+        // Catatan pembicara (notesSlide)
+        let notes = "";
+        const notesPath = `ppt/notesSlides/notesSlide${slideNum}.xml`;
+        if (zip.file(notesPath)) {
+          const notesXml = await zip.file(notesPath).async("text");
+          const notesDoc = parser.parseFromString(notesXml, "application/xml");
+          const nTexts = Array.from(notesDoc.getElementsByTagNameNS("*", "t"))
+            .map((t) => t.textContent || "")
+            .join(" ")
+            .trim();
+          notes = nTexts;
+        }
+
+        slides.push({
+          title: paragraphs[0] || `Slide ${i + 1}`,
+          paragraphs,
+          images,
+          notes
+        });
+      }
+
+      return slides;
+    }
+
+    async function loadFileBuffer(fileName, arrayBuffer) {
+      const lower = String(fileName || "").toLowerCase();
+      emptyState.style.display = "none";
+      zoomScale = 1.0;
+      currentIndex = 0;
+
+      if (lower.endsWith(".pdf")) {
+        docMode = "pdf";
+        pptxSlides = [];
+        pptxSlideEl.style.display = "none";
+        notesDrawer.classList.remove("open");
+        pdfCanvas.style.display = "block";
+        statusMsg.textContent = `Memuat PDF: ${fileName}...`;
+
+        const loadingTask = pdfjsLib.getDocument({ data: arrayBuffer });
+        pdfDoc = await loadingTask.promise;
+        totalItems = pdfDoc.numPages;
+        await renderPdfPage(0);
+      } else if (lower.endsWith(".pptx")) {
+        docMode = "pptx";
+        pdfDoc = null;
+        pdfCanvas.style.display = "none";
+        pptxSlideEl.style.display = "flex";
+        statusMsg.textContent = `Memproses PPTX: ${fileName}...`;
+
+        pptxSlides = await parsePptxBuffer(arrayBuffer);
+        totalItems = pptxSlides.length;
+        if (totalItems === 0) {
+          pptxSlides = [{ title: fileName, paragraphs: ["Tidak ada slide ditemukan di file PPTX ini."], images: [], notes: "" }];
+          totalItems = 1;
+        }
+        renderPptxSlide(0);
+      } else {
+        alert("Format file harus .pdf atau .pptx");
+        emptyState.style.display = "block";
+      }
+    }
+
+    async function loadFromUrl(rawUrl) {
+      const target = String(rawUrl || "").trim();
+      if (!target) return;
+      statusMsg.textContent = "Mengunduh file...";
+      try {
+        const res = await fetch(target);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const buf = await res.arrayBuffer();
+        const cleanName = target.split("?")[0].split("/").pop() || "presentation.pdf";
+        await loadFileBuffer(cleanName, buf);
+      } catch (err) {
+        statusMsg.textContent = `Gagal memuat URL: ${err.message} (pastikan CORS mengizinkan atau pilih file lokal)`;
+      }
+    }
+
+    async function enterFullScreen() {
+      if (totalItems === 0) return;
+      try {
+        if (stageContainer.requestFullscreen) {
+          await stageContainer.requestFullscreen();
+        } else {
+          document.body.classList.add("pseudo-fullscreen");
+        }
+      } catch (_) {
+        document.body.classList.add("pseudo-fullscreen");
+      }
+      if (docMode === "pdf") {
+        await renderPdfPage(currentIndex);
+      }
+    }
+
+    async function exitFullScreen() {
+      if (document.fullscreenElement && document.exitFullscreen) {
+        try {
+          await document.exitFullscreen();
+        } catch (_) {}
+      }
+      document.body.classList.remove("pseudo-fullscreen");
+      stageContainer.classList.remove("is-native-fs");
+      if (docMode === "pdf") {
+        await renderPdfPage(currentIndex);
+      }
+    }
+
+    document.addEventListener("fullscreenchange", () => {
+      const isNative = document.fullscreenElement === stageContainer;
+      stageContainer.classList.toggle("is-native-fs", isNative);
+      if (!isNative && !document.body.classList.contains("pseudo-fullscreen") && docMode === "pdf") {
+        renderPdfPage(currentIndex);
+      }
+    });
+
+    btnPick.onclick = () => filePicker.click();
+    btnEmptyPick.onclick = () => filePicker.click();
+    btnLoadUrl.onclick = () => loadFromUrl(urlInput.value);
+    urlInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        loadFromUrl(urlInput.value);
+      }
+    });
+
+    filePicker.addEventListener("change", async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+      const buf = await file.arrayBuffer();
+      await loadFileBuffer(file.name, buf);
+      filePicker.value = "";
+    });
+
+    stageContainer.addEventListener("dragover", (e) => e.preventDefault());
+    stageContainer.addEventListener("drop", async (e) => {
+      e.preventDefault();
+      const file = e.dataTransfer && e.dataTransfer.files && e.dataTransfer.files[0];
+      if (!file) return;
+      const buf = await file.arrayBuffer();
+      await loadFileBuffer(file.name, buf);
+    });
+
+    btnPrev.onclick = () => goToSlide(currentIndex - 1);
+    btnNext.onclick = () => goToSlide(currentIndex + 1);
+    fsPrev.onclick = () => goToSlide(currentIndex - 1);
+    fsNext.onclick = () => goToSlide(currentIndex + 1);
+    btnFullscreen.onclick = enterFullScreen;
+    fsExit.onclick = exitFullScreen;
+
+    btnZoomIn.onclick = () => {
+      zoomScale = Math.min(2.2, Number((zoomScale + 0.15).toFixed(2)));
+      if (docMode === "pdf") renderPdfPage(currentIndex);
+      else updateControlsState();
+    };
+
+    btnZoomOut.onclick = () => {
+      zoomScale = Math.max(0.6, Number((zoomScale - 0.15).toFixed(2)));
+      if (docMode === "pdf") renderPdfPage(currentIndex);
+      else updateControlsState();
+    };
+
+    btnNotes.onclick = () => {
+      notesDrawer.classList.toggle("open");
+    };
+
+    document.addEventListener("keydown", (e) => {
+      if (document.activeElement === urlInput) return;
+      if (e.key === "ArrowRight" || e.key === "PageDown") {
+        goToSlide(currentIndex + 1);
+      } else if (e.key === "ArrowLeft" || e.key === "PageUp") {
+        goToSlide(currentIndex - 1);
+      } else if (e.key === "Escape") {
+        if (document.body.classList.contains("pseudo-fullscreen")) {
+          exitFullScreen();
+        }
+      }
+    });
+
+    updateControlsState();
+  </script>
+</body>
+</html>
