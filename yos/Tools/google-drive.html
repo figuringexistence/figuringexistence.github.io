@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Google Drive — yos</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Toolbar Atas */
+    .topbar {
+      background: #1e293b;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.22);
+      padding: 8px 10px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-weight: 700;
+      font-size: 13px;
+      color: #38bdf8;
+      padding-right: 4px;
+    }
+
+    .url-form {
+      flex: 1;
+      min-width: 220px;
+      display: flex;
+      gap: 6px;
+    }
+
+    .url-input {
+      flex: 1;
+      min-width: 120px;
+      background: #020617;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      color: #f8fafc;
+      padding: 6px 10px;
+      border-radius: 7px;
+      font-size: 12.5px;
+      outline: none;
+    }
+
+    .url-input:focus {
+      border-color: #38bdf8;
+    }
+
+    .btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      color: #f1f5f9;
+      padding: 6px 10px;
+      border-radius: 7px;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn:hover {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: #38bdf8;
+    }
+
+    .btn.primary {
+      background: #0284c7;
+      border-color: #38bdf8;
+      font-weight: 600;
+    }
+
+    .btn.primary:hover {
+      background: #0369a1;
+    }
+
+    /* Bar Daftar Link Tersimpan */
+    .saved-bar {
+      background: #131c31;
+      border-bottom: 1px solid rgba(148, 163, 184, 0.18);
+      padding: 6px 10px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      overflow-x: auto;
+      flex-shrink: 0;
+    }
+
+    .saved-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(148, 163, 184, 0.22);
+      color: #e2e8f0;
+      padding: 4px 9px;
+      border-radius: 999px;
+      font-size: 12px;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .saved-chip.active {
+      background: rgba(56, 189, 248, 0.22);
+      border-color: #38bdf8;
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .saved-chip .del-chip {
+      color: #94a3b8;
+      font-weight: bold;
+      margin-left: 2px;
+      padding: 0 3px;
+      border-radius: 4px;
+    }
+
+    .saved-chip .del-chip:hover {
+      color: #fca5a5;
+      background: rgba(239, 68, 68, 0.25);
+    }
+
+    /* Area Konten Drive */
+    .viewer-wrap {
+      flex: 1;
+      position: relative;
+      background: #ffffff;
+      overflow: hidden;
+    }
+
+    iframe {
+      width: 100%;
+      height: 100%;
+      border: none;
+      display: block;
+    }
+
+    .status-bar {
+      background: #0b1220;
+      border-top: 1px solid rgba(148, 163, 184, 0.16);
+      padding: 4px 10px;
+      font-size: 11px;
+      color: #94a3b8;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-shrink: 0;
+    }
+
+    /* Modal Tambah Link */
+    .modal-backdrop {
+      position: fixed;
+      inset: 0;
+      background: rgba(2, 6, 23, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 100;
+    }
+
+    .modal-backdrop.open {
+      display: flex;
+    }
+
+    .modal-card {
+      width: min(400px, 100%);
+      background: #1e293b;
+      border: 1px solid rgba(148, 163, 184, 0.3);
+      border-radius: 12px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      box-shadow: 0 20px 45px rgba(0, 0, 0, 0.6);
+    }
+
+    .modal-card h3 {
+      font-size: 14px;
+      color: #f8fafc;
+    }
+
+    .modal-card label {
+      font-size: 12px;
+      color: #cbd5e1;
+    }
+
+    .modal-actions {
+      display: flex;
+      justify-content: flex-end;
+      gap: 8px;
+      margin-top: 4px;
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">📁 Drive</div>
+    <form class="url-form" id="drive-form">
+      <input
+        id="drive-url-input"
+        class="url-input"
+        type="text"
+        placeholder="Tempel link folder atau file Google Drive..."
+        autocomplete="off"
+      />
+      <button type="submit" class="btn primary">Buka</button>
+    </form>
+    <button type="button" class="btn" id="btn-save-link" title="Simpan link ke daftar cepat">+ Simpan</button>
+    <button type="button" class="btn" id="btn-toggle-view" title="Ganti tampilan List / Grid">⊞ Grid/List</button>
+    <button type="button" class="btn" id="btn-open-tab" title="Buka langsung di tab browser baru">↗ Tab</button>
+  </header>
+
+  <nav class="saved-bar" id="saved-bar" aria-label="Daftar Folder Tersimpan"></nav>
+
+  <main class="viewer-wrap">
+    <iframe
+      id="drive-frame"
+      title="Google Drive Viewer"
+      allow="autoplay; fullscreen"
+    ></iframe>
+  </main>
+
+  <footer class="status-bar">
+    <span id="status-text">Memuat folder Google Drive...</span>
+    <span>Pastikan akses link diatur ke "Siapa saja yang memiliki link"</span>
+  </footer>
+
+  <!-- Modal Simpan Link Baru -->
+  <div class="modal-backdrop" id="save-modal">
+    <div class="modal-card">
+      <h3>Simpan Link Google Drive</h3>
+      <label for="save-title">Nama Folder / Shortcut:</label>
+      <input id="save-title" class="url-input" type="text" placeholder="Contoh: Koleksi Program / Tugas" />
+      <label for="save-link">URL Google Drive:</label>
+      <input id="save-link" class="url-input" type="text" placeholder="https://drive.google.com/drive/folders/..." />
+      <div class="modal-actions">
+        <button type="button" class="btn" id="modal-cancel">Batal</button>
+        <button type="button" class="btn primary" id="modal-confirm">Simpan</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = "yos_gdrive_bookmarks_v1";
+    const DEFAULT_LINKS = [
+      {
+        id: "default-folder",
+        name: "Drive Utama",
+        url: "https://drive.google.com/drive/folders/1DSqULMFEV6zW1Q_OOtm74j7roKjHcOKH?usp=drive_link"
+      }
+    ];
+
+    const urlInput = document.getElementById("drive-url-input");
+    const driveForm = document.getElementById("drive-form");
+    const driveFrame = document.getElementById("drive-frame");
+    const savedBar = document.getElementById("saved-bar");
+    const statusText = document.getElementById("status-text");
+    const saveModal = document.getElementById("save-modal");
+    const saveTitleInput = document.getElementById("save-title");
+    const saveLinkInput = document.getElementById("save-link");
+
+    let savedLinks = loadSavedLinks();
+    let activeId = savedLinks[0]?.id || "default-folder";
+    let currentOriginalUrl = savedLinks[0]?.url || DEFAULT_LINKS[0].url;
+    let viewMode = "list"; // "list" atau "grid"
+
+    function loadSavedLinks() {
+      try {
+        const raw = JSON.parse(localStorage.getItem(STORAGE_KEY) || "null");
+        if (Array.isArray(raw) && raw.length > 0) return raw;
+      } catch (_) {}
+      return [...DEFAULT_LINKS];
+    }
+
+    function persistLinks() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(savedLinks));
+    }
+
+    function parseGoogleDriveUrl(rawUrl) {
+      const clean = String(rawUrl || "").trim();
+      if (!clean) return null;
+
+      // Pola Folder: /folders/<ID>
+      const folderMatch = clean.match(/\/folders\/([a-zA-Z0-9_-]+)/);
+      if (folderMatch) {
+        const folderId = folderMatch[1];
+        return {
+          type: "folder",
+          id: folderId,
+          originalUrl: `https://drive.google.com/drive/folders/${folderId}`,
+          embedUrl: `https://drive.google.com/embeddedfolderview?id=${folderId}#${viewMode}`
+        };
+      }
+
+      // Pola File / Docs / Sheets / Slides: /d/<ID>
+      const fileMatch = clean.match(/\/d\/([a-zA-Z0-9_-]+)/);
+      if (fileMatch) {
+        const fileId = fileMatch[1];
+        return {
+          type: "file",
+          id: fileId,
+          originalUrl: clean,
+          embedUrl: `https://drive.google.com/file/d/${fileId}/preview`
+        };
+      }
+
+      // Pola Query Parameter: ?id=<ID>
+      const idParamMatch = clean.match(/[?&]id=([a-zA-Z0-9_-]+)/);
+      if (idParamMatch) {
+        const itemId = idParamMatch[1];
+        return {
+          type: "folder",
+          id: itemId,
+          originalUrl: `https://drive.google.com/drive/folders/${itemId}`,
+          embedUrl: `https://drive.google.com/embeddedfolderview?id=${itemId}#${viewMode}`
+        };
+      }
+
+      // Jika user hanya menempelkan ID folder langsung
+      if (/^[a-zA-Z0-9_-]{15,}$/.test(clean)) {
+        return {
+          type: "folder",
+          id: clean,
+          originalUrl: `https://drive.google.com/drive/folders/${clean}`,
+          embedUrl: `https://drive.google.com/embeddedfolderview?id=${clean}#${viewMode}`
+        };
+      }
+
+      return null;
+    }
+
+    function openDriveLink(rawUrl, linkId = null) {
+      const parsed = parseGoogleDriveUrl(rawUrl);
+      if (!parsed) {
+        statusText.textContent = "Format link Google Drive tidak valid.";
+        return;
+      }
+
+      currentOriginalUrl = parsed.originalUrl;
+      urlInput.value = rawUrl;
+      driveFrame.src = parsed.embedUrl;
+
+      if (linkId) {
+        activeId = linkId;
+      }
+
+      statusText.textContent =
+        parsed.type === "folder"
+          ? `Menampilkan Folder (${viewMode.toUpperCase()})`
+          : "Menampilkan Pratinjau File";
+
+      renderSavedBar();
+    }
+
+    function renderSavedBar() {
+      savedBar.innerHTML = "";
+      savedLinks.forEach((item) => {
+        const chip = document.createElement("div");
+        chip.className = "saved-chip" + (item.id === activeId ? " active" : "");
+        chip.innerHTML = `<span>📂 ${item.name}</span>`;
+
+        chip.onclick = () => openDriveLink(item.url, item.id);
+
+        if (item.id !== "default-folder") {
+          const del = document.createElement("span");
+          del.className = "del-chip";
+          del.textContent = "×";
+          del.title = "Hapus link ini";
+          del.onclick = (e) => {
+            e.stopPropagation();
+            savedLinks = savedLinks.filter((x) => x.id !== item.id);
+            persistLinks();
+            if (activeId === item.id && savedLinks[0]) {
+              openDriveLink(savedLinks[0].url, savedLinks[0].id);
+            } else {
+              renderSavedBar();
+            }
+          };
+          chip.appendChild(del);
+        }
+
+        savedBar.appendChild(chip);
+      });
+    }
+
+    driveForm.addEventListener("submit", (e) => {
+      e.preventDefault();
+      activeId = null;
+      openDriveLink(urlInput.value);
+    });
+
+    document.getElementById("btn-toggle-view").onclick = () => {
+      viewMode = viewMode === "list" ? "grid" : "list";
+      openDriveLink(urlInput.value || currentOriginalUrl, activeId);
+    };
+
+    document.getElementById("btn-open-tab").onclick = () => {
+      window.open(currentOriginalUrl, "_blank", "noopener,noreferrer");
+    };
+
+    document.getElementById("btn-save-link").onclick = () => {
+      saveTitleInput.value = "";
+      saveLinkInput.value = urlInput.value.trim() || currentOriginalUrl;
+      saveModal.classList.add("open");
+      saveTitleInput.focus();
+    };
+
+    document.getElementById("modal-cancel").onclick = () => {
+      saveModal.classList.remove("open");
+    };
+
+    document.getElementById("modal-confirm").onclick = () => {
+      const title = saveTitleInput.value.trim() || `Folder ${savedLinks.length + 1}`;
+      const link = saveLinkInput.value.trim();
+      if (!parseGoogleDriveUrl(link)) {
+        alert("Masukkan URL folder atau file Google Drive yang valid.");
+        return;
+      }
+
+      const newId = "gdrive-" + Date.now();
+      savedLinks.push({ id: newId, name: title, url: link });
+      persistLinks();
+      saveModal.classList.remove("open");
+      openDriveLink(link, newId);
+    };
+
+    // Muat folder contoh pertama kali saat aplikasi dibuka
+    openDriveLink(currentOriginalUrl, activeId);
+  </script>
+</body>
+</html>
