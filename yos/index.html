@@ -131,7 +131,6 @@
       font-weight: 600;
       font-size: 13px;
       cursor: pointer;
-      transition: background 0.15s, border-color 0.15s;
     }
 
     .btn-guest:hover {
@@ -375,20 +374,21 @@
       display: block;
     }
 
-    /* ================= START MENU (DI BAWAH TASKBAR ATAS) ================= */
+    /* ================= WINDOWS 11 STYLE START MENU ================= */
     #start-menu {
       position: fixed;
       left: 50%;
       top: calc(var(--dock-h) + 6px);
       transform: translateX(-50%);
-      width: min(440px, calc(100vw - 24px));
-      max-height: 68dvh;
-      background: rgba(15, 23, 42, 0.94);
-      backdrop-filter: blur(20px);
+      width: min(540px, calc(100vw - 20px));
+      max-height: calc(100dvh - var(--dock-h) - 20px);
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(26px) saturate(160%);
+      -webkit-backdrop-filter: blur(26px) saturate(160%);
       border: 1px solid rgba(148, 163, 184, 0.28);
-      border-radius: 14px;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
-      z-index: 9000;
+      border-radius: 16px;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.62);
+      z-index: 12000;
       display: none;
       flex-direction: column;
       overflow: hidden;
@@ -398,73 +398,258 @@
       display: flex;
     }
 
-    .sm-top {
-      padding: 12px;
-      border-bottom: 1px solid rgba(148, 163, 184, 0.16);
+    .w11-search-wrap {
+      padding: 16px 18px 10px;
     }
 
-    .sm-top input {
-      width: 100%;
-      background: rgba(2, 6, 23, 0.8);
+    .w11-search-box {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      background: rgba(2, 6, 23, 0.85);
       border: 1px solid rgba(148, 163, 184, 0.28);
+      border-radius: 999px;
+      padding: 8px 14px;
+    }
+
+    .w11-search-box:focus-within {
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.2);
+    }
+
+    .w11-search-box input {
+      flex: 1;
+      background: transparent;
+      border: none;
       color: #f8fafc;
-      padding: 8px 12px;
-      border-radius: 8px;
-      font-size: 13px;
+      font-size: 13.5px;
       outline: none;
       user-select: text;
     }
 
-    .sm-list {
+    .w11-scroll {
       flex: 1;
       overflow-y: auto;
-      padding: 8px;
+      padding: 6px 18px 14px;
       display: flex;
       flex-direction: column;
-      gap: 4px;
+      gap: 16px;
     }
 
-    .sm-item {
+    .w11-section-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      padding: 0 4px;
+    }
+
+    .w11-section-title {
+      font-size: 12.5px;
+      font-weight: 700;
+      color: #f1f5f9;
+      letter-spacing: 0.2px;
+    }
+
+    .w11-chip-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      color: #cbd5e1;
+      font-size: 11px;
+      padding: 3px 9px;
+      border-radius: 6px;
+      cursor: pointer;
+    }
+
+    .w11-chip-btn:hover {
+      background: rgba(56, 189, 248, 0.18);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .w11-pinned-grid {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .w11-tile {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      padding: 10px 6px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: #f1f5f9;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .w11-tile:hover {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(148, 163, 184, 0.18);
+    }
+
+    .w11-tile .t-ico {
+      width: 34px;
+      height: 34px;
+      border-radius: 8px;
+      background: rgba(30, 41, 59, 0.85);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 20px;
+    }
+
+    .w11-tile .t-lbl {
+      font-size: 11.5px;
+      line-height: 1.25;
+      max-width: 100%;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .w11-recent-grid {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .w11-recent-item {
       display: flex;
       align-items: center;
       gap: 10px;
       padding: 8px 10px;
-      border-radius: 8px;
-      border: none;
-      background: transparent;
+      border-radius: 9px;
+      border: 1px solid transparent;
+      background: rgba(255, 255, 255, 0.03);
       color: #f1f5f9;
-      font-size: 13px;
       cursor: pointer;
       text-align: left;
     }
 
-    .sm-item:hover {
-      background: rgba(56, 189, 248, 0.18);
+    .w11-recent-item:hover {
+      background: rgba(255, 255, 255, 0.09);
+      border-color: rgba(148, 163, 184, 0.18);
     }
 
-    .sm-foot {
-      padding: 10px 12px;
-      background: rgba(2, 6, 23, 0.65);
-      border-top: 1px solid rgba(148, 163, 184, 0.16);
+    .w11-recent-meta {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+    }
+
+    .w11-recent-name {
+      font-size: 12px;
+      font-weight: 600;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    .w11-recent-sub {
+      font-size: 10.5px;
+      color: #94a3b8;
+    }
+
+    .w11-all-list {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .w11-all-list.grid-mode {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+    }
+
+    .w11-row-item {
       display: flex;
       align-items: center;
-      justify-content: space-between;
-      gap: 8px;
+      gap: 10px;
+      padding: 7px 10px;
+      border-radius: 8px;
+      border: none;
+      background: transparent;
+      color: #f1f5f9;
+      font-size: 12.5px;
+      cursor: pointer;
+      text-align: left;
+    }
+
+    .w11-row-item:hover {
+      background: rgba(56, 189, 248, 0.16);
+    }
+
+    .w11-empty {
+      padding: 12px;
+      text-align: center;
+      color: #94a3b8;
       font-size: 12px;
     }
 
-    .sm-foot button {
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(148, 163, 184, 0.25);
+    .sm-foot {
+      padding: 11px 18px;
+      background: rgba(2, 6, 23, 0.72);
+      border-top: 1px solid rgba(148, 163, 184, 0.18);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      font-size: 12.5px;
+    }
+
+    .w11-user-pill {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 600;
       color: #f8fafc;
-      padding: 5px 10px;
-      border-radius: 7px;
+    }
+
+    .w11-avatar {
+      width: 26px;
+      height: 26px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #38bdf8, #0284c7);
+      color: #071121;
+      font-size: 12px;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .w11-foot-actions {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .sm-foot button.w11-act-btn {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(148, 163, 184, 0.24);
+      color: #f8fafc;
+      padding: 6px 10px;
+      border-radius: 8px;
       font-size: 12px;
       cursor: pointer;
     }
 
-    .sm-foot button:hover {
+    .sm-foot button.w11-act-btn:hover {
       border-color: var(--accent);
+      background: rgba(56, 189, 248, 0.16);
+    }
+
+    .sm-foot button.w11-power-btn:hover {
+      border-color: #f87171;
+      background: rgba(239, 68, 68, 0.24);
+      color: #ffffff;
     }
 
     /* ================= CONTEXT MENU ================= */
@@ -564,7 +749,7 @@
       background: transparent;
       z-index: 9500;
       display: block;
-      pointer-events: none;
+      pointer-events: auto;
       transition: height 0.2s ease;
     }
 
@@ -583,6 +768,9 @@
       .desk-icon { width: 76px; height: 84px; }
       .desk-icon .ico-box { width: 34px; height: 34px; font-size: 19px; }
       .desk-icon .label { font-size: 10.5px; }
+      .w11-pinned-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .w11-recent-grid { grid-template-columns: 1fr; }
+      .w11-all-list.grid-mode { grid-template-columns: repeat(2, minmax(0, 1fr)); }
     }
   </style>
 </head>
@@ -635,17 +823,26 @@
     <div id="desktop-icons"></div>
   </main>
 
-  <!-- START MENU -->
+  <!-- WINDOWS 11 STYLE START MENU (DIBUKA DARI IKON ROKET) -->
   <div id="start-menu">
-    <div class="sm-top">
-      <input type="text" id="start-search" placeholder="Cari aplikasi..." autocomplete="off" />
+    <div class="w11-search-wrap">
+      <div class="w11-search-box">
+        <span>🔍</span>
+        <input type="text" id="start-search" placeholder="Search for apps, tools, and programs" autocomplete="off" />
+      </div>
     </div>
-    <div class="sm-list" id="start-apps"></div>
+
+    <div class="w11-scroll" id="start-apps"></div>
+
     <div class="sm-foot">
-      <span id="user-badge">guest</span>
-      <div style="display:flex;gap:6px;">
-        <button type="button" onclick="openWallpaperModal()">🖼️ Wallpaper</button>
-        <button type="button" id="lock-btn">🔒 Lock</button>
+      <div class="w11-user-pill">
+        <span class="w11-avatar" id="user-avatar">G</span>
+        <span id="user-badge">guest</span>
+      </div>
+      <div class="w11-foot-actions">
+        <button type="button" class="w11-act-btn" onclick="closeStartMenu(); openWallpaperModal();" title="Wallpaper">🖼️</button>
+        <button type="button" class="w11-act-btn" onclick="closeStartMenu(); openTerminalWindow();" title="Terminal">&gt;_</button>
+        <button type="button" class="w11-act-btn w11-power-btn" id="lock-btn" title="Lock / Keluar">⏻</button>
       </div>
     </div>
   </div>
@@ -763,6 +960,7 @@
     const loginPass = document.getElementById("login-pass");
     const loginError = document.getElementById("login-error");
     const userBadge = document.getElementById("user-badge");
+    const userAvatar = document.getElementById("user-avatar");
     const desktop = document.getElementById("desktop");
     const desktopIconsEl = document.getElementById("desktop-icons");
     const startMenu = document.getElementById("start-menu");
@@ -780,13 +978,14 @@
     let hiddenAppIds = new Set();
     let renameMap = {};
     let renameUndoStack = [];
+    let recentAppIds = [];
+    let w11AllGridMode = false;
     let sortMode = "default";
     let selectedAppId = null;
     let contextTargetApp = null;
     let activeWindowId = null;
     let topZ = 100;
     let bgIndex = 0;
-    let lastDockTrigger = "";
     const openWindows = new Map();
 
     function formatAppLabel(rawName) {
@@ -798,6 +997,26 @@
       toastEl.classList.add("show");
       clearTimeout(showToast._t);
       showToast._t = setTimeout(() => toastEl.classList.remove("show"), 2600);
+    }
+
+    function closeStartMenu() {
+      startMenu.classList.remove("open");
+    }
+
+    function loadRecentApps() {
+      try {
+        const raw = JSON.parse(localStorage.getItem("yos_w11_recent") || "[]");
+        if (Array.isArray(raw)) recentAppIds = raw;
+      } catch (_) {}
+    }
+
+    function recordRecentApp(appId) {
+      if (!appId) return;
+      recentAppIds = [appId, ...recentAppIds.filter((id) => id !== appId)].slice(0, 6);
+      try {
+        localStorage.setItem("yos_w11_recent", JSON.stringify(recentAppIds));
+      } catch (_) {}
+      renderStartApps(startSearch.value || "");
     }
 
     function setAuthMessage(text, type = "error") {
@@ -834,7 +1053,9 @@
     window.__yosSetSessionUI = (isAuthed, username = "guest", guestMode = false) => {
       isGuestSession = Boolean(isAuthed && guestMode);
       currentUsername = username || "guest";
-      userBadge.textContent = isGuestSession ? "guest (tamu)" : currentUsername;
+      const label = isGuestSession ? "guest (tamu)" : currentUsername;
+      userBadge.textContent = label;
+      userAvatar.textContent = (currentUsername || "G").charAt(0).toUpperCase();
       loginScreen.classList.toggle("hidden", isAuthed);
 
       try {
@@ -848,14 +1069,12 @@
       }
     };
 
-    // Tombol Guest Login
     document.getElementById("btn-guest-login").onclick = () => {
       setAuthMessage("", "");
       window.__yosSetSessionUI(true, "guest", true);
       showToast("👤 Masuk sebagai Guest");
     };
 
-    // Pulihkan sesi guest jika tab di-refresh
     try {
       if (sessionStorage.getItem("yos_guest") === "1") {
         window.__yosSetSessionUI(true, "guest", true);
@@ -863,7 +1082,7 @@
     } catch (_) {}
 
     document.getElementById("lock-btn").onclick = async () => {
-      startMenu.classList.remove("open");
+      closeStartMenu();
       if (isGuestSession) {
         window.__yosSetSessionUI(false, "guest", false);
         return;
@@ -1001,27 +1220,137 @@
       syncTaskbar();
     }
 
+    function createLaunchHandler(app) {
+      return () => {
+        closeStartMenu();
+        launchApp(app);
+      };
+    }
+
     function renderStartApps(filterText = "") {
       const q = filterText.trim().toLowerCase();
-      const apps = getSortedApps().filter((a) => !q || a.name.toLowerCase().includes(q));
+      const allApps = getSortedApps();
+      const filtered = q
+        ? allApps.filter((a) => a.name.toLowerCase().includes(q) || (a.url || "").toLowerCase().includes(q))
+        : allApps;
+
       startAppsEl.innerHTML = "";
 
-      if (!apps.length) {
-        startAppsEl.innerHTML = `<div style="padding:14px;text-align:center;color:#94a3b8;font-size:12.5px;">Tidak ada aplikasi cocok.</div>`;
+      if (q) {
+        const head = document.createElement("div");
+        head.className = "w11-section-head";
+        head.innerHTML = `<span class="w11-section-title">Search results (${filtered.length})</span>`;
+        startAppsEl.appendChild(head);
+
+        if (!filtered.length) {
+          startAppsEl.innerHTML += `<div class="w11-empty">Tidak ada aplikasi cocok dengan "${startSearch.value}".</div>`;
+          return;
+        }
+
+        const list = document.createElement("div");
+        list.className = "w11-all-list" + (w11AllGridMode ? " grid-mode" : "");
+        filtered.forEach((app) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "w11-row-item";
+          btn.innerHTML = `<span style="font-size:18px;">${app.icon || "⚙️"}</span><span>${app.name}</span>`;
+          btn.onclick = createLaunchHandler(app);
+          list.appendChild(btn);
+        });
+        startAppsEl.appendChild(list);
         return;
       }
 
-      apps.forEach((app) => {
-        const btn = document.createElement("button");
-        btn.type = "button";
-        btn.className = "sm-item";
-        btn.innerHTML = `<span style="font-size:18px;">${app.icon || "⚙️"}</span><span>${app.name}</span>`;
-        btn.onclick = () => {
-          startMenu.classList.remove("open");
-          launchApp(app);
-        };
-        startAppsEl.appendChild(btn);
+      // 1. Bagian Pinned
+      const pinnedApps = allApps.slice(0, 8);
+      if (pinnedApps.length) {
+        const pinnedSec = document.createElement("div");
+        const pHead = document.createElement("div");
+        pHead.className = "w11-section-head";
+        pHead.innerHTML = `<span class="w11-section-title">Pinned</span>`;
+        pinnedSec.appendChild(pHead);
+
+        const pGrid = document.createElement("div");
+        pGrid.className = "w11-pinned-grid";
+        pinnedApps.forEach((app) => {
+          const tile = document.createElement("button");
+          tile.type = "button";
+          tile.className = "w11-tile";
+          tile.title = app.name;
+          tile.innerHTML = `
+            <div class="t-ico">${app.icon || "⚙️"}</div>
+            <div class="t-lbl">${app.name}</div>
+          `;
+          tile.onclick = createLaunchHandler(app);
+          pGrid.appendChild(tile);
+        });
+        pinnedSec.appendChild(pGrid);
+        startAppsEl.appendChild(pinnedSec);
+      }
+
+      // 2. Bagian Recent
+      const appById = new Map(allApps.map((a) => [a.id, a]));
+      const recentList = recentAppIds.map((id) => appById.get(id)).filter(Boolean).slice(0, 4);
+      if (recentList.length) {
+        const recSec = document.createElement("div");
+        const rHead = document.createElement("div");
+        rHead.className = "w11-section-head";
+        rHead.innerHTML = `<span class="w11-section-title">Recent</span>`;
+        recSec.appendChild(rHead);
+
+        const rGrid = document.createElement("div");
+        rGrid.className = "w11-recent-grid";
+        recentList.forEach((app) => {
+          const item = document.createElement("button");
+          item.type = "button";
+          item.className = "w11-recent-item";
+          item.innerHTML = `
+            <span style="font-size:20px;">${app.icon || "⚙️"}</span>
+            <div class="w11-recent-meta">
+              <span class="w11-recent-name">${app.name}</span>
+              <span class="w11-recent-sub">Recently opened</span>
+            </div>
+          `;
+          item.onclick = createLaunchHandler(app);
+          rGrid.appendChild(item);
+        });
+        recSec.appendChild(rGrid);
+        startAppsEl.appendChild(recSec);
+      }
+
+      // 3. Bagian All Apps
+      const allSec = document.createElement("div");
+      const aHead = document.createElement("div");
+      aHead.className = "w11-section-head";
+      const aTitle = document.createElement("span");
+      aTitle.className = "w11-section-title";
+      aTitle.textContent = `All (${allApps.length})`;
+
+      const viewToggle = document.createElement("button");
+      viewToggle.type = "button";
+      viewToggle.className = "w11-chip-btn";
+      viewToggle.textContent = w11AllGridMode ? "View: List" : "View: Grid";
+      viewToggle.onclick = () => {
+        w11AllGridMode = !w11AllGridMode;
+        renderStartApps(startSearch.value || "");
+      };
+
+      aHead.appendChild(aTitle);
+      aHead.appendChild(viewToggle);
+      allSec.appendChild(aHead);
+
+      const listContainer = document.createElement("div");
+      listContainer.className = "w11-all-list" + (w11AllGridMode ? " grid-mode" : "");
+      allApps.forEach((app) => {
+        const row = document.createElement("button");
+        row.type = "button";
+        row.className = "w11-row-item";
+        row.innerHTML = `<span style="font-size:17px;">${app.icon || "⚙️"}</span><span>${app.name}</span>`;
+        row.onclick = createLaunchHandler(app);
+        listContainer.appendChild(row);
       });
+      allSec.appendChild(listContainer);
+      startAppsEl.appendChild(allSec);
     }
 
     startSearch.addEventListener("input", (e) => renderStartApps(e.target.value));
@@ -1405,6 +1734,7 @@
       makeDraggable(win, win.querySelector(".win-header"));
       desktop.appendChild(win);
       openWindows.set(id, { title: cleanTitle, icon, win });
+      recordRecentApp(id);
       focusWindow(id);
       return win;
     }
@@ -1556,7 +1886,7 @@
     });
 
     document.addEventListener("click", (e) => {
-      if (!e.target.closest("#start-menu")) startMenu.classList.remove("open");
+      if (!e.target.closest("#start-menu")) closeStartMenu();
       if (!e.target.closest(".ctx-popup")) closeAllContextMenus();
       if (!e.target.closest(".desk-icon")) {
         selectedAppId = null;
@@ -1568,7 +1898,7 @@
       const typing = ["INPUT", "TEXTAREA"].includes(document.activeElement?.tagName);
       if (e.key === "Escape") {
         closeAllContextMenus();
-        startMenu.classList.remove("open");
+        closeStartMenu();
         closeWallpaperModal();
       } else if (!typing && (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") {
         e.preventDefault();
@@ -1582,40 +1912,12 @@
       }
     });
 
-    function notifyDockHoverZone(clientY) {
-      const win = taskbarFrame.contentWindow;
-      if (!win) return;
-      if (clientY <= 16) {
-        if (lastDockTrigger !== "reveal") {
-          lastDockTrigger = "reveal";
-          taskbarFrame.classList.remove("is-hidden");
-          win.postMessage({ type: "yos:reveal-dock" }, "*");
-        }
-      } else if (clientY > 72) {
-        if (lastDockTrigger !== "hide") {
-          lastDockTrigger = "hide";
-          win.postMessage({ type: "yos:hide-dock" }, "*");
-        }
-      }
-    }
-
-    window.addEventListener("mousemove", (e) => {
-      notifyDockHoverZone(e.clientY);
-    });
-
-    window.addEventListener("touchstart", (e) => {
-      if (e.touches[0]) {
-        notifyDockHoverZone(e.touches[0].clientY);
-      }
-    }, { passive: true });
-
     window.addEventListener("message", (e) => {
       const data = e.data;
       if (!data || typeof data !== "object") return;
 
       if (data.type === "yos:dock-visibility") {
         taskbarFrame.classList.toggle("is-hidden", !data.visible);
-        if (!data.visible) lastDockTrigger = "hide";
       } else if (data.type === "yos:taskbar-ready") {
         syncTaskbar();
       } else if (data.type === "yos:toggle-start") {
@@ -1624,7 +1926,7 @@
         if (startMenu.classList.contains("open")) {
           startSearch.value = "";
           renderStartApps("");
-          startSearch.focus();
+          setTimeout(() => startSearch.focus(), 40);
         }
       } else if (data.type === "yos:search-apps") {
         closeAllContextMenus();
@@ -1635,7 +1937,7 @@
         openWallpaperModal();
       } else if (data.type === "yos:taskbar-app-click") {
         closeAllContextMenus();
-        startMenu.classList.remove("open");
+        closeStartMenu();
         const app = getSortedApps().find((a) => a.id === data.appId);
         if (!app) return;
 
@@ -1662,6 +1964,7 @@
       if (savedSize) setIconSize(savedSize);
     } catch (_) {}
 
+    loadRecentApps();
     initWallpaper();
     loadExternalApps();
   </script>
