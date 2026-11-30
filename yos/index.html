@@ -121,6 +121,41 @@
       cursor: not-allowed;
     }
 
+    .btn-guest {
+      width: 100%;
+      background: rgba(255, 255, 255, 0.08);
+      color: #e2e8f0;
+      border: 1px solid rgba(148, 163, 184, 0.28);
+      padding: 9px 14px;
+      border-radius: 9px;
+      font-weight: 600;
+      font-size: 13px;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .btn-guest:hover {
+      background: rgba(255, 255, 255, 0.14);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+
+    .auth-divider {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      color: #64748b;
+      font-size: 11.5px;
+    }
+
+    .auth-divider::before,
+    .auth-divider::after {
+      content: "";
+      flex: 1;
+      height: 1px;
+      background: rgba(148, 163, 184, 0.2);
+    }
+
     .auth-links {
       display: flex;
       justify-content: space-between;
@@ -553,7 +588,7 @@
 </head>
 <body>
 
-  <!-- LAYAR LOGIN / REGISTER / HINT RESET (FIREBASE) -->
+  <!-- LAYAR LOGIN / REGISTER / HINT RESET (FIREBASE + GUEST) -->
   <div id="login-screen">
     <div class="login-card">
       <h1>yos</h1>
@@ -563,6 +598,10 @@
         <input type="text" id="login-user" placeholder="Username" autocomplete="username" required />
         <input type="password" id="login-pass" placeholder="Password" autocomplete="current-password" required />
         <button type="submit" class="btn-submit" id="btn-login">Masuk</button>
+
+        <div class="auth-divider">atau</div>
+        <button type="button" class="btn-guest" id="btn-guest-login">👤 Masuk sebagai Guest (Tamu)</button>
+
         <div class="auth-links">
           <button type="button" class="auth-link-btn" id="to-register-btn">Register Akun</button>
           <button type="button" class="auth-link-btn" id="to-reset-btn">Lupa Password?</button>
@@ -735,6 +774,7 @@
     const taskbarFrame = document.getElementById("taskbar-frame");
 
     let currentUsername = "guest";
+    let isGuestSession = false;
     let registeredApps = [...BUILTIN_APPS];
     let customApps = [];
     let hiddenAppIds = new Set();
@@ -791,22 +831,47 @@
     document.getElementById("back-login-reg").onclick = () => switchAuthMode("login");
     document.getElementById("back-login-reset").onclick = () => switchAuthMode("login");
 
-    window.__yosSetSessionUI = (isAuthed, username = "guest") => {
+    window.__yosSetSessionUI = (isAuthed, username = "guest", guestMode = false) => {
+      isGuestSession = Boolean(isAuthed && guestMode);
       currentUsername = username || "guest";
-      userBadge.textContent = currentUsername;
+      userBadge.textContent = isGuestSession ? "guest (tamu)" : currentUsername;
       loginScreen.classList.toggle("hidden", isAuthed);
+
+      try {
+        if (isGuestSession) sessionStorage.setItem("yos_guest", "1");
+        else sessionStorage.removeItem("yos_guest");
+      } catch (_) {}
+
       if (!isAuthed) {
         loginPass.value = "";
         switchAuthMode("login");
       }
     };
 
+    // Tombol Guest Login
+    document.getElementById("btn-guest-login").onclick = () => {
+      setAuthMessage("", "");
+      window.__yosSetSessionUI(true, "guest", true);
+      showToast("👤 Masuk sebagai Guest");
+    };
+
+    // Pulihkan sesi guest jika tab di-refresh
+    try {
+      if (sessionStorage.getItem("yos_guest") === "1") {
+        window.__yosSetSessionUI(true, "guest", true);
+      }
+    } catch (_) {}
+
     document.getElementById("lock-btn").onclick = async () => {
       startMenu.classList.remove("open");
+      if (isGuestSession) {
+        window.__yosSetSessionUI(false, "guest", false);
+        return;
+      }
       if (window.__yosSignOut) {
         await window.__yosSignOut();
       } else {
-        window.__yosSetSessionUI(false, "guest");
+        window.__yosSetSessionUI(false, "guest", false);
       }
     };
 
@@ -1736,9 +1801,15 @@
     onAuthStateChanged(auth, (user) => {
       if (user) {
         const uname = user.displayName || (user.email ? user.email.split("@")[0] : "user");
-        window.__yosSetSessionUI(true, uname);
+        window.__yosSetSessionUI(true, uname, false);
       } else {
-        window.__yosSetSessionUI(false, "guest");
+        let keepGuest = false;
+        try { keepGuest = sessionStorage.getItem("yos_guest") === "1"; } catch (_) {}
+        if (keepGuest) {
+          window.__yosSetSessionUI(true, "guest", true);
+        } else {
+          window.__yosSetSessionUI(false, "guest", false);
+        }
       }
     });
   </script>
