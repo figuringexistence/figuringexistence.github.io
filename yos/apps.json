@@ -58,6 +58,15 @@
     "height": 300
   },
   {
+    "id": "slide-reader",
+    "name": "SlideReader.exe",
+    "icon": "🛠️",
+    "url": "Tools/slide-reader.html",
+    "folder": "C:\\yos\\Tools\\",
+    "width": 860,
+    "height": 560
+  },
+  {
     "id": "win32-runner",
     "name": "Win32Runner",
     "icon": "🪟",
