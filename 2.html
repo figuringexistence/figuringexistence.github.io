@@ -1,0 +1,594 @@
+<!DOCTYPE html>
+<html lang="id" class="scroll-smooth">
+<head>
+    <meta name="google-site-verification" content="NhavkPcoH3JTNQtwmyxVNkhhpH7G1bFqN-ewi6UMvHs" />
+    <script async src="https://pagead2.googlesyndication.com/pagead/js/adsbygoogle.js?client=ca-pub-7225836198965940"
+     crossorigin="anonymous"></script>
+
+    <link rel="canonical" href="https://figuringexistence.github.io/" />
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Yudi | Teknologi Informasi — Figuring Existence</title>
+    <!-- Google AdSense Account Tag -->
+    <meta name="google-adsense-account" content="ca-pub-7225836198965940">
+    <!-- Tailwind CSS CDN -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Font Awesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts: Plus Jakarta Sans & JetBrains Mono -->
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap');
+        body { font-family: 'Plus Jakarta Sans', sans-serif; }
+        .font-mono-code { font-family: 'JetBrains Mono', monospace; }
+
+        /* Pola grid halus untuk latar belakang */
+        .bg-grid-pattern {
+            background-image: linear-gradient(to right, rgba(99, 102, 241, 0.05) 1px, transparent 1px),
+                              linear-gradient(to bottom, rgba(99, 102, 241, 0.05) 1px, transparent 1px);
+            background-size: 36px 36px;
+        }
+
+        /* Custom Scrollbar Horizontal */
+        .custom-scroll-row {
+            scrollbar-width: thin;
+            scrollbar-color: #334155 #090d16;
+        }
+        .custom-scroll-row::-webkit-scrollbar {
+            height: 6px;
+        }
+        .custom-scroll-row::-webkit-scrollbar-track {
+            background: #090d16;
+            border-radius: 9999px;
+        }
+        .custom-scroll-row::-webkit-scrollbar-thumb {
+            background: #1e293b;
+            border-radius: 9999px;
+            border: 1px solid #334155;
+        }
+        .custom-scroll-row::-webkit-scrollbar-thumb:hover {
+            background: #4f46e5;
+        }
+    </style>
+</head>
+<body class="bg-slate-950 text-slate-100 min-h-screen selection:bg-indigo-500 selection:text-white relative overflow-x-hidden">
+
+    <!-- Ambient Glow Background -->
+    <div class="pointer-events-none fixed inset-0 bg-grid-pattern z-0"></div>
+    <div class="pointer-events-none absolute top-[-120px] left-1/2 -translate-x-1/2 w-[650px] h-[380px] bg-indigo-600/20 blur-[130px] rounded-full z-0"></div>
+    <div class="pointer-events-none absolute top-[240px] right-[-100px] w-[350px] h-[350px] bg-cyan-500/10 blur-[120px] rounded-full z-0"></div>
+
+    <!-- Header / Navbar -->
+    <header class="fixed top-0 left-0 right-0 z-50 bg-slate-950/80 backdrop-blur-xl border-b border-slate-800/70">
+        <div class="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
+            <a href="#" class="font-bold text-lg tracking-wider flex items-center gap-2 group">
+                <span class="w-2.5 h-2.5 rounded-sm bg-indigo-500 group-hover:rotate-45 transition-transform"></span>
+                <span class="bg-gradient-to-r from-indigo-400 via-purple-400 to-cyan-400 bg-clip-text text-transparent">
+                    YUDI.TIF
+                </span>
+            </a>
+
+            <!-- Desktop Menu -->
+            <nav class="hidden md:flex items-center space-x-7 text-sm font-medium text-slate-400">
+                <a href="#about" class="hover:text-indigo-400 transition">Tentang</a>
+                <a href="#skills" class="hover:text-indigo-400 transition">Keahlian</a>
+                <a href="#projects" class="hover:text-indigo-400 transition">Proyek</a>
+                <a href="#blog" class="hover:text-indigo-400 transition">Blog</a>
+                <a href="#education" class="hover:text-indigo-400 transition">Pendidikan</a>
+            </nav>
+
+            <div class="flex items-center gap-3">
+                <a href="#contact" class="bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-semibold px-4 py-2 rounded-full transition shadow-lg shadow-indigo-500/25">
+                    Hubungi Saya
+                </a>
+                <!-- Mobile Menu Button -->
+                <button id="mobile-menu-btn" type="button" aria-label="Buka menu" class="md:hidden w-9 h-9 rounded-xl bg-slate-900 border border-slate-800 text-slate-300 flex items-center justify-center hover:text-white transition">
+                    <i class="fa-solid fa-bars"></i>
+                </button>
+            </div>
+        </div>
+
+        <!-- Mobile Dropdown Nav -->
+        <div id="mobile-menu" class="hidden md:hidden bg-slate-950/95 border-b border-slate-800 px-6 py-4 space-y-3 text-sm font-medium text-slate-300">
+            <a href="#about" class="block py-1.5 hover:text-indigo-400 mobile-nav-link">Tentang</a>
+            <a href="#skills" class="block py-1.5 hover:text-indigo-400 mobile-nav-link">Keahlian</a>
+            <a href="#projects" class="block py-1.5 hover:text-indigo-400 mobile-nav-link">Proyek</a>
+            <a href="#blog" class="block py-1.5 hover:text-indigo-400 mobile-nav-link">Blog</a>
+            <a href="#education" class="block py-1.5 hover:text-indigo-400 mobile-nav-link">Pendidikan</a>
+        </div>
+    </header>
+
+    <main class="relative z-10">
+        <!-- Hero Section -->
+        <section class="pt-32 pb-20 px-6 max-w-5xl mx-auto flex flex-col-reverse md:flex-row items-center justify-between gap-12">
+            <div class="flex-1 space-y-6 text-center md:text-left">
+                <div class="inline-flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-indigo-500/10 border border-indigo-500/25 text-indigo-300 text-xs font-semibold">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 animate-ping"></span>
+                    <span>@figuringexistence &bull; Mahasiswa TIF</span>
+                </div>
+
+                <h1 class="text-4xl sm:text-5xl md:text-6xl font-extrabold tracking-tight leading-tight">
+                    Halo, Saya <span class="bg-gradient-to-r from-indigo-400 via-purple-400 to-cyan-400 bg-clip-text text-transparent">Yudi</span>
+                </h1>
+
+                <p class="text-slate-400 text-base md:text-lg leading-relaxed max-w-xl mx-auto md:mx-0">
+                    Mahasiswa Teknologi Informasi di <span class="text-slate-200 font-medium">Universitas Muhammadiyah Gombong</span>. Berfokus pada pengembangan aplikasi web interaktif, pemrograman, dan eksplorasi solusi digital kreatif.
+                </p>
+
+                <!-- Quick Stats / Highlights -->
+                <div class="flex flex-wrap items-center justify-center md:justify-start gap-6 pt-1 text-xs font-mono-code text-slate-400">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-terminal text-indigo-400"></i>
+                        <span>Web & C Developer</span>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-location-dot text-cyan-400"></i>
+                        <span>Gombong, Kebumen</span>
+                    </div>
+                </div>
+
+                <div class="flex flex-wrap items-center justify-center md:justify-start gap-3.5 pt-2">
+                    <a href="#projects" class="bg-indigo-600 hover:bg-indigo-500 text-white font-semibold px-6 py-3 rounded-xl transition flex items-center gap-2 shadow-lg shadow-indigo-600/30 hover:-translate-y-0.5">
+                        <i class="fa-solid fa-rocket"></i> Lihat Proyek
+                    </a>
+                    <a href="https://github.com/figuringexistence" target="_blank" class="bg-slate-900/90 hover:bg-slate-800 border border-slate-700/80 text-slate-200 font-semibold px-6 py-3 rounded-xl transition flex items-center gap-2 hover:-translate-y-0.5">
+                        <i class="fa-brands fa-github text-lg"></i> GitHub Profile
+                    </a>
+                </div>
+            </div>
+
+            <!-- Profile Photo Card -->
+            <div class="relative group">
+                <div class="absolute -inset-1.5 bg-gradient-to-tr from-indigo-600 via-purple-500 to-cyan-400 rounded-[28px] blur opacity-40 group-hover:opacity-75 transition duration-500"></div>
+                <div class="relative w-48 h-48 md:w-64 md:h-64 rounded-3xl bg-gradient-to-tr from-indigo-500 to-cyan-400 p-1 shadow-2xl">
+                    <div class="w-full h-full bg-slate-900 rounded-[21px] overflow-hidden">
+                        <img src="foto/1.jpg" alt="Foto Profil Yudi" class="w-full h-full object-cover group-hover:scale-105 transition duration-500">
+                    </div>
+                </div>
+                <div class="absolute -bottom-3 -right-3 bg-slate-900/95 border border-slate-700/80 backdrop-blur-md px-3.5 py-1.5 rounded-xl shadow-xl flex items-center gap-2 text-xs font-mono-code text-cyan-300">
+                    <i class="fa-solid fa-code"></i> Figuring Existence
+                </div>
+            </div>
+        </section>
+
+        <!-- About Section -->
+        <section id="about" class="py-20 px-6 max-w-5xl mx-auto border-t border-slate-800/70">
+            <h2 class="text-2xl font-bold mb-8 flex items-center gap-3">
+                <span class="w-9 h-9 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400 text-base">
+                    <i class="fa-solid fa-user"></i>
+                </span>
+                Tentang Saya
+            </h2>
+            <div class="bg-slate-900/50 backdrop-blur-sm border border-slate-800/80 rounded-2xl p-6 md:p-8 space-y-4 text-slate-300 leading-relaxed">
+                <p>
+                    Saya adalah mahasiswa program studi <strong class="text-white">Teknologi Informasi</strong> dengan ketertarikan mendalam pada pembuatan aplikasi web, pengelolaan basis data, dan pengembangan perangkat lunak mandiri di bawah nama developer <strong class="text-indigo-400">Figuring Existence</strong>.
+                </p>
+                <p>
+                    Terbiasa bekerja dengan teknologi web modern, konfigurasi server lokal maupun cloud (Termux, Firebase, GitHub Pages), serta aktif menyelesaikan berbagai studi kasus pemrograman dasar, sistem operasi, dan perangkat lunak terapan.
+                </p>
+            </div>
+        </section>
+
+        <!-- Skills Section -->
+        <section id="skills" class="py-20 px-6 max-w-5xl mx-auto border-t border-slate-800/70">
+            <h2 class="text-2xl font-bold mb-8 flex items-center gap-3">
+                <span class="w-9 h-9 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400 text-base">
+                    <i class="fa-solid fa-layer-group"></i>
+                </span>
+                Keahlian & Teknologi
+            </h2>
+            <div class="grid grid-cols-2 md:grid-cols-3 gap-4">
+                <div class="bg-slate-900/50 border border-slate-800/80 p-5 rounded-2xl hover:border-indigo-500/50 transition transform hover:-translate-y-1 flex items-start gap-4">
+                    <div class="w-11 h-11 rounded-xl bg-indigo-500/10 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-code text-xl text-indigo-400"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-white text-sm sm:text-base">C / C++</h3>
+                        <p class="text-xs text-slate-400 mt-1">Algoritma & Struktur Data</p>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900/50 border border-slate-800/80 p-5 rounded-2xl hover:border-orange-500/50 transition transform hover:-translate-y-1 flex items-start gap-4">
+                    <div class="w-11 h-11 rounded-xl bg-orange-500/10 flex items-center justify-center shrink-0">
+                        <i class="fa-brands fa-html5 text-xl text-orange-400"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-white text-sm sm:text-base">HTML / CSS / JS</h3>
+                        <p class="text-xs text-slate-400 mt-1">Tailwind & Frontend UI</p>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900/50 border border-slate-800/80 p-5 rounded-2xl hover:border-amber-500/50 transition transform hover:-translate-y-1 flex items-start gap-4">
+                    <div class="w-11 h-11 rounded-xl bg-amber-500/10 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-fire text-xl text-amber-400"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-white text-sm sm:text-base">Firebase</h3>
+                        <p class="text-xs text-slate-400 mt-1">Auth & Firestore Database</p>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900/50 border border-slate-800/80 p-5 rounded-2xl hover:border-red-500/50 transition transform hover:-translate-y-1 flex items-start gap-4">
+                    <div class="w-11 h-11 rounded-xl bg-red-500/10 flex items-center justify-center shrink-0">
+                        <i class="fa-brands fa-git-alt text-xl text-red-400"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-white text-sm sm:text-base">Git & GitHub</h3>
+                        <p class="text-xs text-slate-400 mt-1">Version Control & Pages</p>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900/50 border border-slate-800/80 p-5 rounded-2xl hover:border-cyan-500/50 transition transform hover:-translate-y-1 flex items-start gap-4">
+                    <div class="w-11 h-11 rounded-xl bg-cyan-500/10 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-database text-xl text-cyan-400"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-white text-sm sm:text-base">Basis Data SQL</h3>
+                        <p class="text-xs text-slate-400 mt-1">Perancangan & Normalisasi</p>
+                    </div>
+                </div>
+
+                <div class="bg-slate-900/50 border border-slate-800/80 p-5 rounded-2xl hover:border-emerald-500/50 transition transform hover:-translate-y-1 flex items-start gap-4">
+                    <div class="w-11 h-11 rounded-xl bg-emerald-500/10 flex items-center justify-center shrink-0">
+                        <i class="fa-solid fa-terminal text-xl text-emerald-400"></i>
+                    </div>
+                    <div>
+                        <h3 class="font-semibold text-white text-sm sm:text-base">Linux & Termux</h3>
+                        <p class="text-xs text-slate-400 mt-1">CLI & Server Environment</p>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Projects Section -->
+        <section id="projects" class="py-20 px-6 max-w-5xl mx-auto border-t border-slate-800/70">
+            <div class="flex items-center justify-between gap-4 mb-8">
+                <h2 class="text-2xl font-bold flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400 text-base">
+                        <i class="fa-solid fa-laptop-code"></i>
+                    </span>
+                    Proyek Pilihan
+                </h2>
+                <div class="hidden sm:flex items-center gap-2">
+                    <button id="proj-prev-btn" type="button" aria-label="Proyek sebelumnya"
+                        class="w-9 h-9 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-white flex items-center justify-center transition">
+                        <i class="fa-solid fa-chevron-left text-xs"></i>
+                    </button>
+                    <button id="proj-next-btn" type="button" aria-label="Proyek berikutnya"
+                        class="w-9 h-9 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-white flex items-center justify-center transition">
+                        <i class="fa-solid fa-chevron-right text-xs"></i>
+                    </button>
+                </div>
+            </div>
+
+            <div id="projects-container" class="custom-scroll-row min-w-0 w-full max-w-full flex overflow-x-auto gap-6 pb-4 snap-x scroll-smooth">
+                <!-- Project 1 -->
+                <div class="flex-none w-[310px] md:w-[360px] snap-start bg-slate-900/60 border border-slate-800/80 rounded-2xl p-6 flex flex-col justify-between hover:border-indigo-500/60 transition group">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-xs font-semibold px-3 py-1 bg-indigo-500/10 text-indigo-400 rounded-full border border-indigo-500/20">Web App</span>
+                            <i class="fa-solid fa-folder-open text-slate-600 group-hover:text-indigo-400 transition text-lg"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-white mb-2 group-hover:text-indigo-300 transition">Unimugo Space</h3>
+                        <p class="text-slate-400 text-sm mb-4 leading-relaxed">
+                            Aplikasi web interaktif jadwal kuliah mahasiswa Universitas Muhammadiyah Gombong lengkap dengan sistem autentikasi Firebase dan pencarian jadwal terintegrasi.
+                        </p>
+                    </div>
+                    <div class="flex items-center justify-between pt-4 border-t border-slate-800/70">
+                        <span class="text-xs font-mono-code text-slate-500">Tailwind &bull; Firebase</span>
+                        <a href="https://figuringexistence.github.io/" target="_blank" class="text-indigo-400 hover:text-indigo-300 text-sm font-medium flex items-center gap-1.5">
+                            Kunjungi <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Project 2 -->
+                <div class="flex-none w-[310px] md:w-[360px] snap-start bg-slate-900/60 border border-slate-800/80 rounded-2xl p-6 flex flex-col justify-between hover:border-cyan-500/60 transition group">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-xs font-semibold px-3 py-1 bg-cyan-500/10 text-cyan-400 rounded-full border border-cyan-500/20">Open Source</span>
+                            <i class="fa-solid fa-code text-slate-600 group-hover:text-cyan-400 transition text-lg"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-white mb-2 group-hover:text-cyan-300 transition">Pemrograman Dasar Repos</h3>
+                        <p class="text-slate-400 text-sm mb-4 leading-relaxed">
+                            Kumpulan kode sumber dan latihan praktikum Bahasa C untuk mendukung perkuliahan Pemrograman Dasar, mencakup pola logika, array, dan fungsi modular.
+                        </p>
+                    </div>
+                    <div class="flex items-center justify-between pt-4 border-t border-slate-800/70">
+                        <span class="text-xs font-mono-code text-slate-500">C Language</span>
+                        <a href="https://github.com/figuringexistence" target="_blank" class="text-cyan-400 hover:text-cyan-300 text-sm font-medium flex items-center gap-1.5">
+                            GitHub <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Project 3 -->
+                <div class="flex-none w-[310px] md:w-[360px] snap-start bg-slate-900/60 border border-slate-800/80 rounded-2xl p-6 flex flex-col justify-between hover:border-purple-500/60 transition group">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-xs font-semibold px-3 py-1 bg-purple-500/10 text-purple-400 rounded-full border border-purple-500/20">Web Tools</span>
+                            <i class="fa-solid fa-paste text-slate-600 group-hover:text-purple-400 transition text-lg"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-white mb-2 group-hover:text-purple-300 transition">Paste Text</h3>
+                        <p class="text-slate-400 text-sm mb-4 leading-relaxed">
+                            Solusi praktis untuk mengelola, menyunting, dan mentransfer potongan teks atau kode mentah dengan cepat tanpa memerlukan tambahan aplikasi.
+                        </p>
+                    </div>
+                    <div class="flex items-center justify-between pt-4 border-t border-slate-800/70">
+                        <span class="text-xs font-mono-code text-slate-500">Utility &bull; Productivity</span>
+                        <a href="/pastetext" target="_blank" class="text-purple-400 hover:text-purple-300 text-sm font-medium flex items-center gap-1.5">
+                            Buka Tool <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Project 4 -->
+                <div class="flex-none w-[310px] md:w-[360px] snap-start bg-slate-900/60 border border-slate-800/80 rounded-2xl p-6 flex flex-col justify-between hover:border-emerald-500/60 transition group">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-xs font-semibold px-3 py-1 bg-emerald-500/10 text-emerald-400 rounded-full border border-emerald-500/20">Tech Blog</span>
+                            <i class="fa-solid fa-book-open text-slate-600 group-hover:text-emerald-400 transition text-lg"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-white mb-2 group-hover:text-emerald-300 transition">Logtif</h3>
+                        <p class="text-slate-400 text-sm mb-4 leading-relaxed">
+                            Kumpulan catatan perkuliahan, panduan teknis, dan trik seputar dunia TI yang ditulis ringkas agar mudah dipahami dan dipraktikkan kembali.
+                        </p>
+                    </div>
+                    <div class="flex items-center justify-between pt-4 border-t border-slate-800/70">
+                        <span class="text-xs font-mono-code text-slate-500">Artikel & Catatan</span>
+                        <a href="https://logtif.blogspot.com/" target="_blank" class="text-emerald-400 hover:text-emerald-300 text-sm font-medium flex items-center gap-1.5">
+                            Kunjungi Blog <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                        </a>
+                    </div>
+                </div>
+
+                <!-- Project 5 -->
+                <div class="flex-none w-[310px] md:w-[360px] snap-start bg-slate-900/60 border border-slate-800/80 rounded-2xl p-6 flex flex-col justify-between hover:border-amber-500/60 transition group">
+                    <div>
+                        <div class="flex items-center justify-between mb-4">
+                            <span class="text-xs font-semibold px-3 py-1 bg-amber-500/10 text-amber-400 rounded-full border border-amber-500/20">Dev Sandbox</span>
+                            <i class="fa-solid fa-terminal text-slate-600 group-hover:text-amber-400 transition text-lg"></i>
+                        </div>
+                        <h3 class="text-lg font-bold text-white mb-2 group-hover:text-amber-300 transition">Web Compiler</h3>
+                        <p class="text-slate-400 text-sm mb-4 leading-relaxed">
+                            Ruang latihan koding berbasis web untuk menulis, menjalankan, dan menguji berbagai bahasa pemrograman langsung dari browser tanpa instalasi tambahan.
+                        </p>
+                    </div>
+                    <div class="flex items-center justify-between pt-4 border-t border-slate-800/70">
+                        <span class="text-xs font-mono-code text-slate-500">Online Runner</span>
+                        <a href="/compiler" target="_blank" class="text-amber-400 hover:text-amber-300 text-sm font-medium flex items-center gap-1.5">
+                            Buka Compiler <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                        </a>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Blog Section (Otomatis dari logtif.blogspot.com) -->
+        <section id="blog" class="py-20 px-6 max-w-5xl mx-auto border-t border-slate-800/70">
+            <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+                <h2 class="text-2xl font-bold flex items-center gap-3">
+                    <span class="w-9 h-9 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400 text-base">
+                        <i class="fa-solid fa-newspaper"></i>
+                    </span>
+                    Tulisan & Catatan Terbaru
+                </h2>
+                <div class="flex items-center gap-4">
+                    <div class="hidden sm:flex items-center gap-2">
+                        <button id="blog-prev-btn" type="button" aria-label="Geser ke kiri"
+                            class="w-9 h-9 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-white flex items-center justify-center transition">
+                            <i class="fa-solid fa-chevron-left text-xs"></i>
+                        </button>
+                        <button id="blog-next-btn" type="button" aria-label="Geser ke kanan"
+                            class="w-9 h-9 rounded-xl bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-300 hover:text-white flex items-center justify-center transition">
+                            <i class="fa-solid fa-chevron-right text-xs"></i>
+                        </button>
+                    </div>
+                    <a href="https://logtif.blogspot.com/" target="_blank" class="text-sm text-indigo-400 hover:text-indigo-300 font-medium flex items-center gap-1.5 w-fit">
+                        Semua Artikel <i class="fa-solid fa-arrow-up-right-from-square text-xs"></i>
+                    </a>
+                </div>
+            </div>
+
+            <!-- Search Bar Postingan Blog -->
+            <div class="relative mb-6">
+                <i class="fa-solid fa-magnifying-glass text-slate-500 absolute left-4 top-1/2 -translate-y-1/2 text-sm"></i>
+                <input id="blog-search-input" type="text" placeholder="Cari judul, isi, atau label postingan blog..."
+                    class="w-full bg-slate-900/70 border border-slate-800 focus:border-indigo-500 focus:outline-none rounded-xl pl-11 pr-10 py-3 text-sm text-slate-100 placeholder-slate-500 transition">
+                <button id="blog-search-clear" type="button" aria-label="Hapus pencarian"
+                    class="hidden text-slate-400 hover:text-white absolute right-3.5 top-1/2 -translate-y-1/2 text-sm">
+                    <i class="fa-solid fa-xmark"></i>
+                </button>
+            </div>
+
+            <div id="blog-posts-container" class="flex gap-6 overflow-x-auto scroll-smooth snap-x snap-mandatory pb-4 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+                <div class="w-full sm:w-[calc(50%-12px)] md:w-[calc(33.333%-16px)] shrink-0 snap-start bg-slate-900/50 border border-slate-800/80 rounded-2xl p-6 animate-pulse space-y-4">
+                    <div class="h-4 bg-slate-800 rounded w-1/3"></div>
+                    <div class="h-6 bg-slate-800 rounded w-3/4"></div>
+                    <div class="space-y-2">
+                        <div class="h-3 bg-slate-800 rounded"></div>
+                        <div class="h-3 bg-slate-800 rounded w-5/6"></div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Education Section -->
+        <section id="education" class="py-20 px-6 max-w-5xl mx-auto border-t border-slate-800/70">
+            <h2 class="text-2xl font-bold mb-8 flex items-center gap-3">
+                <span class="w-9 h-9 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400 text-base">
+                    <i class="fa-solid fa-graduation-cap"></i>
+                </span>
+                Pendidikan
+            </h2>
+            <div class="bg-slate-900/50 border border-slate-800/80 rounded-2xl p-6 md:p-8 relative overflow-hidden">
+                <div class="absolute top-0 left-0 w-1 h-full bg-gradient-to-b from-indigo-500 to-cyan-400"></div>
+                <div class="flex flex-col md:flex-row md:items-center justify-between gap-2 mb-3">
+                    <h3 class="text-lg font-bold text-white">S1 - Teknologi Informasi</h3>
+                    <span class="text-xs font-semibold px-3 py-1 bg-indigo-500/10 text-indigo-300 border border-indigo-500/20 rounded-full w-fit">2026 - Sekarang</span>
+                </div>
+                <p class="text-indigo-400 text-sm font-semibold mb-2">Universitas Muhammadiyah Gombong (UNIMUGO)</p>
+                <p class="text-slate-400 text-sm">
+                    <span class="font-mono-code text-slate-300">NIM: 202614013</span> &bull; Aktif mengikuti perkuliahan, riset mahasiswa, serta pengembangan proyek pemrograman berbasis web.
+                </p>
+            </div>
+        </section>
+
+        <!-- Contact Section -->
+        <section id="contact" class="py-20 px-6 max-w-5xl mx-auto border-t border-slate-800/70">
+            <div class="bg-gradient-to-br from-slate-900 via-slate-900/90 to-indigo-950/40 border border-slate-800 rounded-3xl p-8 md:p-10 flex flex-col md:flex-row items-center justify-between gap-6">
+                <div class="text-center md:text-left">
+                    <span class="text-xs font-mono-code uppercase tracking-wider text-indigo-400 font-semibold">Mari Terhubung</span>
+                    <h2 class="text-2xl font-bold text-white mt-1 mb-2">Tertarik berkolaborasi atau berdiskusi?</h2>
+                    <p class="text-slate-400 text-sm max-w-md">Jangan ragu untuk menghubungi langsung melalui WhatsApp atau jelajahi repositori kode saya di GitHub.</p>
+                </div>
+                <div class="flex flex-wrap items-center justify-center gap-3.5 shrink-0">
+                    <a href="https://wa.me/6287715079335" target="_blank" class="bg-emerald-600 hover:bg-emerald-500 text-white font-semibold px-5 py-3 rounded-xl transition flex items-center gap-2 shadow-lg shadow-emerald-600/20 text-sm">
+                        <i class="fa-brands fa-whatsapp text-lg"></i> WhatsApp
+                    </a>
+                    <a href="https://github.com/figuringexistence" target="_blank" class="bg-slate-800 hover:bg-slate-700 border border-slate-700 text-white font-semibold px-5 py-3 rounded-xl transition flex items-center gap-2 text-sm">
+                        <i class="fa-brands fa-github text-lg"></i> GitHub
+                    </a>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Footer -->
+    <footer class="relative z-10 py-8 border-t border-slate-800/70 text-center text-slate-500 text-xs">
+        <p>&copy; 2026 Yudi &bull; <span class="text-slate-400">Figuring Existence</span></p>
+    </footer>
+
+    <script>
+        let allBlogPosts = [];
+
+        function parseBloggerEntries(data) {
+            const entries = (data.feed && data.feed.entry) ? data.feed.entry : [];
+            return entries.map(entry => {
+                const title = entry.title && entry.title.$t ? entry.title.$t : 'Tanpa Judul';
+                const linkObj = entry.link ? entry.link.find(l => l.rel === 'alternate') : null;
+                const link = linkObj ? linkObj.href : 'https://logtif.blogspot.com/';
+                const pubDate = entry.published && entry.published.$t ? new Date(entry.published.$t) : null;
+                const formattedDate = pubDate ? pubDate.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: 'numeric' }) : '';
+                const rawContent = entry.summary ? entry.summary.$t : (entry.content ? entry.content.$t : '');
+                const tempDiv = document.createElement('div');
+                tempDiv.innerHTML = rawContent;
+                const cleanText = (tempDiv.textContent || tempDiv.innerText || '').trim();
+                const snippet = cleanText.length > 115 ? cleanText.substring(0, 115).trim() + '...' : cleanText;
+                const category = (entry.category && entry.category.length > 0 && entry.category[0].term) ? entry.category[0].term : 'Artikel';
+
+                return { title, link, formattedDate, cleanText, snippet, category };
+            });
+        }
+
+        function renderBlogCards(posts) {
+            const container = document.getElementById('blog-posts-container');
+
+            if (!posts || posts.length === 0) {
+                container.innerHTML = `<div class="w-full bg-slate-900/50 border border-slate-800 rounded-2xl p-6 text-center text-slate-400 text-sm">Tidak ada postingan blog yang cocok dengan pencarian.</div>`;
+                return;
+            }
+
+            let html = '';
+            posts.forEach(post => {
+                html += `
+                <article class="w-full sm:w-[calc(50%-12px)] md:w-[calc(33.333%-16px)] shrink-0 snap-start bg-slate-900/60 border border-slate-800/80 rounded-2xl p-6 flex flex-col justify-between hover:border-indigo-500/50 transition group">
+                    <div>
+                        <div class="flex items-center justify-between gap-2 mb-3">
+                            <span class="text-xs font-semibold px-2.5 py-0.5 bg-indigo-500/10 text-indigo-400 rounded-full border border-indigo-500/20 truncate max-w-[140px]">${post.category}</span>
+                            <span class="text-xs text-slate-500 flex items-center gap-1 shrink-0"><i class="fa-regular fa-calendar"></i> ${post.formattedDate}</span>
+                        </div>
+                        <h3 class="text-base font-bold text-white mb-2 line-clamp-2 group-hover:text-indigo-400 transition">
+                            <a href="${post.link}" target="_blank">${post.title}</a>
+                        </h3>
+                        <p class="text-slate-400 text-sm mb-4 leading-relaxed line-clamp-3">${post.snippet}</p>
+                    </div>
+                    <div class="pt-4 border-t border-slate-800/60 flex items-center justify-between">
+                        <span class="text-xs font-mono-code text-slate-500">logtif</span>
+                        <a href="${post.link}" target="_blank" class="text-indigo-400 hover:text-indigo-300 text-sm font-medium flex items-center gap-1">Baca <i class="fa-solid fa-arrow-right text-xs"></i></a>
+                    </div>
+                </article>`;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function renderBloggerPosts(data) {
+            allBlogPosts = parseBloggerEntries(data);
+            renderBlogCards(allBlogPosts);
+        }
+
+        document.addEventListener('DOMContentLoaded', () => {
+            // Mobile Nav Toggle
+            const mobileMenuBtn = document.getElementById('mobile-menu-btn');
+            const mobileMenu = document.getElementById('mobile-menu');
+            mobileMenuBtn.addEventListener('click', () => {
+                mobileMenu.classList.toggle('hidden');
+            });
+            document.querySelectorAll('.mobile-nav-link').forEach(link => {
+                link.addEventListener('click', () => mobileMenu.classList.add('hidden'));
+            });
+
+            // Projects Horizontal Controls
+            const projContainer = document.getElementById('projects-container');
+            const projPrevBtn = document.getElementById('proj-prev-btn');
+            const projNextBtn = document.getElementById('proj-next-btn');
+
+            projPrevBtn.addEventListener('click', () => {
+                projContainer.scrollBy({ left: -380, behavior: 'smooth' });
+            });
+            projNextBtn.addEventListener('click', () => {
+                projContainer.scrollBy({ left: 380, behavior: 'smooth' });
+            });
+
+            // Blog Search & Controls
+            const container = document.getElementById('blog-posts-container');
+            const searchInput = document.getElementById('blog-search-input');
+            const clearBtn = document.getElementById('blog-search-clear');
+            const prevBtn = document.getElementById('blog-prev-btn');
+            const nextBtn = document.getElementById('blog-next-btn');
+
+            searchInput.addEventListener('input', () => {
+                const keyword = searchInput.value.trim().toLowerCase();
+                clearBtn.classList.toggle('hidden', keyword.length === 0);
+
+                if (!keyword) {
+                    renderBlogCards(allBlogPosts);
+                    container.scrollLeft = 0;
+                    return;
+                }
+
+                const filtered = allBlogPosts.filter(post =>
+                    post.title.toLowerCase().includes(keyword) ||
+                    post.cleanText.toLowerCase().includes(keyword) ||
+                    post.category.toLowerCase().includes(keyword)
+                );
+
+                renderBlogCards(filtered);
+                container.scrollLeft = 0;
+            });
+
+            clearBtn.addEventListener('click', () => {
+                searchInput.value = '';
+                clearBtn.classList.add('hidden');
+                renderBlogCards(allBlogPosts);
+                container.scrollLeft = 0;
+                searchInput.focus();
+            });
+
+            const getScrollStep = () => {
+                const card = container.querySelector('article');
+                return card ? card.offsetWidth + 24 : 340;
+            };
+
+            prevBtn.addEventListener('click', () => {
+                container.scrollBy({ left: -getScrollStep(), behavior: 'smooth' });
+            });
+
+            nextBtn.addEventListener('click', () => {
+                container.scrollBy({ left: getScrollStep(), behavior: 'smooth' });
+            });
+        });
+    </script>
+    <script src="https://logtif.blogspot.com/feeds/posts/default?alt=json-in-script&max-results=15&callback=renderBloggerPosts"></script>
+</body>
+</html>
