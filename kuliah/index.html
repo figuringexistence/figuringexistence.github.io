@@ -1,0 +1,296 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Kuliah — Daftar Mata Kuliah</title>
+  <style>
+    :root {
+      --bg: #070d19;
+      --surface: #111c33;
+      --surface-hover: #172746;
+      --border: rgba(148, 163, 184, 0.22);
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #0f766e;
+      --accent: #14b8a6;
+      --accent-soft: rgba(20, 184, 166, 0.15);
+      --amber: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 85% 12%, rgba(245, 158, 11, 0.14), transparent 36%),
+        radial-gradient(circle at 15% 88%, rgba(20, 184, 166, 0.16), transparent 42%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      padding: 36px 20px;
+    }
+
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+    }
+
+    .topbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: flex-end;
+      gap: 16px;
+      margin-bottom: 24px;
+      padding-bottom: 18px;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .badge {
+      display: inline-block;
+      background: var(--accent-soft);
+      color: #5eead4;
+      border: 1px solid rgba(94, 234, 212, 0.3);
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      padding: 4px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
+    }
+
+    h1 {
+      font-size: clamp(1.5rem, 3vw, 2.1rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+
+    .subtitle {
+      color: var(--muted);
+      font-size: 0.94rem;
+      margin-top: 6px;
+    }
+
+    .path-pill {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+      color: #fde68a;
+      background: rgba(245, 158, 11, 0.12);
+      border: 1px solid rgba(245, 158, 11, 0.3);
+      padding: 7px 12px;
+      border-radius: 10px;
+    }
+
+    .search-box {
+      margin-bottom: 22px;
+    }
+
+    .search-input {
+      width: 100%;
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 12px 16px;
+      font-size: 0.95rem;
+      outline: none;
+      transition: border-color 0.15s ease;
+    }
+
+    .search-input:focus {
+      border-color: var(--accent);
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+      gap: 16px;
+    }
+
+    .folder-card {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+      text-decoration: none;
+      color: inherit;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 18px;
+      transition: transform 0.18s ease, border-color 0.18s ease, background 0.18s ease;
+    }
+
+    .folder-card:hover {
+      transform: translateY(-3px);
+      background: var(--surface-hover);
+      border-color: var(--accent);
+    }
+
+    .folder-head {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .folder-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: #5eead4;
+      display: grid;
+      place-items: center;
+      font-size: 1.35rem;
+      flex-shrink: 0;
+    }
+
+    .folder-title {
+      font-size: 1.08rem;
+      font-weight: 700;
+    }
+
+    .folder-sub {
+      font-size: 0.85rem;
+      color: var(--muted);
+      line-height: 1.4;
+    }
+
+    .folder-link {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      color: #5eead4;
+      background: rgba(7, 13, 25, 0.65);
+      padding: 6px 10px;
+      border-radius: 8px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .empty {
+      grid-column: 1 / -1;
+      text-align: center;
+      padding: 40px 20px;
+      background: var(--surface);
+      border: 1px dashed var(--border);
+      border-radius: 16px;
+      color: var(--muted);
+    }
+
+    .footer-note {
+      margin-top: 24px;
+      padding: 14px 16px;
+      border-radius: 12px;
+      background: rgba(17, 28, 51, 0.75);
+      border: 1px solid var(--border);
+      color: var(--muted);
+      font-size: 0.84rem;
+      line-height: 1.5;
+    }
+
+    .footer-note code {
+      color: #5eead4;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <div class="topbar">
+      <div>
+        <div class="badge">Direktori Perkuliahan</div>
+        <h1>Folder Mata Kuliah</h1>
+        <p class="subtitle">Pilih folder mata kuliah di dalam <code>/kuliah/</code> untuk membuka materinya</p>
+      </div>
+      <div class="path-pill">figuringexistence.github.io/kuliah/</div>
+    </div>
+
+    <div class="search-box">
+      <input
+        type="text"
+        id="search"
+        class="search-input"
+        placeholder="Cari folder mata kuliah (misal: agama)..."
+        autocomplete="off"
+      />
+    </div>
+
+    <div class="grid" id="grid"></div>
+
+    <div class="footer-note">
+      File ini diletakkan di <code>/kuliah/index.html</code>. Saat menambah folder baru di dalam <code>/kuliah/</code>
+      (misalnya <code>/kuliah/algoritma/</code>), cukup tambahkan objek baru ke array <code>KULIAH_FOLDERS</code>
+      di dalam <code>&lt;script&gt;</code>.
+    </div>
+  </div>
+
+  <script>
+    // Daftar folder yang berada di dalam folder /kuliah/
+    const KULIAH_FOLDERS = [
+      {
+        folder: 'agama',
+        title: 'Agama',
+        desc: 'Buka folder /kuliah/agama/',
+        href: './agama/'
+      }
+      // Contoh menambah folder mata kuliah lain di dalam /kuliah/:
+      // {
+      //   folder: 'pancasila',
+      //   title: 'Pancasila',
+      //   desc: 'Buka folder /kuliah/pancasila/',
+      //   href: './pancasila/'
+      // }
+    ];
+
+    const grid = document.getElementById('grid');
+    const search = document.getElementById('search');
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;');
+    }
+
+    function render() {
+      const q = search.value.trim().toLowerCase();
+      const list = KULIAH_FOLDERS.filter(
+        (item) =>
+          item.folder.toLowerCase().includes(q) ||
+          item.title.toLowerCase().includes(q) ||
+          (item.desc && item.desc.toLowerCase().includes(q))
+      );
+
+      if (list.length === 0) {
+        grid.innerHTML = `<div class="empty">Folder tidak ditemukan.</div>`;
+        return;
+      }
+
+      grid.innerHTML = list
+        .map(
+          (item) => `
+          <a class="folder-card" href="${escapeHtml(item.href)}">
+            <div class="folder-head">
+              <div class="folder-icon">📁</div>
+              <div class="folder-title">${escapeHtml(item.title)}</div>
+            </div>
+            <div class="folder-sub">${escapeHtml(item.desc || 'Buka folder')}</div>
+            <div class="folder-link">./${escapeHtml(item.folder)}/</div>
+          </a>
+        `
+        )
+        .join('');
+    }
+
+    search.addEventListener('input', render);
+    render();
+  </script>
+</body>
+</html>
