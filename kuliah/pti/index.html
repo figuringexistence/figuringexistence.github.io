@@ -1,0 +1,1438 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Presentasi Kelompok 2 — Sistem Informasi & Pengambilan Keputusan</title>
+  <style>
+    :root {
+      --bg-outer: #070d19;
+      --bg-slide: #ffffff;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-light: #e6f4f1;
+      --accent: #d97706;
+      --accent-light: #fef3c7;
+      --danger: #b91c1c;
+      --danger-light: #fef2f2;
+      --text: #1e293b;
+      --muted: #475569;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: var(--bg-outer);
+      color: var(--text);
+      user-select: none;
+    }
+
+    .deck {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.12);
+      flex-shrink: 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 8.33%;
+      background: linear-gradient(90deg, #14b8a6, #f59e0b);
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Stage */
+    .stage {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(8px, 1.8vh, 20px) clamp(8px, 2.2vw, 28px);
+      overflow: hidden;
+      perspective: 1400px;
+    }
+
+    .slide {
+      display: none;
+      width: 100%;
+      max-width: 1220px;
+      height: 100%;
+      background: var(--bg-slide);
+      border-radius: clamp(12px, 1.8vw, 22px);
+      padding: clamp(14px, 2.5vh, 28px) clamp(16px, 2.8vw, 38px);
+      box-shadow: 0 28px 65px rgba(0, 0, 0, 0.6);
+      border-top: clamp(4px, 0.8vh, 7px) solid var(--primary);
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    /* VARIASI EFEK PERPINDAHAN SLIDE */
+    .fx-slide-right { animation: fxSlideRight 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .fx-slide-left  { animation: fxSlideLeft 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .fx-zoom-in     { animation: fxZoomIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .fx-flip-y      { animation: fxFlipY 0.65s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .fx-rise-up     { animation: fxRiseUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .fx-curtain     { animation: fxCurtain 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+    @keyframes fxSlideRight {
+      from { opacity: 0; transform: translateX(70px) scale(0.97); }
+      to   { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    @keyframes fxSlideLeft {
+      from { opacity: 0; transform: translateX(-70px) scale(0.97); }
+      to   { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    @keyframes fxZoomIn {
+      from { opacity: 0; transform: scale(0.86); filter: blur(4px); }
+      to   { opacity: 1; transform: scale(1); filter: blur(0); }
+    }
+    @keyframes fxFlipY {
+      from { opacity: 0; transform: rotateY(-24deg) scale(0.94); }
+      to   { opacity: 1; transform: rotateY(0deg) scale(1); }
+    }
+    @keyframes fxRiseUp {
+      from { opacity: 0; transform: translateY(55px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes fxCurtain {
+      from { opacity: 0; clip-path: inset(0 50% 0 50%); transform: scale(0.98); }
+      to   { opacity: 1; clip-path: inset(0 0% 0 0%); transform: scale(1); }
+    }
+
+    /* Animasi Stagger Isi Kartu */
+    .slide.active .anim-item {
+      animation: itemPop 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .slide.active .anim-item:nth-child(1) { animation-delay: 0.08s; }
+    .slide.active .anim-item:nth-child(2) { animation-delay: 0.16s; }
+    .slide.active .anim-item:nth-child(3) { animation-delay: 0.24s; }
+    .slide.active .anim-item:nth-child(4) { animation-delay: 0.32s; }
+
+    @keyframes itemPop {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cover & Hero Slides */
+    .slide.hero-slide {
+      background: radial-gradient(circle at 85% 22%, rgba(20, 184, 166, 0.32), transparent 48%),
+                  linear-gradient(135deg, #093b37 0%, #0f766e 58%, #115e59 100%);
+      color: #ffffff;
+      border-top: clamp(4px, 0.8vh, 7px) solid #f59e0b;
+      justify-content: center;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      align-items: center;
+      gap: clamp(14px, 2.8vw, 34px);
+      width: 100%;
+      height: 100%;
+    }
+
+    @media (max-width: 780px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 12px; }
+      .hero-illus-wrap { display: none; }
+    }
+
+    .hero-illus-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      max-height: 360px;
+    }
+
+    .hero-illus-wrap svg {
+      width: 100%;
+      height: 100%;
+      max-height: 330px;
+      filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.28));
+    }
+
+    .slide-header {
+      flex-shrink: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: clamp(6px, 1vh, 10px);
+      border-bottom: 2px solid var(--border);
+    }
+
+    .header-left { min-width: 0; }
+
+    .badge {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-size: clamp(0.62rem, 1.25vh, 0.75rem);
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: clamp(3px, 0.5vh, 5px) clamp(8px, 1.2vw, 12px);
+      border-radius: 999px;
+      margin-bottom: clamp(3px, 0.6vh, 6px);
+    }
+
+    .hero-slide .badge { background: #d97706; color: #ffffff; }
+
+    h1 {
+      font-size: clamp(1.3rem, 3.8vh, 2.3rem);
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: clamp(6px, 1.1vh, 10px);
+    }
+
+    h2 {
+      font-size: clamp(1.02rem, 2.6vh, 1.58rem);
+      font-weight: 800;
+      color: var(--primary-dark);
+      line-height: 1.2;
+    }
+
+    .hero-sub {
+      font-size: clamp(0.82rem, 1.85vh, 1.05rem);
+      color: #ccfbf1;
+      margin-bottom: clamp(10px, 1.8vh, 16px);
+      line-height: 1.38;
+    }
+
+    /* Slide Body */
+    .slide-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: clamp(8px, 1.4vh, 14px) 0;
+      overflow: hidden;
+    }
+
+    /* Members Box */
+    .members-wrap {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 14px;
+      padding: clamp(10px, 1.4vh, 14px) clamp(12px, 1.6vw, 16px);
+      width: 100%;
+    }
+
+    .members-title {
+      font-size: clamp(0.7rem, 1.4vh, 0.8rem);
+      font-weight: 800;
+      color: #fde68a;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: clamp(6px, 0.8vh, 8px);
+    }
+
+    .members-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(6px, 0.85vh, 8px) clamp(8px, 1.2vw, 12px);
+    }
+
+    @media (max-width: 460px) {
+      .members-list { grid-template-columns: 1fr; }
+    }
+
+    .member-pill {
+      background: #ffffff;
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: clamp(0.72rem, 1.5vh, 0.85rem);
+      padding: clamp(5px, 0.7vh, 7px) 12px;
+      border-radius: 999px;
+      text-align: left;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+    }
+
+    /* Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: clamp(12px, 2.2vh, 24px);
+      height: 100%;
+      max-height: 100%;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: clamp(10px, 1.8vw, 20px);
+      height: 100%;
+      max-height: 100%;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: clamp(8px, 1.5vw, 16px);
+      height: 100%;
+      max-height: 100%;
+    }
+
+    @media (max-width: 720px) {
+      .grid-2 { grid-template-columns: 1fr; grid-template-rows: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: 1fr; grid-template-rows: repeat(3, minmax(0, 1fr)); }
+      .grid-4 { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); }
+    }
+
+    /* Cards dengan Ilustrasi Besar Proporsional */
+    .card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: clamp(10px, 1.6vh, 18px) clamp(12px, 1.8vw, 20px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 0;
+      overflow: hidden;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+
+    .card.accent {
+      background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+      border-color: #fde68a;
+      border-top: 4px solid var(--accent);
+    }
+
+    .card.danger {
+      background: linear-gradient(180deg, #fef2f2 0%, #fee2e2 100%);
+      border-color: #fecaca;
+      border-top: 4px solid var(--danger);
+    }
+
+    .card.primary-top {
+      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+      border-top: 4px solid var(--primary);
+    }
+
+    /* Area Ilustrasi Scene Penuh di Dalam Card */
+    .scene-box {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.68);
+      border-radius: 12px;
+      padding: clamp(4px, 0.8vh, 10px);
+      margin-bottom: clamp(8px, 1.2vh, 12px);
+      border: 1px dashed rgba(148, 163, 184, 0.35);
+      overflow: hidden;
+    }
+
+    .scene-box svg {
+      width: 100%;
+      height: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .card-text {
+      flex-shrink: 0;
+    }
+
+    .card-kicker {
+      font-size: clamp(0.62rem, 1.2vh, 0.74rem);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--primary);
+      margin-bottom: 2px;
+    }
+
+    .card.accent .card-kicker { color: #b45309; }
+    .card.danger .card-kicker { color: var(--danger); }
+
+    .card h3 {
+      font-size: clamp(0.86rem, 2vh, 1.15rem);
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: clamp(3px, 0.5vh, 6px);
+      line-height: 1.2;
+    }
+
+    .card p {
+      font-size: clamp(0.73rem, 1.65vh, 0.92rem);
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    /* Slide 7 Layout: Tabel + Panel Ilustrasi Besar di Samping */
+    .split-table-layout {
+      display: grid;
+      grid-template-columns: 1.45fr 0.75fr;
+      gap: clamp(12px, 2vw, 22px);
+      height: 100%;
+      min-height: 0;
+    }
+
+    @media (max-width: 780px) {
+      .split-table-layout { grid-template-columns: 1fr; }
+      .side-visual-panel { display: none; }
+    }
+
+    .side-visual-panel {
+      background: linear-gradient(160deg, #e6f4f1 0%, #fef3c7 100%);
+      border: 1px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .side-visual-panel svg {
+      width: 100%;
+      max-height: 220px;
+      margin-bottom: 10px;
+    }
+
+    .side-visual-panel p {
+      font-size: clamp(0.74rem, 1.5vh, 0.86rem);
+      font-weight: 700;
+      color: var(--primary-dark);
+    }
+
+    .table-box {
+      width: 100%;
+      height: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      overflow: hidden;
+    }
+
+    table {
+      width: 100%;
+      height: 100%;
+      max-height: 100%;
+      border-collapse: collapse;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      overflow: hidden;
+    }
+
+    th, td {
+      text-align: left;
+      padding: clamp(6px, 1.1vh, 11px) clamp(8px, 1.3vw, 14px);
+      border-bottom: 1px solid var(--border);
+      font-size: clamp(0.73rem, 1.65vh, 0.92rem);
+      line-height: 1.32;
+      vertical-align: middle;
+    }
+
+    th {
+      background: var(--primary-dark);
+      color: #ffffff;
+      font-weight: 700;
+    }
+
+    tr:nth-child(even) td { background: #f8fafc; }
+    tr:last-child td { border-bottom: none; }
+
+    /* Slide Footer Note */
+    .slide-foot {
+      flex-shrink: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: clamp(0.64rem, 1.25vh, 0.76rem);
+      color: #64748b;
+      padding-top: clamp(4px, 0.7vh, 7px);
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .fx-tag {
+      background: #f1f5f9;
+      color: #475569;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    /* Controls Bar */
+    .controls {
+      flex-shrink: 0;
+      background: #1e293b;
+      border-top: 1px solid #334155;
+      padding: clamp(8px, 1.4vh, 12px) clamp(12px, 2.5vw, 24px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-group { display: flex; gap: 8px; }
+
+    .nav-btn {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: clamp(7px, 1.2vh, 10px) clamp(12px, 2vw, 18px);
+      font-size: clamp(0.76rem, 1.6vh, 0.9rem);
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .nav-btn:hover:not(:disabled) { background: #14b8a6; }
+    .nav-btn:active:not(:disabled) { transform: scale(0.96); }
+    .nav-btn:disabled { background: #334155; color: #64748b; cursor: not-allowed; }
+
+    .counter {
+      color: #e2e8f0;
+      font-size: clamp(0.78rem, 1.7vh, 0.92rem);
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .fullscreen-btn {
+      background: #334155;
+      color: #e2e8f0;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: clamp(7px, 1.2vh, 10px) clamp(10px, 1.6vw, 14px);
+      font-size: clamp(0.74rem, 1.5vh, 0.85rem);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .fullscreen-btn:hover { background: #475569; }
+
+    @media (max-width: 480px) {
+      .fullscreen-btn span.label-text { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck">
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <main class="stage" id="stage">
+
+      <!-- SLIDE 1: COVER -->
+      <section class="slide hero-slide active" data-fx="fx-zoom-in" data-fx-name="Zoom In">
+        <div class="hero-grid">
+          <div class="anim-item">
+            <div class="badge">07 • Latihan Aktivitas Diskusi Kelompok</div>
+            <h1>Manajemen Persediaan Toko Ritel</h1>
+            <p class="hero-sub">Konsep Sistem Informasi &amp; Pengambilan Keputusan pada Kasus <em>Overstock</em> dan <em>Stockout</em></p>
+            <div class="members-wrap">
+              <div class="members-title">Kelompok 2</div>
+              <div class="members-list">
+                <span class="member-pill">1. Rahmat Hidayah Aldi Ansyah</span>
+                <span class="member-pill">2. Yaya Anandhika Afriza</span>
+                <span class="member-pill">3. Kelvin Hermawan</span>
+                <span class="member-pill">4. Teguh Priono</span>
+                <span class="member-pill">5. Dian Meicha</span>
+                <span class="member-pill">6. Yudi</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-illus-wrap anim-item" aria-hidden="true">
+            <svg viewBox="0 0 360 320" fill="none">
+              <circle cx="185" cy="160" r="130" fill="#ffffff" fill-opacity="0.08"/>
+              <circle cx="185" cy="160" r="95" fill="#14b8a6" fill-opacity="0.18"/>
+              <!-- Left Rack: Overstock -->
+              <rect x="38" y="92" width="112" height="168" rx="10" fill="#0d4f4a" stroke="#5eead4" stroke-width="2.5"/>
+              <line x1="38" y1="148" x2="150" y2="148" stroke="#5eead4" stroke-width="2.5"/>
+              <line x1="38" y1="204" x2="150" y2="204" stroke="#5eead4" stroke-width="2.5"/>
+              <rect x="50" y="110" width="40" height="34" rx="4" fill="#fbbf24"/>
+              <rect x="96" y="110" width="42" height="34" rx="4" fill="#f59e0b"/>
+              <rect x="50" y="166" width="42" height="34" rx="4" fill="#f59e0b"/>
+              <rect x="98" y="166" width="40" height="34" rx="4" fill="#fde68a"/>
+              <rect x="50" y="222" width="88" height="32" rx="4" fill="#fbbf24"/>
+              <rect x="44" y="62" width="100" height="24" rx="12" fill="#f59e0b"/>
+              <text x="94" y="78" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800" font-family="Segoe UI, sans-serif">OVERSTOCK</text>
+
+              <!-- Right Rack: Stockout -->
+              <rect x="210" y="92" width="112" height="168" rx="10" fill="#0d4f4a" stroke="#5eead4" stroke-width="2.5"/>
+              <line x1="210" y1="148" x2="322" y2="148" stroke="#5eead4" stroke-width="2.5"/>
+              <line x1="210" y1="204" x2="322" y2="204" stroke="#5eead4" stroke-width="2.5"/>
+              <rect x="224" y="110" width="84" height="34" rx="4" stroke="#fca5a5" stroke-width="2" stroke-dasharray="5 4"/>
+              <rect x="224" y="166" width="84" height="34" rx="4" stroke="#fca5a5" stroke-width="2" stroke-dasharray="5 4"/>
+              <rect x="224" y="222" width="38" height="32" rx="4" fill="#5eead4" fill-opacity="0.35"/>
+              <rect x="216" y="62" width="100" height="24" rx="12" fill="#ef4444"/>
+              <text x="266" y="78" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800" font-family="Segoe UI, sans-serif">STOCKOUT!</text>
+
+              <!-- Center Dashboard Card -->
+              <rect x="115" y="196" width="130" height="86" rx="12" fill="#ffffff"/>
+              <rect x="129" y="211" width="54" height="8" rx="4" fill="#0f766e"/>
+              <rect x="129" y="225" width="36" height="6" rx="3" fill="#94a3b8"/>
+              <rect x="132" y="253" width="14" height="18" rx="3" fill="#f59e0b"/>
+              <rect x="154" y="243" width="14" height="28" rx="3" fill="#0f766e"/>
+              <rect x="176" y="237" width="14" height="34" rx="3" fill="#14b8a6"/>
+              <rect x="198" y="259" width="14" height="12" rx="3" fill="#ef4444"/>
+              <circle cx="232" cy="204" r="15" fill="#10b981"/>
+              <path d="M226 204L230 208L239 199" stroke="#ffffff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 2: KONTEKS MASALAH (Dengan Ilustrasi Scene Besar) -->
+      <section class="slide" data-fx="fx-slide-right" data-fx-name="Slide Right">
+        <div class="slide-header">
+          <div class="header-left">
+            <div class="badge">Konteks Masalah</div>
+            <h2>Ketimpangan Stok di Toko Ritel</h2>
+          </div>
+        </div>
+        <div class="slide-body">
+          <div class="grid-2">
+            <!-- Card Overstock dengan Ilustrasi Gudang Penuh Kardus & Rupiah Tertahan -->
+            <div class="card accent anim-item">
+              <div class="scene-box">
+                <svg viewBox="0 0 380 175" fill="none">
+                  <!-- Lantai Gudang -->
+                  <rect x="25" y="148" width="330" height="8" rx="4" fill="#fde68a"/>
+                  <!-- Rak Gudang -->
+                  <rect x="45" y="24" width="180" height="124" rx="8" stroke="#b45309" stroke-width="3" fill="#fffbeb"/>
+                  <line x1="45" y1="66" x2="225" y2="66" stroke="#b45309" stroke-width="3"/>
+                  <line x1="45" y1="108" x2="225" y2="108" stroke="#b45309" stroke-width="3"/>
+                  <!-- Kardus Penuh -->
+                  <rect x="56" y="34" width="46" height="28" rx="4" fill="#f59e0b"/>
+                  <rect x="108" y="34" width="48" height="28" rx="4" fill="#d97706"/>
+                  <rect x="162" y="34" width="52" height="28" rx="4" fill="#fbbf24"/>
+                  <rect x="56" y="76" width="52" height="28" rx="4" fill="#d97706"/>
+                  <rect x="114" y="76" width="48" height="28" rx="4" fill="#fbbf24"/>
+                  <rect x="168" y="76" width="46" height="28" rx="4" fill="#f59e0b"/>
+                  <rect x="56" y="116" width="76" height="28" rx="4" fill="#f59e0b"/>
+                  <rect x="138" y="116" width="76" height="28" rx="4" fill="#d97706"/>
+                  <!-- Tumpukan Luar Rak & Koin Modal Tertahan -->
+                  <rect x="242" y="102" width="56" height="46" rx="6" fill="#f59e0b"/>
+                  <rect x="248" y="64" width="44" height="36" rx="6" fill="#fbbf24"/>
+                  <circle cx="326" cy="54" r="24" fill="#d97706"/>
+                  <text x="326" y="60" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="800" font-family="Segoe UI, sans-serif">Rp</text>
+                  <path d="M312 88H340M326 82V94" stroke="#b45309" stroke-width="3" stroke-linecap="round"/>
+                  <rect x="304" y="104" width="46" height="22" rx="11" fill="#b45309"/>
+                  <text x="327" y="119" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="800" font-family="Segoe UI, sans-serif">NUMPUK</text>
+                </svg>
+              </div>
+              <div class="card-text">
+                <div class="card-kicker">Kondisi 01</div>
+                <h3>Overstock (Penumpukan)</h3>
+                <p>Modal usaha tertahan pada barang lambat laku (<em>slow-moving</em>), memakan ruang gudang, dan berisiko rusak atau kedaluwarsa.</p>
+              </div>
+            </div>
+
+            <!-- Card Stockout dengan Ilustrasi Rak Kosong & Pembeli Kecewa -->
+            <div class="card danger anim-item">
+              <div class="scene-box">
+                <svg viewBox="0 0 380 175" fill="none">
+                  <!-- Lantai Toko -->
+                  <rect x="25" y="148" width="330" height="8" rx="4" fill="#fecaca"/>
+                  <!-- Rak Kosong -->
+                  <rect x="45" y="24" width="175" height="124" rx="8" stroke="#b91c1c" stroke-width="3" fill="#fef2f2"/>
+                  <line x1="45" y1="66" x2="220" y2="66" stroke="#b91c1c" stroke-width="3"/>
+                  <line x1="45" y1="108" x2="220" y2="108" stroke="#b91c1c" stroke-width="3"/>
+                  <!-- Slot Kosong Putus-putus -->
+                  <rect x="60" y="34" width="66" height="26" rx="4" stroke="#ef4444" stroke-width="2" stroke-dasharray="5 4"/>
+                  <rect x="138" y="34" width="66" height="26" rx="4" stroke="#ef4444" stroke-width="2" stroke-dasharray="5 4"/>
+                  <rect x="60" y="76" width="144" height="26" rx="4" stroke="#ef4444" stroke-width="2" stroke-dasharray="5 4"/>
+                  <rect x="60" y="116" width="66" height="26" rx="4" stroke="#ef4444" stroke-width="2" stroke-dasharray="5 4"/>
+                  <rect x="148" y="114" width="56" height="28" rx="6" fill="#ef4444"/>
+                  <text x="176" y="132" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800" font-family="Segoe UI, sans-serif">HABIS 0</text>
+                  <!-- Karakter Pelanggan & Tanda Peringatan -->
+                  <circle cx="282" cy="58" r="18" fill="#fca5a5"/>
+                  <path d="M254 146C254 114 266 96 282 96C298 96 310 114 310 146" fill="#ef4444"/>
+                  <circle cx="332" cy="46" r="18" fill="#b91c1c"/>
+                  <text x="332" y="53" text-anchor="middle" fill="#ffffff" font-size="20" font-weight="900" font-family="Segoe UI, sans-serif">!</text>
+                  <path d="M316 86L344 114M344 86L316 114" stroke="#b91c1c" stroke-width="4" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div class="card-text">
+                <div class="card-kicker">Kondisi 02</div>
+                <h3>Stockout (Kehabisan Stok)</h3>
+                <p>Kehilangan peluang penjualan (<em>lost sales</em>) dan menurunnya kepuasan pelanggan pada produk dengan permintaan tinggi.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>Kelompok 2 — Sistem Informasi &amp; Pengambilan Keputusan</span>
+          <span class="fx-tag">Efek: Slide Right</span>
+          <span>Slide 2 / 12</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 3: TUGAS 1 & ANALISIS KEPUTUSAN -->
+      <section class="slide" data-fx="fx-rise-up" data-fx-name="Rise Up">
+        <div class="slide-header">
+          <div class="header-left">
+            <div class="badge">Tugas 1 &amp; Analisis Keputusan</div>
+            <h2>Identifikasi Masalah Keputusan</h2>
+          </div>
+        </div>
+        <div class="slide-body">
+          <div class="grid-4">
+            <div class="card primary-top anim-item">
+              <div class="scene-box">
+                <svg viewBox="0 0 180 120" fill="none">
+                  <path d="M25 88L65 55L105 75L152 28" stroke="#0f766e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+                  <path d="M25 40L72 68L112 48L152 92" stroke="#f59e0b" stroke-width="4" stroke-dasharray="6 5" stroke-linecap="round"/>
+                  <circle cx="152" cy="28" r="7" fill="#0f766e"/>
+                  <circle cx="152" cy="92" r="7" fill="#f59e0b"/>
+                </svg>
+              </div>
+              <div class="card-text">
+                <div class="card-kicker">Masalah Inti</div>
+                <h3>Ketidakselarasan</h3>
+                <p>Alokasi modal belanja dan jadwal order ulang tidak selaras dengan kecepatan penjualan tiap SKU.</p>
+              </div>
+            </div>
+
+            <div class="card primary-top anim-item">
+              <div class="scene-box">
+                <svg viewBox="0 0 180 120" fill="none">
+                  <rect x="30" y="24" width="52" height="72" rx="8" fill="#e6f4f1" stroke="#0f766e" stroke-width="3"/>
+                  <path d="M44 56L52 64L68 46" stroke="#0f766e" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                  <rect x="98" y="34" width="54" height="52" rx="10" fill="#fef3c7" stroke="#d97706" stroke-width="3"/>
+                  <text x="125" y="66" text-anchor="middle" fill="#b45309" font-size="18" font-weight="800" font-family="Segoe UI, sans-serif">% PROMO</text>
+                </svg>
+              </div>
+              <div class="card-text">
+                <div class="card-kicker">Keputusan Utama</div>
+                <h3>Reorder &amp; Promo</h3>
+                <p>Penentuan kuantitas pemesanan ulang (<em>reorder</em>) serta strategi promo atau cuci gudang.</p>
+              </div>
+            </div>
+
+            <div class="card primary-top anim-item">
+              <div class="scene-box">
+                <svg viewBox="0 0 180 120" fill="none">
+                  <circle cx="90" cy="40" r="18" fill="#0f766e"/>
+                  <path d="M52 102C52 78 68 64 90 64C112 64 128 78 128 102" fill="#14b8a6"/>
+                  <rect x="118" y="24" width="38" height="28" rx="6" fill="#fef3c7" stroke="#d97706" stroke-width="2.5"/>
+                  <path d="M126 38H148" stroke="#b45309" stroke-width="3" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div class="card-text">
+                <div class="card-kicker">Pengambil Keputusan</div>
+                <h3>Manajer Toko</h3>
+                <p>Berada pada tingkat taktis manajerial dengan dukungan data operasional dari kasir dan gudang.</p>
+              </div>
+            </div>
+
+            <div class="card accent anim-item">
+              <div class="scene-box">
+                <svg viewBox="0 0 180 120" fill="none">
+                  <rect x="28" y="26" width="54" height="68" rx="8" fill="#0f766e"/>
+                  <line x1="40" y1="46" x2="70" y2="46" stroke="#ffffff" stroke-width="3"/>
+                  <line x1="40" y1="60" x2="70" y2="60" stroke="#ffffff" stroke-width="3"/>
+                  <line x1="40" y1="74" x2="58" y2="74" stroke="#ffffff" stroke-width="3"/>
+                  <circle cx="126" cy="60" r="28" fill="#d97706"/>
+                  <path d="M116 60L124 68L138 52" stroke="#ffffff" stroke-width="4" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div class="card-text">
+                <div class="card-kicker">Jenis Keputusan</div>
+                <h3>Semi-Terstruktur</h3>
+                <p>Perpaduan perhitungan rumus stok otomatis dan evaluasi manajerial untuk promo/musim.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>Kelompok 2 — Sistem Informasi &amp; Pengambilan Keputusan</span>
+          <span class="fx-tag">Efek: Rise Up</span>
+          <span>Slide 3 / 12</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 4: MENGAPA SEMI-TERSTRUKTUR -->
+      <section class="slide" data-fx="fx-flip-y" data-fx-name="3D Flip">
+        <div class="slide-header">
+          <div class="header-left">
+            <div class="badge">Pertanyaan Analisis</div>
+            <h2>Mengapa Keputusan Semi-Terstruktur?</h2>
+          </div>
+        </div>
+        <div class="slide-body">
+          <div class="grid-3">
+            <div class="card primary-top anim-item">
+              <div class="scene-box">
+                <svg viewBox="0 0 220 140" fill="none">
+                  <rect x="40" y="18" width="140" height="104" rx="12" fill="#e6f4f1" stroke="#0f766e" stroke-width="3"/>
+                  <rect x="58" y="34" width="104" height="22" rx="5" fill="#0f766e"/>
+                  <text x="110" y="49" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800" font-family="Segoe UI, sans-serif">ROP = d &times; L + SS</text>
+                  <rect x="58" y="68" width="46" height="16" rx="4" fill="#14b8a6"/>
+                  <rect x="116" y="68" width="46" height="16" rx="4" fill="#14b8a6"/>
+                  <rect x="58" y="92" width="104" height="16" rx="4" fill="#99f6e4"/>
+                </svg>
+              </div>
+              <div class="card-text">
+                <div class="card-kicker">Aspek Terstruktur</div>
+                <h3>Aturan &amp; Rumus Baku</h3>
+                <p>Perhitungan batas minimum stok (<em>safety stock</em>) dan jadwal pemesanan ulang (<em>reorder</em>) otomatis.</p>
+              </div>
+            </div>
+
+            <div class="card accent anim-item">
+              <div class="scene-box">
+                <svg viewBox="0 0 220 140" fill="none">
+                  <circle cx="88" cy="70" r="42" fill="#0f766e" fill-opacity="0.88"/>
+                  <circle cx="132" cy="70" r="42" fill="#f59e0b" fill-opacity="0.88"/>
+                  <text x="74" y="74" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800" font-family="Segoe UI, sans-serif">DATA</text>
+                  <text x="146" y="74" text-anchor="middle" fill="#ffffff" font-size="12" font-weight="800" font-family="Segoe UI, sans-serif">INTUISI</text>
+                </svg>
+              </div>
+              <div class="card-text">
+                <div class="card-kicker">Kombinasi Keputusan</div>
+                <h3>Rumus + Intuisi</h3>
+                <p>Sebagian variabel dapat diukur oleh sistem, sementara sebagian lainnya membutuhkan pertimbangan manusia.</p>
+              </div>
+            </div>
+
+            <div class="card primary-top anim-item">
+              <div class="scene-box">
+                <svg viewBox="0 0 220 140" fill="none">
+                  <circle cx="110" cy="54" r="28" fill="#fef3c7" stroke="#d97706" stroke-width="3"/>
+                  <path d="M110 38V56L122 64" stroke="#b45309" stroke-width="3.5" stroke-linecap="round"/>
+                  <rect x="46" y="94" width="128" height="26" rx="13" fill="#0f766e"/>
+                  <text x="110" y="111" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800" font-family="Segoe UI, sans-serif">DISKON &amp; BUNDLING</text>
+                </svg>
+              </div>
+              <div class="card-text">
+                <div class="card-kicker">Aspek Tidak Terstruktur</div>
+                <h3>Penilaian Manajerial</h3>
+                <p>Penentuan besaran diskon produk menumpuk, paket <em>bundling</em>, dan prediksi tren musiman.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>Kelompok 2 — Sistem Informasi &amp; Pengambilan Keputusan</span>
+          <span class="fx-tag">Efek: 3D Flip</span>
+          <span>Slide 4 / 12</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 5: RISIKO DATA TIDAK AKURAT -->
+      <section class="slide" data-fx="fx-curtain" data-fx-name="Curtain Reveal">
+        <div class="slide-header">
+          <div class="header-left">
+            <div class="badge">Pertanyaan Analisis</div>
+            <h2>Risiko Jika Data Tidak Akurat</h2>
+          </div>
+        </div>
+        <div class="slide-body">
+          <div class="grid-4">
+            <div class="card danger anim-item">
+              <div class="scene-box">
+                <svg viewBox="0 0 180 120" fill="none">
+                  <rect x="24" y="26" width="60" height="68" rx="8" fill="#ffffff" stroke="#0f766e" stroke-width="2.5"/>
+                  <text x="54" y="65" text-anchor="middle" fill="#0f766e" font-size="14" font-weight="800" font-family="Segoe UI, sans-serif">PC: 20</text>
+                  <rect x="96" y="26" width="60" height="68" rx="8" fill="#fee2e2" stroke="#b91c1c" stroke-width="2.5" stroke-dasharray="4 3"/>
+                  <text x="126" y="65" text-anchor="middle" fill="#b91c1c" font-size="14" font-weight="800" font-family="Segoe UI, sans-serif">RAK: 0</text>
+                </svg>
+              </div>
+              <div class="card-text">
+                <div class="card-kicker">Risiko 01</div>
+                <h3>Stockout Semu</h3>
+                <p>Sistem mencatat stok masih ada padahal fisik di rak dan gudang sudah habis sehingga order terlambat.</p>
+              </div>
+            </div>
+
+            <div class="card danger anim-item">
+              <div class="scene-box">
+                <svg viewBox="0 0 180 120" fill="none">
+                  <path d="M24 94L62 72L92 24L118 82L156 88" stroke="#b91c1c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                  <circle cx="92" cy="24" r="7" fill="#f59e0b"/>
+                  <rect x="64" y="92" width="52" height="18" rx="9" fill="#b91c1c"/>
+                  <text x="90" y="104" text-anchor="middle" fill="#ffffff" font-size="9" font-weight="800" font-family="Segoe UI, sans-serif">FALSE TREND</text>
+                </svg>
+              </div>
+              <div class="card-text">
+                <div class="card-kicker">Risiko 02</div>
+                <h3>Overstock Berulang</h3>
+                <p>Lonjakan penjualan sesaat ketika promo terbaca sebagai tren permanen sehingga memicu belanja berlebih.</p>
+              </div>
+            </div>
+
+            <div class="card danger anim-item">
+              <div class="scene-box">
+                <svg viewBox="0 0 180 120" fill="none">
+                  <circle cx="90" cy="60" r="34" fill="#fee2e2" stroke="#b91c1c" stroke-width="3"/>
+                  <text x="90" y="68" text-anchor="middle" fill="#b91c1c" font-size="22" font-weight="900" font-family="Segoe UI, sans-serif">-Rp</text>
+                  <path d="M62 88L118 32" stroke="#b91c1c" stroke-width="3.5" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div class="card-text">
+                <div class="card-kicker">Risiko 03</div>
+                <h3>Kerugian Finansial</h3>
+                <p>Arus kas macet karena modal tertahan pada barang rusak, usang, atau kedaluwarsa.</p>
+              </div>
+            </div>
+
+            <div class="card danger anim-item">
+              <div class="scene-box">
+                <svg viewBox="0 0 180 120" fill="none">
+                  <circle cx="62" cy="46" r="14" fill="#b91c1c"/>
+                  <path d="M40 94C40 76 49 66 62 66C75 66 84 76 84 94" fill="#ef4444"/>
+                  <path d="M96 60H142M128 46L142 60L128 74" stroke="#b91c1c" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <div class="card-text">
+                <div class="card-kicker">Risiko 04</div>
+                <h3>Penurunan Loyalitas</h3>
+                <p>Pelanggan beralih ke toko pesaing karena produk kebutuhan utama sering kosong.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>Kelompok 2 — Sistem Informasi &amp; Pengambilan Keputusan</span>
+          <span class="fx-tag">Efek: Curtain Reveal</span>
+          <span>Slide 5 / 12</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 6: TUGAS 2 INPUT SISTEM -->
+      <section class="slide" data-fx="fx-slide-left" data-fx-name="Slide Left">
+        <div class="slide-header">
+          <div class="header-left">
+            <div class="badge">Tugas 2 • Input Sistem</div>
+            <h2>Data yang Perlu Dikumpulkan</h2>
+          </div>
+        </div>
+        <div class="slide-body">
+          <div class="grid-4">
+            <div class="card primary-top anim-item">
+              <div class="scene-box">
+                <svg viewBox="0 0 180 120" fill="none">
+                  <rect x="44" y="20" width="92" height="62" rx="8" fill="#0f766e"/>
+                  <rect x="54" y="30" width="72" height="36" rx="4" fill="#ccfbf1"/>
+                  <path d="M74 82L68 100H112L106 82" fill="#115e59"/>
+                  <line x1="64" y1="42" x2="112" y2="42" stroke="#0f766e" stroke-width="3"/>
+                  <line x1="64" y1="54" x2="96" y2="54" stroke="#d97706" stroke-width="3"/>
+                </svg>
+              </div>
+              <div class="card-text">
+                <div class="card-kicker">Sumber 01</div>
+                <h3>Transaksi POS</h3>
+                <p>Data penjualan harian per item (SKU) beserta catatan retur barang dari pelanggan.</p>
+              </div>
+            </div>
+
+            <div class="card primary-top anim-item">
+              <div class="scene-box">
+                <svg viewBox="0 0 180 120" fill="none">
+                  <rect x="42" y="30" width="54" height="58" rx="6" fill="#f59e0b"/>
+                  <path d="M42 52H96" stroke="#ffffff" stroke-width="3"/>
+                  <rect x="108" y="24" width="32" height="70" rx="6" fill="#e6f4f1" stroke="#0f766e" stroke-width="2.5"/>
+                  <path d="M116 44L122 50L132 38" stroke="#0f766e" stroke-width="3" stroke-linecap="round"/>
+                  <path d="M116 68L122 74L132 62" stroke="#0f766e" stroke-width="3" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div class="card-text">
+                <div class="card-kicker">Sumber 02</div>
+                <h3>Stok Fisik</h3>
+                <p>Saldo persediaan aktual di rak pajang, gudang penyimpanan, serta tanggal kedaluwarsa.</p>
+              </div>
+            </div>
+
+            <div class="card primary-top anim-item">
+              <div class="scene-box">
+                <svg viewBox="0 0 180 120" fill="none">
+                  <rect x="28" y="36" width="76" height="46" rx="6" fill="#0f766e"/>
+                  <path d="M104 50H134L148 66V82H104V50Z" fill="#14b8a6"/>
+                  <circle cx="54" cy="86" r="11" fill="#1e293b"/>
+                  <circle cx="126" cy="86" r="11" fill="#1e293b"/>
+                  <rect x="42" y="48" width="46" height="18" rx="4" fill="#fde68a"/>
+                </svg>
+              </div>
+              <div class="card-text">
+                <div class="card-kicker">Sumber 03</div>
+                <h3>Data Pemasok</h3>
+                <p>Waktu tunggu pengiriman (<em>lead time</em>) dan syarat <em>Minimum Order Quantity</em> (MOQ).</p>
+              </div>
+            </div>
+
+            <div class="card primary-top anim-item">
+              <div class="scene-box">
+                <svg viewBox="0 0 180 120" fill="none">
+                  <rect x="46" y="24" width="88" height="74" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="3"/>
+                  <rect x="46" y="24" width="88" height="22" rx="8" fill="#d97706"/>
+                  <circle cx="72" cy="64" r="6" fill="#0f766e"/>
+                  <circle cx="90" cy="64" r="6" fill="#0f766e"/>
+                  <circle cx="108" cy="64" r="8" fill="#ef4444"/>
+                  <circle cx="72" cy="82" r="6" fill="#94a3b8"/>
+                  <circle cx="90" cy="82" r="6" fill="#94a3b8"/>
+                </svg>
+              </div>
+              <div class="card-text">
+                <div class="card-kicker">Sumber 04</div>
+                <h3>Kalender Promo</h3>
+                <p>Jadwal diskon toko, periode hari raya, dan musim libur yang memengaruhi permintaan.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>Kelompok 2 — Sistem Informasi &amp; Pengambilan Keputusan</span>
+          <span class="fx-tag">Efek: Slide Left</span>
+          <span>Slide 6 / 12</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 7: TUGAS 3 OUTPUT INFORMASI (Tabel + Panel Visual Analitik Besar) -->
+      <section class="slide" data-fx="fx-zoom-in" data-fx-name="Zoom In">
+        <div class="slide-header">
+          <div class="header-left">
+            <div class="badge">Tugas 3 • Output Informasi</div>
+            <h2>Informasi dan Laporan yang Dibutuhkan</h2>
+          </div>
+        </div>
+        <div class="slide-body">
+          <div class="split-table-layout">
+            <div class="table-box anim-item">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Jenis Laporan</th>
+                    <th>Informasi Utama</th>
+                    <th>Fungsi Keputusan</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Fast vs Slow Moving</strong></td>
+                    <td>Kecepatan putar stok tiap SKU</td>
+                    <td>Identifikasi barang menumpuk (<em>overstock</em>)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Peringatan Stok Kritis</strong></td>
+                    <td>Item di bawah batas <em>safety stock</em></td>
+                    <td>Pemicu pemesanan ulang tepat waktu</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Performa Pemasok</strong></td>
+                    <td>Rata-rata keterlambatan pengiriman</td>
+                    <td>Penyesuaian jadwal order &amp; <em>lead time</em></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Proyeksi Permintaan</strong></td>
+                    <td>Estimasi kebutuhan stok bulanan</td>
+                    <td>Alokasi anggaran belanja barang</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+
+            <!-- Panel Ilustrasi Besar di Samping Tabel -->
+            <div class="side-visual-panel anim-item">
+              <svg viewBox="0 0 260 220" fill="none">
+                <rect x="20" y="20" width="220" height="175" rx="14" fill="#ffffff" stroke="#0f766e" stroke-width="2.5"/>
+                <rect x="38" y="38" width="90" height="10" rx="5" fill="#0f766e"/>
+                <rect x="38" y="55" width="60" height="7" rx="3.5" fill="#94a3b8"/>
+                <!-- Grafik Batang -->
+                <rect x="44" y="130" width="24" height="45" rx="4" fill="#f59e0b"/>
+                <rect x="82" y="102" width="24" height="73" rx="4" fill="#0f766e"/>
+                <rect x="120" y="84" width="24" height="91" rx="4" fill="#14b8a6"/>
+                <rect x="158" y="148" width="24" height="27" rx="4" fill="#ef4444"/>
+                <rect x="196" y="114" width="24" height="61" rx="4" fill="#0f766e"/>
+                <!-- Badge Alert -->
+                <circle cx="212" cy="46" r="18" fill="#ef4444"/>
+                <text x="212" y="52" text-anchor="middle" fill="#ffffff" font-size="16" font-weight="900" font-family="Segoe UI, sans-serif">!</text>
+              </svg>
+              <p>Dashboard Laporan MIS &amp; Peringatan Stok Kritis Manajer</p>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>Kelompok 2 — Sistem Informasi &amp; Pengambilan Keputusan</span>
+          <span class="fx-tag">Efek: Zoom In</span>
+          <span>Slide 7 / 12</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 8: TUGAS 4 SOLUSI TEKNOLOGI -->
+      <section class="slide" data-fx="fx-rise-up" data-fx-name="Rise Up">
+        <div class="slide-header">
+          <div class="header-left">
+            <div class="badge">Tugas 4 • Solusi Teknologi</div>
+            <h2>Usulan Jenis Sistem Informasi</h2>
+          </div>
+        </div>
+        <div class="slide-body">
+          <div class="grid-3">
+            <div class="card primary-top anim-item">
+              <div class="scene-box">
+                <svg viewBox="0 0 220 140" fill="none">
+                  <rect x="46" y="22" width="128" height="74" rx="10" fill="#0f766e"/>
+                  <rect x="58" y="34" width="104" height="46" rx="5" fill="#e6f4f1"/>
+                  <path d="M90 96L82 116H138L130 96" fill="#115e59"/>
+                  <rect x="70" y="46" width="46" height="8" rx="4" fill="#0f766e"/>
+                  <rect x="70" y="60" width="76" height="8" rx="4" fill="#d97706"/>
+                </svg>
+              </div>
+              <div class="card-text">
+                <div class="card-kicker">Level Operasional</div>
+                <h3>TPS / Sistem POS</h3>
+                <p>Pencatatan transaksi penjualan, penerimaan barang, dan retur secara <em>real-time</em> di kasir dan gudang.</p>
+              </div>
+            </div>
+
+            <div class="card primary-top anim-item">
+              <div class="scene-box">
+                <svg viewBox="0 0 220 140" fill="none">
+                  <rect x="42" y="20" width="136" height="100" rx="12" fill="#e6f4f1" stroke="#0f766e" stroke-width="3"/>
+                  <rect x="62" y="72" width="18" height="32" rx="3" fill="#0f766e"/>
+                  <rect x="90" y="52" width="18" height="52" rx="3" fill="#14b8a6"/>
+                  <rect x="118" y="38" width="18" height="66" rx="3" fill="#d97706"/>
+                  <rect x="146" y="64" width="18" height="40" rx="3" fill="#0f766e"/>
+                </svg>
+              </div>
+              <div class="card-text">
+                <div class="card-kicker">Level Manajerial</div>
+                <h3>MIS</h3>
+                <p>Menyajikan laporan rutin periodik mengenai daftar stok menumpuk dan stok menipis bagi manajer toko.</p>
+              </div>
+            </div>
+
+            <div class="card accent anim-item">
+              <div class="scene-box">
+                <svg viewBox="0 0 220 140" fill="none">
+                  <circle cx="110" cy="70" r="44" fill="#fef3c7" stroke="#d97706" stroke-width="3"/>
+                  <path d="M110 42V70L132 84" stroke="#b45309" stroke-width="4" stroke-linecap="round"/>
+                  <rect x="30" y="26" width="52" height="24" rx="12" fill="#0f766e"/>
+                  <text x="56" y="42" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="800" font-family="Segoe UI, sans-serif">WHAT-IF</text>
+                </svg>
+              </div>
+              <div class="card-text">
+                <div class="card-kicker">Analisis Keputusan</div>
+                <h3>DSS</h3>
+                <p>Menyimulasikan kuantitas <em>reorder</em> optimal serta skenario diskon atau <em>bundling</em> promo.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>Kelompok 2 — Sistem Informasi &amp; Pengambilan Keputusan</span>
+          <span class="fx-tag">Efek: Rise Up</span>
+          <span>Slide 8 / 12</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 9: PEMBATAS ALUR SINTESIS -->
+      <section class="slide hero-slide" data-fx="fx-curtain" data-fx-name="Curtain Reveal">
+        <div class="hero-grid">
+          <div class="anim-item">
+            <div class="badge">Alur Sintesis Keputusan</div>
+            <h1>Peta Data menuju Rekomendasi Keputusan</h1>
+            <p class="hero-sub">Transformasi fakta operasional menjadi tindakan manajerial yang terukur</p>
+          </div>
+          <div class="hero-illus-wrap anim-item" aria-hidden="true">
+            <svg viewBox="0 0 340 270" fill="none">
+              <circle cx="170" cy="135" r="110" fill="#ffffff" fill-opacity="0.08"/>
+              <rect x="28" y="102" width="64" height="64" rx="14" fill="#14b8a6"/>
+              <ellipse cx="60" cy="124" rx="14" ry="5" stroke="#ffffff" stroke-width="2.2"/>
+              <path d="M46 124V142C46 144.8 52.3 147 60 147C67.7 147 74 144.8 74 142V124" stroke="#ffffff" stroke-width="2.2"/>
+              <path d="M102 134H128" stroke="#fde68a" stroke-width="3.5" stroke-linecap="round"/>
+              <rect x="138" y="102" width="64" height="64" rx="14" fill="#ffffff"/>
+              <rect x="153" y="136" width="7" height="16" rx="2" fill="#0f766e"/>
+              <rect x="166" y="126" width="7" height="26" rx="2" fill="#14b8a6"/>
+              <rect x="179" y="118" width="7" height="34" rx="2" fill="#d97706"/>
+              <path d="M212 134H238" stroke="#fde68a" stroke-width="3.5" stroke-linecap="round"/>
+              <rect x="248" y="102" width="64" height="64" rx="14" fill="#f59e0b"/>
+              <path d="M267 135L276 144L294 125" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 10: OUTPUT PRESENTASI ALUR TRANSFORMASI -->
+      <section class="slide" data-fx="fx-slide-right" data-fx-name="Slide Right">
+        <div class="slide-header">
+          <div class="header-left">
+            <div class="badge">Output Presentasi</div>
+            <h2>Alur Transformasi Keputusan Ritel</h2>
+          </div>
+        </div>
+        <div class="slide-body">
+          <div class="grid-4">
+            <div class="card primary-top anim-item">
+              <div class="scene-box">
+                <svg viewBox="0 0 180 120" fill="none">
+                  <ellipse cx="90" cy="34" rx="44" ry="12" fill="#14b8a6" stroke="#0f766e" stroke-width="2.5"/>
+                  <path d="M46 34V62C46 68.6 65.7 74 90 74C114.3 74 134 68.6 134 62V34" fill="#e6f4f1" stroke="#0f766e" stroke-width="2.5"/>
+                  <path d="M46 62V88C46 94.6 65.7 100 90 100C114.3 100 134 94.6 134 88V62" fill="#ccfbf1" stroke="#0f766e" stroke-width="2.5"/>
+                </svg>
+              </div>
+              <div class="card-text">
+                <div class="card-kicker">Tahap 01</div>
+                <h3>Peta Data</h3>
+                <p>Integrasi data POS harian, saldo stok gudang, dan <em>lead time</em> pemasok dalam satu basis data.</p>
+              </div>
+            </div>
+
+            <div class="card primary-top anim-item">
+              <div class="scene-box">
+                <svg viewBox="0 0 180 120" fill="none">
+                  <rect x="34" y="64" width="24" height="36" rx="4" fill="#0f766e"/>
+                  <rect x="78" y="42" width="24" height="58" rx="4" fill="#14b8a6"/>
+                  <rect x="122" y="24" width="24" height="76" rx="4" fill="#d97706"/>
+                </svg>
+              </div>
+              <div class="card-text">
+                <div class="card-kicker">Tahap 02</div>
+                <h3>Informasi</h3>
+                <p>Klasifikasi item <em>fast-moving</em> (rawan habis) dan <em>slow-moving</em> (menumpuk).</p>
+              </div>
+            </div>
+
+            <div class="card primary-top anim-item">
+              <div class="scene-box">
+                <svg viewBox="0 0 180 120" fill="none">
+                  <circle cx="44" cy="60" r="14" fill="#0f766e"/>
+                  <path d="M58 60H96M96 60L128 34M96 60L128 60M96 60L128 86" stroke="#0f766e" stroke-width="3.5" stroke-linecap="round"/>
+                  <circle cx="134" cy="34" r="10" fill="#14b8a6"/>
+                  <circle cx="134" cy="60" r="10" fill="#f59e0b"/>
+                  <circle cx="134" cy="86" r="10" fill="#0f766e"/>
+                </svg>
+              </div>
+              <div class="card-text">
+                <div class="card-kicker">Tahap 03</div>
+                <h3>Alternatif</h3>
+                <p>Opsi <em>reorder</em> otomatis, memecah frekuensi PO, atau mengadakan promo <em>bundling</em>.</p>
+              </div>
+            </div>
+
+            <div class="card accent anim-item">
+              <div class="scene-box">
+                <svg viewBox="0 0 180 120" fill="none">
+                  <circle cx="90" cy="60" r="36" fill="#d97706"/>
+                  <path d="M72 60L84 72L110 46" stroke="#ffffff" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <div class="card-text">
+                <div class="card-kicker">Tahap 04</div>
+                <h3>Rekomendasi</h3>
+                <p>Kombinasi <em>reorder</em> terukur + promo <em>bundling</em> + audit fisik stok mingguan.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>Kelompok 2 — Sistem Informasi &amp; Pengambilan Keputusan</span>
+          <span class="fx-tag">Efek: Slide Right</span>
+          <span>Slide 10 / 12</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 11: KEPUTUSAN AKHIR KELOMPOK 2 -->
+      <section class="slide" data-fx="fx-flip-y" data-fx-name="3D Flip">
+        <div class="slide-header">
+          <div class="header-left">
+            <div class="badge">Keputusan Akhir Kelompok 2</div>
+            <h2>Tiga Pilar Rekomendasi Tindakan</h2>
+          </div>
+        </div>
+        <div class="slide-body">
+          <div class="grid-3">
+            <div class="card primary-top anim-item">
+              <div class="scene-box">
+                <svg viewBox="0 0 220 140" fill="none">
+                  <circle cx="110" cy="70" r="42" stroke="#0f766e" stroke-width="5" stroke-dasharray="180 40"/>
+                  <path d="M144 44L152 56L138 58" fill="#0f766e"/>
+                  <rect x="88" y="52" width="44" height="36" rx="6" fill="#14b8a6"/>
+                  <text x="110" y="74" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800" font-family="Segoe UI, sans-serif">AUTO PO</text>
+                </svg>
+              </div>
+              <div class="card-text">
+                <div class="card-kicker">Pilar 01</div>
+                <h3>Reorder Point</h3>
+                <p>Pemesanan ulang otomatis berbasis batas aman untuk menjaga ketersediaan barang cepat laku.</p>
+              </div>
+            </div>
+
+            <div class="card accent anim-item">
+              <div class="scene-box">
+                <svg viewBox="0 0 220 140" fill="none">
+                  <rect x="52" y="42" width="52" height="58" rx="8" fill="#f59e0b"/>
+                  <rect x="116" y="42" width="52" height="58" rx="8" fill="#d97706"/>
+                  <rect x="76" y="24" width="68" height="24" rx="12" fill="#0f766e"/>
+                  <text x="110" y="40" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800" font-family="Segoe UI, sans-serif">PAKET 2 IN 1</text>
+                </svg>
+              </div>
+              <div class="card-text">
+                <div class="card-kicker">Pilar 02</div>
+                <h3>Bundling</h3>
+                <p>Paket promo terukur untuk mempercepat perputaran dan mencairkan modal barang menumpuk.</p>
+              </div>
+            </div>
+
+            <div class="card primary-top anim-item">
+              <div class="scene-box">
+                <svg viewBox="0 0 220 140" fill="none">
+                  <rect x="68" y="20" width="84" height="100" rx="10" fill="#ffffff" stroke="#0f766e" stroke-width="3"/>
+                  <path d="M88 52L98 62L124 42" stroke="#0f766e" stroke-width="4" stroke-linecap="round"/>
+                  <path d="M88 82L98 92L124 72" stroke="#d97706" stroke-width="4" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div class="card-text">
+                <div class="card-kicker">Pilar 03</div>
+                <h3>Audit Rutin</h3>
+                <p>Cek fisik mingguan (<em>cycle counting</em>) guna menjaga akurasi saldo stok di sistem.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>Kelompok 2 — Sistem Informasi &amp; Pengambilan Keputusan</span>
+          <span class="fx-tag">Efek: 3D Flip</span>
+          <span>Slide 11 / 12</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 12: PENUTUP & KESIMPULAN -->
+      <section class="slide hero-slide" data-fx="fx-zoom-in" data-fx-name="Zoom In">
+        <div class="hero-grid">
+          <div class="anim-item">
+            <div class="badge">Kesimpulan &amp; Penutup</div>
+            <h1>Data Menjadi Informasi, Informasi Memperkuat Keputusan</h1>
+            <p class="hero-sub">Teknologi menyajikan bukti dan analisis; keputusan strategis tetap berada pada manusia.</p>
+            <div class="members-wrap">
+              <div class="members-title">Intisari Kelompok 2</div>
+              <p style="font-size: clamp(0.8rem, 1.7vh, 0.96rem); color: #f0fdfa; line-height: 1.48;">
+                Integrasi <strong>TPS/POS</strong>, <strong>MIS</strong>, dan <strong>DSS</strong> yang didukung audit fisik rutin mampu menyeimbangkan ketersediaan stok, mencegah kerugian akibat <em>overstock</em> maupun <em>stockout</em>, serta mempercepat perputaran modal toko ritel.
+              </p>
+            </div>
+          </div>
+          <div class="hero-illus-wrap anim-item" aria-hidden="true">
+            <svg viewBox="0 0 320 280" fill="none">
+              <circle cx="160" cy="140" r="112" fill="#ffffff" fill-opacity="0.08"/>
+              <circle cx="160" cy="140" r="76" fill="#14b8a6" fill-opacity="0.22"/>
+              <path d="M126 142L149 165L196 116" stroke="#fde68a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Controls -->
+    <footer class="controls">
+      <div class="btn-group">
+        <button class="nav-btn" id="btn-prev" onclick="moveSlide(-1)">&larr; Prev</button>
+        <button class="nav-btn" id="btn-next" onclick="moveSlide(1)">Next &rarr;</button>
+      </div>
+      <div class="counter" id="counter">1 / 12</div>
+      <button class="fullscreen-btn" onclick="toggleFullscreen()" title="Layar Penuh">&#x26F6; <span class="label-text">Layar Penuh</span></button>
+    </footer>
+  </div>
+
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    const counter = document.getElementById('counter');
+    const progressFill = document.getElementById('progress-fill');
+    const btnPrev = document.getElementById('btn-prev');
+    const btnNext = document.getElementById('btn-next');
+    const fxClasses = ['fx-slide-right', 'fx-slide-left', 'fx-zoom-in', 'fx-flip-y', 'fx-rise-up', 'fx-curtain'];
+    let current = 0;
+
+    function updateSlide(index) {
+      if (index < 0) index = 0;
+      if (index >= slides.length) index = slides.length - 1;
+      current = index;
+
+      slides.forEach((s, i) => {
+        s.classList.remove('active', ...fxClasses);
+        if (i === current) {
+          void s.offsetWidth; // trigger reflow agar animasi jalan ulang mulus
+          const fx = s.getAttribute('data-fx') || 'fx-slide-right';
+          s.classList.add('active', fx);
+        }
+      });
+
+      counter.textContent = `${current + 1} / ${slides.length}`;
+      progressFill.style.width = `${((current + 1) / slides.length) * 100}%`;
+      btnPrev.disabled = current === 0;
+      btnNext.disabled = current === slides.length - 1;
+    }
+
+    function moveSlide(step) {
+      updateSlide(current + step);
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+        e.preventDefault();
+        moveSlide(1);
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault();
+        moveSlide(-1);
+      } else if (e.key === 'f' || e.key === 'F') {
+        toggleFullscreen();
+      }
+    });
+
+    // Touch swipe support
+    let touchStartX = 0;
+    const stage = document.getElementById('stage');
+    stage.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    stage.addEventListener('touchend', (e) => {
+      const diff = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(diff) > 45) {
+        moveSlide(diff < 0 ? 1 : -1);
+      }
+    }, { passive: true });
+
+    updateSlide(0);
+  </script>
+</body>
+</html>
