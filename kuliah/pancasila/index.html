@@ -1,0 +1,809 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Presentasi Pancasila — Kelompok 1 (12 Slide)</title>
+  <style>
+    :root {
+      --bg: #070d19;
+      --surface: #111c33;
+      --surface-2: #162442;
+      --border: rgba(148, 163, 184, 0.2);
+      --text: #f8fafc;
+      --muted: #cbd5e1;
+      --accent: #14b8a6;
+      --accent-soft: rgba(20, 184, 166, 0.16);
+      --gold: #f59e0b;
+      --gold-soft: rgba(245, 158, 11, 0.16);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background:
+        radial-gradient(circle at 86% 14%, rgba(245, 158, 11, 0.14), transparent 36%),
+        radial-gradient(circle at 14% 88%, rgba(20, 184, 166, 0.16), transparent 42%),
+        var(--bg);
+      color: var(--text);
+      min-height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .progress-track {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 4px;
+      background: rgba(148, 163, 184, 0.14);
+      z-index: 40;
+    }
+
+    .progress-bar {
+      height: 100%;
+      width: 8.33%;
+      background: linear-gradient(90deg, var(--accent), var(--gold));
+      transition: width 0.35s ease;
+    }
+
+    .deck {
+      flex: 1;
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      overflow: hidden;
+    }
+
+    .slide {
+      position: absolute;
+      inset: 0;
+      padding: 40px 56px 92px;
+      display: grid;
+      grid-template-columns: 1.12fr 0.88fr;
+      gap: 36px;
+      align-items: center;
+      opacity: 0;
+      transform: translateX(48px) scale(0.985);
+      pointer-events: none;
+      transition: opacity 0.4s ease, transform 0.45s cubic-bezier(0.22, 1, 0.36, 1);
+      overflow-y: auto;
+    }
+
+    .slide.active {
+      opacity: 1;
+      transform: translateX(0) scale(1);
+      pointer-events: auto;
+    }
+
+    .slide.cover {
+      grid-template-columns: 1.1fr 0.9fr;
+    }
+
+    .pill {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: #5eead4;
+      background: var(--accent-soft);
+      border: 1px solid rgba(94, 234, 212, 0.35);
+      padding: 5px 12px;
+      border-radius: 999px;
+      margin-bottom: 12px;
+    }
+
+    .pill.gold {
+      color: #fcd34d;
+      background: var(--gold-soft);
+      border-color: rgba(252, 211, 77, 0.35);
+    }
+
+    h1 {
+      font-size: clamp(1.65rem, 3vw, 2.5rem);
+      font-weight: 800;
+      line-height: 1.16;
+      letter-spacing: -0.02em;
+      margin-bottom: 12px;
+    }
+
+    h2 {
+      font-size: clamp(1.42rem, 2.5vw, 2.08rem);
+      font-weight: 800;
+      line-height: 1.2;
+      letter-spacing: -0.02em;
+      margin-bottom: 10px;
+    }
+
+    .lead {
+      color: var(--muted);
+      font-size: 0.98rem;
+      line-height: 1.52;
+      margin-bottom: 18px;
+    }
+
+    .member-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 15px 18px;
+    }
+
+    .member-title {
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: #fcd34d;
+      margin-bottom: 10px;
+    }
+
+    .member-list {
+      list-style: none;
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
+      gap: 8px 16px;
+      font-size: 0.9rem;
+    }
+
+    .member-list span.nim {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.78rem;
+      color: #5eead4;
+      margin-left: 6px;
+    }
+
+    .cards {
+      display: grid;
+      gap: 11px;
+    }
+
+    .info-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px 16px;
+      transition: transform 0.2s ease, border-color 0.2s ease;
+    }
+
+    .info-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--accent);
+    }
+
+    .info-card h3 {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: #5eead4;
+      margin-bottom: 4px;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .info-card p {
+      font-size: 0.88rem;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+
+    .num-badge {
+      display: inline-grid;
+      place-items: center;
+      width: 24px;
+      height: 24px;
+      border-radius: 999px;
+      background: var(--gold-soft);
+      color: #fcd34d;
+      font-size: 0.78rem;
+      font-weight: 800;
+      flex-shrink: 0;
+    }
+
+    .visual-box {
+      background: linear-gradient(160deg, rgba(17, 28, 51, 0.96), rgba(22, 36, 66, 0.88));
+      border: 1px solid var(--border);
+      border-radius: 22px;
+      padding: 18px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.38);
+    }
+
+    .visual-box svg {
+      width: 100%;
+      max-height: 350px;
+      height: auto;
+    }
+
+    .visual-caption {
+      margin-top: 10px;
+      font-size: 0.82rem;
+      color: var(--muted);
+      text-align: center;
+      line-height: 1.4;
+    }
+
+    .closing-banner {
+      margin-top: 14px;
+      background: linear-gradient(120deg, rgba(20, 184, 166, 0.2), rgba(245, 158, 11, 0.18));
+      border: 1px solid rgba(94, 234, 212, 0.4);
+      border-radius: 14px;
+      padding: 13px 16px;
+    }
+
+    .closing-banner strong {
+      display: block;
+      font-size: 1rem;
+      color: #fcd34d;
+      margin-bottom: 3px;
+    }
+
+    /* Autohide bottom nav */
+    .nav-zone {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      height: 76px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 30;
+    }
+
+    .nav-bar {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      background: rgba(11, 18, 34, 0.92);
+      backdrop-filter: blur(10px);
+      border: 1px solid var(--border);
+      padding: 8px 14px;
+      border-radius: 999px;
+      opacity: 0;
+      transform: translateY(16px);
+      transition: opacity 0.25s ease, transform 0.25s ease;
+      pointer-events: none;
+    }
+
+    .nav-zone:hover .nav-bar,
+    .nav-zone.visible .nav-bar,
+    .nav-bar:focus-within {
+      opacity: 1;
+      transform: translateY(0);
+      pointer-events: auto;
+    }
+
+    .nav-btn {
+      background: var(--surface-2);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 0.84rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .nav-btn:hover {
+      border-color: var(--accent);
+      color: #5eead4;
+    }
+
+    .slide-counter {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.82rem;
+      color: var(--muted);
+      padding: 0 6px;
+    }
+
+    @media (max-width: 860px) {
+      .slide,
+      .slide.cover {
+        grid-template-columns: 1fr;
+        padding: 28px 22px 92px;
+        gap: 22px;
+      }
+
+      .visual-box svg {
+        max-height: 245px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="progress-track">
+    <div class="progress-bar" id="progressBar"></div>
+  </div>
+
+  <main class="deck" id="deck">
+    <!-- Slide 1: Cover -->
+    <section class="slide cover active" data-slide="0">
+      <div>
+        <div class="pill">Mata Kuliah Pancasila • Kelompok 1</div>
+        <h1>Implementasi Nilai Pancasila Menghadapi Paham dan Gerakan Radikalisme serta Intoleransi</h1>
+        <p class="lead">Kajian nilai dasar Pancasila, kerentanan di lingkungan kampus, serta peran kritis dan inklusif mahasiswa dalam merawat persatuan.</p>
+        <div class="member-card">
+          <div class="member-title">Anggota Kelompok 1 Pancasila</div>
+          <ul class="member-list">
+            <li>1. Yudi <span class="nim">202614013</span></li>
+            <li>2. Wahyu Aji Prasetio <span class="nim">202614001</span></li>
+            <li>3. Keyszya Nadaa A. A. <span class="nim">202614012</span></li>
+            <li>4. Hanifah Suci Waldjati <span class="nim">202614011</span></li>
+          </ul>
+        </div>
+      </div>
+      <div class="visual-box">
+        <svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg" aria-label="Ilustrasi Perisai Pancasila dan Keberagaman">
+          <circle cx="180" cy="142" r="112" fill="rgba(20,184,166,0.09)" stroke="rgba(94,234,212,0.28)" stroke-width="2" stroke-dasharray="5 5" />
+          <polygon points="180,30 185,41 197,42 188,50 191,62 180,56 169,62 172,50 163,42 175,41" fill="#fbbf24" />
+          <path d="M180 62 L238 86 L229 158 C224 194 202 218 180 232 C158 218 136 194 131 158 L122 86 Z" fill="#132242" stroke="#f59e0b" stroke-width="3" />
+          <line x1="180" y1="62" x2="180" y2="232" stroke="#94a3b8" stroke-width="1.5" stroke-opacity="0.45" />
+          <line x1="125" y1="142" x2="235" y2="142" stroke="#94a3b8" stroke-width="1.5" stroke-opacity="0.45" />
+          <polygon points="180,118 186,132 201,134 190,144 193,159 180,151 167,159 170,144 159,134 174,132" fill="#fbbf24" />
+          <path d="M74 252 Q180 238 286 252 L276 278 Q180 264 84 278 Z" fill="#f8fafc" />
+          <text x="180" y="268" text-anchor="middle" fill="#070d19" font-size="11.5" font-weight="800" letter-spacing="1.2">BHINNEKA TUNGGAL IKA</text>
+        </svg>
+        <div class="visual-caption">Pancasila sebagai dasar negara dan pemersatu dalam keberagaman</div>
+      </div>
+    </section>
+
+    <!-- Slide 2: Konsep Dasar -->
+    <section class="slide" data-slide="1">
+      <div>
+        <div class="pill gold">Konsep Dasar</div>
+        <h2>Memahami Radikalisme &amp; Intoleransi</h2>
+        <p class="lead">Membedakan sikap ekstrem yang mengancam tatanan kebangsaan dengan penolakan terhadap keberagaman di sekitar kita.</p>
+        <div class="cards">
+          <div class="info-card">
+            <h3><span class="num-badge">1</span> Radikalisme Ideologis</h3>
+            <p>Keinginan mengubah tatanan sosial dan bernegara secara ekstrem.</p>
+          </div>
+          <div class="info-card">
+            <h3><span class="num-badge">2</span> Sikap Intoleransi</h3>
+            <p>Penolakan terhadap hak kelompok yang berbeda keyakinan atau pandangan.</p>
+          </div>
+        </div>
+      </div>
+      <div class="visual-box">
+        <svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg" aria-label="Ilustrasi Mahasiswa Menelaah Konsep">
+          <rect x="44" y="52" width="154" height="192" rx="14" fill="#0d172c" stroke="rgba(148,163,184,0.3)" stroke-width="2" />
+          <rect x="60" y="72" width="122" height="22" rx="6" fill="rgba(239,68,68,0.18)" stroke="#ef4444" />
+          <text x="121" y="87" text-anchor="middle" fill="#fca5a5" font-size="10" font-weight="800">RADIKALISME</text>
+          <rect x="60" y="130" width="122" height="22" rx="6" fill="rgba(245,158,11,0.18)" stroke="#f59e0b" />
+          <text x="121" y="145" text-anchor="middle" fill="#fcd34d" font-size="10" font-weight="800">INTOLERANSI</text>
+          <rect x="62" y="190" width="118" height="36" rx="8" fill="rgba(20,184,166,0.15)" stroke="#5eead4" />
+          <text x="121" y="212" text-anchor="middle" fill="#5eead4" font-size="10" font-weight="700">KAJIAN KRITIS</text>
+          <circle cx="248" cy="108" r="22" fill="#fcd34d" />
+          <path d="M226 104 C228 84 268 84 270 104 Z" fill="#1e293b" />
+          <path d="M214 198 C218 150 278 150 282 198 Z" fill="#14b8a6" />
+          <circle cx="278" cy="164" r="24" fill="rgba(94,234,212,0.14)" stroke="#5eead4" stroke-width="4" />
+          <line x1="296" y1="182" x2="318" y2="204" stroke="#f59e0b" stroke-width="6" stroke-linecap="round" />
+        </svg>
+        <div class="visual-caption">Menelaah perbedaan narasi ekstrem dan sikap eksklusif secara objektif</div>
+      </div>
+    </section>
+
+    <!-- Slide 3: Realitas Kampus -->
+    <section class="slide" data-slide="2">
+      <div>
+        <div class="pill">Realitas Kampus</div>
+        <h2>Mengapa Mahasiswa Menjadi Sasaran?</h2>
+        <p class="lead">Dinamika pencarian identitas dan arus informasi digital membuat mahasiswa perlu waspada terhadap pola rekrutmen narasi tunggal.</p>
+        <div class="cards">
+          <div class="info-card">
+            <h3><span class="num-badge">1</span> Fase Pencarian Jati Diri</h3>
+            <p>Semangat idealisme tinggi mudah diarahkan narasi tunggal.</p>
+          </div>
+          <div class="info-card">
+            <h3><span class="num-badge">2</span> Ruang Gema Algoritma Digital</h3>
+            <p>Konsumsi konten ekstrem berulang di media sosial.</p>
+          </div>
+          <div class="info-card">
+            <h3><span class="num-badge">3</span> Lingkar Pergaulan Eksklusif</h3>
+            <p>Kelompok kajian tertutup yang menolak pandangan berbeda.</p>
+          </div>
+        </div>
+      </div>
+      <div class="visual-box">
+        <svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg" aria-label="Ilustrasi Ruang Gema dan Pergaulan Kampus">
+          <circle cx="180" cy="152" r="102" fill="none" stroke="#f59e0b" stroke-width="2" stroke-dasharray="6 6" opacity="0.7" />
+          <rect x="52" y="96" width="66" height="106" rx="10" fill="#0d172c" stroke="#5eead4" stroke-width="2.5" />
+          <rect x="61" y="112" width="48" height="16" rx="4" fill="rgba(239,68,68,0.3)" />
+          <rect x="61" y="134" width="48" height="16" rx="4" fill="rgba(239,68,68,0.45)" />
+          <circle cx="180" cy="126" r="20" fill="#fcd34d" />
+          <path d="M152 192 C156 156 204 156 208 192 Z" fill="#14b8a6" />
+          <rect x="240" y="98" width="76" height="102" rx="12" fill="#162442" stroke="#f59e0b" stroke-width="2" />
+          <text x="278" y="182" text-anchor="middle" fill="#fcd34d" font-size="9" font-weight="800">EKSKLUSIF</text>
+          <rect x="122" y="34" width="116" height="26" rx="13" fill="#162442" stroke="#fcd34d" />
+          <text x="180" y="51" text-anchor="middle" fill="#fcd34d" font-size="10" font-weight="800">CARI JATI DIRI</text>
+        </svg>
+        <div class="visual-caption">Tiga faktor kerentanan: idealisme awal, algoritma media sosial, dan lingkar tertutup</div>
+      </div>
+    </section>
+
+    <!-- Slide 4: Penghayatan Nilai -->
+    <section class="slide" data-slide="3">
+      <div>
+        <div class="pill gold">Penghayatan Nilai &amp; Contoh Praktis</div>
+        <h2>Pancasila Sebagai Filter Ideologis</h2>
+        <p class="lead">Nilai-nilai Pancasila diwujudkan lewat kebiasaan sehari-hari yang menghargai perbedaan dan keadilan bersama.</p>
+        <div class="cards">
+          <div class="info-card">
+            <h3><span class="num-badge">1–2</span> Sila 1 &amp; 2: Ketuhanan &amp; Kemanusiaan</h3>
+            <p>Contoh: Menghormati jadwal ibadah teman saat rapat organisasi.</p>
+          </div>
+          <div class="info-card">
+            <h3><span class="num-badge">3</span> Sila 3: Persatuan Indonesia</h3>
+            <p>Contoh: Membaur lintas daerah dalam kepanitiaan kampus.</p>
+          </div>
+          <div class="info-card">
+            <h3><span class="num-badge">4–5</span> Sila 4 &amp; 5: Musyawarah &amp; Keadilan</h3>
+            <p>Contoh: Voting terbuka untuk pemilihan ketua BEM secara adil.</p>
+          </div>
+        </div>
+      </div>
+      <div class="visual-box">
+        <svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg" aria-label="Ilustrasi Penghayatan Nilai Pancasila">
+          <path d="M180 34 L224 54 L218 106 C214 130 199 146 180 156 C161 146 146 130 142 106 L136 54 Z" fill="rgba(245,158,11,0.18)" stroke="#fbbf24" stroke-width="2.5" />
+          <polygon points="180,74 185,85 197,86 188,94 191,106 180,100 169,106 172,94 163,86 175,85" fill="#fbbf24" />
+          <circle cx="96" cy="178" r="16" fill="#5eead4" />
+          <rect x="74" y="198" width="44" height="58" rx="10" fill="#14b8a6" />
+          <circle cx="180" cy="172" r="17" fill="#fcd34d" />
+          <rect x="156" y="193" width="48" height="64" rx="10" fill="#f59e0b" />
+          <circle cx="264" cy="178" r="16" fill="#93c5fd" />
+          <rect x="242" y="198" width="44" height="58" rx="10" fill="#3b82f6" />
+        </svg>
+        <div class="visual-caption">Menghormati ibadah, membaur lintas daerah, dan bermusyawarah secara adil</div>
+      </div>
+    </section>
+
+    <!-- Slide 5: Evaluasi Situasi Riil -->
+    <section class="slide" data-slide="4">
+      <div>
+        <div class="pill">Evaluasi Situasi Riil</div>
+        <h2>Menilai Realitas Secara Konstitusional</h2>
+        <p class="lead">Mahasiswa mengkaji isu sensitif di masyarakat dengan rujukan konstitusi, hak asasi, dan prinsip keadilan.</p>
+        <div class="cards">
+          <div class="info-card">
+            <h3><span class="num-badge">1</span> Rujukan Konstitusi</h3>
+            <p>Menilai kebebasan beribadah dan hak warga negara secara proporsional.</p>
+          </div>
+          <div class="info-card">
+            <h3><span class="num-badge">2</span> Menghindari Generalisasi</h3>
+            <p>Tidak menyamaratakan kesalahan individu kepada seluruh kelompok.</p>
+          </div>
+        </div>
+      </div>
+      <div class="visual-box">
+        <svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg" aria-label="Ilustrasi Evaluasi Konstitusional">
+          <rect x="64" y="54" width="232" height="192" rx="16" fill="#0d172c" stroke="#5eead4" stroke-width="2" />
+          <line x1="180" y1="82" x2="180" y2="196" stroke="#fcd34d" stroke-width="4" stroke-linecap="round" />
+          <line x1="112" y1="108" x2="248" y2="108" stroke="#5eead4" stroke-width="4" stroke-linecap="round" />
+          <path d="M96 108 L112 152 L128 108 Z" fill="rgba(20,184,166,0.22)" stroke="#5eead4" />
+          <path d="M232 108 L248 152 L264 108 Z" fill="rgba(245,158,11,0.22)" stroke="#fcd34d" />
+          <text x="180" y="224" text-anchor="middle" fill="#fcd34d" font-size="11" font-weight="800">OBJEKTIF &amp; BERKEADILAN</text>
+        </svg>
+        <div class="visual-caption">Kajian berbasis aturan dan keadilan untuk meredam prasangka</div>
+      </div>
+    </section>
+
+    <!-- Slide 6: Argumentasi Objektif -->
+    <section class="slide" data-slide="5">
+      <div>
+        <div class="pill gold">Nalar Kritis</div>
+        <h2>Berargumentasi Secara Objektif</h2>
+        <p class="lead">Meluruskan narasi diskriminatif dan hoaks melalui data valid serta penyampaian yang terukur.</p>
+        <div class="cards">
+          <div class="info-card">
+            <h3><span class="num-badge">1</span> Verifikasi Fakta &amp; Data</h3>
+            <p>Memeriksa sumber informasi sebelum menanggapi isu di kelas atau media sosial.</p>
+          </div>
+          <div class="info-card">
+            <h3><span class="num-badge">2</span> Bahasa Santun &amp; Terarah</h3>
+            <p>Menyanggah gagasan keliru tanpa menyerang pribadi.</p>
+          </div>
+        </div>
+      </div>
+      <div class="visual-box">
+        <svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg" aria-label="Ilustrasi Argumentasi Berbasis Data">
+          <rect x="52" y="54" width="256" height="192" rx="16" fill="#132242" stroke="rgba(148,163,184,0.3)" />
+          <rect x="88" y="168" width="28" height="48" rx="5" fill="#14b8a6" />
+          <rect x="134" y="142" width="28" height="74" rx="5" fill="#5eead4" />
+          <rect x="180" y="114" width="28" height="102" rx="5" fill="#f59e0b" />
+          <rect x="226" y="88" width="28" height="128" rx="5" fill="#fcd34d" />
+          <text x="180" y="74" text-anchor="middle" fill="#5eead4" font-size="11" font-weight="800">DATA &amp; FAKTA TERVERIFIKASI</text>
+        </svg>
+        <div class="visual-caption">Argumentasi berbasis fakta memperkuat diskusi sehat di kampus</div>
+      </div>
+    </section>
+
+    <!-- Slide 7: Menengahi Potensi Konflik -->
+    <section class="slide" data-slide="6">
+      <div>
+        <div class="pill">Resolusi &amp; Mediasi</div>
+        <h2>Menengahi Potensi Konflik</h2>
+        <p class="lead">Menjadi jembatan komunikasi saat muncul ketegangan antaranggota kelompok, UKM, maupun komunitas digital.</p>
+        <div class="cards">
+          <div class="info-card">
+            <h3><span class="num-badge">1</span> Dialog Lintas Kelompok</h3>
+            <p>Mengajak pihak yang berbeda pandangan duduk bersama mencari titik temu.</p>
+          </div>
+          <div class="info-card">
+            <h3><span class="num-badge">2</span> Klarifikasi Cepat</h3>
+            <p>Meluruskan kesalahpahaman di grup kelas agar tidak membesar.</p>
+          </div>
+        </div>
+      </div>
+      <div class="visual-box">
+        <svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg" aria-label="Ilustrasi Dialog Penengah Konflik">
+          <circle cx="96" cy="130" r="20" fill="#5eead4" />
+          <path d="M68 192 C72 162 120 162 124 192 Z" fill="#14b8a6" />
+          <circle cx="264" cy="130" r="20" fill="#fcd34d" />
+          <path d="M236 192 C240 162 288 162 292 192 Z" fill="#f59e0b" />
+          <rect x="132" y="114" width="96" height="36" rx="18" fill="#162442" stroke="#5eead4" stroke-width="2" />
+          <text x="180" y="136" text-anchor="middle" fill="#5eead4" font-size="10.5" font-weight="800">DIALOG</text>
+        </svg>
+        <div class="visual-caption">Dialog terbuka meredam polarisasi dan menjaga kerukunan</div>
+      </div>
+    </section>
+
+    <!-- Slide 8: Aksi Nyata Mahasiswa -->
+    <section class="slide" data-slide="7">
+      <div>
+        <div class="pill gold">Aksi Nyata</div>
+        <h2>Jadilah Mahasiswa Agen Toleransi</h2>
+        <p class="lead">Tiga karakter utama yang dapat terus kita latih di lingkungan perkuliahan maupun masyarakat.</p>
+        <div class="cards">
+          <div class="info-card">
+            <h3><span class="num-badge">1</span> Kritis</h3>
+            <p>Berargumentasi objektif menilai realitas sosial.</p>
+          </div>
+          <div class="info-card">
+            <h3><span class="num-badge">2</span> Inklusif</h3>
+            <p>Menghayati nilai luhur dalam keberagaman.</p>
+          </div>
+          <div class="info-card">
+            <h3><span class="num-badge">3</span> Pemersatu</h3>
+            <p>Aktif mencegah perpecahan di lingkungan sekitar.</p>
+          </div>
+        </div>
+      </div>
+      <div class="visual-box">
+        <svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg" aria-label="Ilustrasi Tiga Pilar Karakter Mahasiswa">
+          <rect x="44" y="102" width="82" height="148" rx="12" fill="#162442" stroke="#5eead4" stroke-width="2" />
+          <text x="85" y="138" text-anchor="middle" fill="#5eead4" font-size="11" font-weight="800">KRITIS</text>
+          <rect x="139" y="84" width="82" height="166" rx="12" fill="#162442" stroke="#fcd34d" stroke-width="2" />
+          <text x="180" y="122" text-anchor="middle" fill="#fcd34d" font-size="11" font-weight="800">INKLUSIF</text>
+          <rect x="234" y="102" width="82" height="148" rx="12" fill="#162442" stroke="#93c5fd" stroke-width="2" />
+          <text x="275" y="138" text-anchor="middle" fill="#93c5fd" font-size="11" font-weight="800">PEMERSATU</text>
+        </svg>
+        <div class="visual-caption">Karakter kritis, inklusif, dan pemersatu dalam keseharian mahasiswa</div>
+      </div>
+    </section>
+
+    <!-- Slide 9: Implementasi di Ruang Digital -->
+    <section class="slide" data-slide="8">
+      <div>
+        <div class="pill">Literasi Digital</div>
+        <h2>Etika Bermedia Sosial Berlandaskan Pancasila</h2>
+        <p class="lead">Menjaga ruang digital kampus tetap sehat, bebas ujaran kebencian, dan saling menghormati.</p>
+        <div class="cards">
+          <div class="info-card">
+            <h3><span class="num-badge">1</span> Saring Sebelum Sharing</h3>
+            <p>Memastikan kebenaran informasi sebelum menyebarkannya ke publik.</p>
+          </div>
+          <div class="info-card">
+            <h3><span class="num-badge">2</span> Menolak Provokasi</h3>
+            <p>Tidak ikut memperkeruh komentar bernuansa diskriminasi atau eksklusivitas.</p>
+          </div>
+        </div>
+      </div>
+      <div class="visual-box">
+        <svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg" aria-label="Ilustrasi Literasi Digital Sehat">
+          <rect x="68" y="46" width="224" height="208" rx="20" fill="#0d172c" stroke="#5eead4" stroke-width="2.5" />
+          <polyline points="134,132 164,162 226,98" fill="none" stroke="#5eead4" stroke-width="7" stroke-linecap="round" stroke-linejoin="round" />
+          <text x="180" y="206" text-anchor="middle" fill="#fcd34d" font-size="12" font-weight="800">SARING SEBELUM SHARING</text>
+        </svg>
+        <div class="visual-caption">Literasi digital mencegah penyebaran narasi intoleran di dunia maya</div>
+      </div>
+    </section>
+
+    <!-- Slide 10: Peran Organisasi & Komunitas Kampus -->
+    <section class="slide" data-slide="9">
+      <div>
+        <div class="pill gold">Ekosistem Kampus</div>
+        <h2>Membangun Komunitas Kampus yang Inklusif</h2>
+        <p class="lead">Organisasi mahasiswa dan kegiatan kampus dapat menjadi teladan praktik demokrasi serta kebersamaan.</p>
+        <div class="cards">
+          <div class="info-card">
+            <h3><span class="num-badge">1</span> Ruang Aspirasi Terbuka</h3>
+            <p>Memberi kesempatan yang setara bagi setiap anggota untuk menyampaikan pendapat.</p>
+          </div>
+          <div class="info-card">
+            <h3><span class="num-badge">2</span> Kolaborasi Lintas Latar Belakang</h3>
+            <p>Menghadirkan program kerja bersama yang merangkul keberagaman.</p>
+          </div>
+        </div>
+      </div>
+      <div class="visual-box">
+        <svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg" aria-label="Ilustrasi Komunitas Kampus Inklusif">
+          <circle cx="180" cy="148" r="88" fill="rgba(20,184,166,0.1)" stroke="#5eead4" stroke-width="2" />
+          <circle cx="180" cy="72" r="16" fill="#fcd34d" />
+          <circle cx="246" cy="126" r="16" fill="#5eead4" />
+          <circle cx="222" cy="206" r="16" fill="#93c5fd" />
+          <circle cx="138" cy="206" r="16" fill="#f59e0b" />
+          <circle cx="114" cy="126" r="16" fill="#14b8a6" />
+          <text x="180" y="152" text-anchor="middle" fill="#f8fafc" font-size="12" font-weight="800">INKLUSIF</text>
+        </svg>
+        <div class="visual-caption">Ruang kampus yang terbuka memperkuat persatuan lintas identitas</div>
+      </div>
+    </section>
+
+    <!-- Slide 11: Tanya Jawab & Diskusi -->
+    <section class="slide" data-slide="10">
+      <div>
+        <div class="pill">Sesi Tanya Jawab &amp; Diskusi</div>
+        <h2>Diskusi Bersama Kelas</h2>
+        <p class="lead">Silakan ajukan pertanyaan, tanggapan, atau pengalaman terkait implementasi nilai Pancasila di sekitar kita.</p>
+        <div class="cards">
+          <div class="info-card">
+            <h3><span class="num-badge">?</span> Pertanyaan 1</h3>
+            <p>Bagaimana cara menyikapi konten atau ajakan bernuansa intoleran di grup kelas maupun media sosial?</p>
+          </div>
+          <div class="info-card">
+            <h3><span class="num-badge">?</span> Pertanyaan 2</h3>
+            <p>Langkah konkret apa yang bisa dilakukan organisasi/UKM agar ruang diskusi tetap terbuka bagi semua anggota?</p>
+          </div>
+        </div>
+      </div>
+      <div class="visual-box">
+        <svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg" aria-label="Ilustrasi Tanya Jawab dan Diskusi">
+          <rect x="44" y="54" width="176" height="96" rx="18" fill="#14b8a6" />
+          <polygon points="92,150 114,150 84,176" fill="#14b8a6" />
+          <text x="132" y="96" text-anchor="middle" fill="#042f2e" font-size="13.5" font-weight="900">TANYA JAWAB</text>
+          <text x="132" y="116" text-anchor="middle" fill="#042f2e" font-size="10.5" font-weight="700">Klarifikasi &bull; Gagasan</text>
+          <rect x="140" y="164" width="176" height="86" rx="18" fill="#f59e0b" />
+          <polygon points="264,250 286,250 272,272" fill="#f59e0b" />
+          <text x="228" y="206" text-anchor="middle" fill="#1c1917" font-size="14" font-weight="900">DISKUSI KELAS</text>
+          <text x="228" y="226" text-anchor="middle" fill="#1c1917" font-size="10.5" font-weight="700">Santun &bull; Objektif</text>
+        </svg>
+        <div class="visual-caption">Ruang bertukar gagasan secara santun dan objektif</div>
+      </div>
+    </section>
+
+    <!-- Slide 12 (Slide Terakhir): Kesimpulan -->
+    <section class="slide" data-slide="11">
+      <div>
+        <div class="pill gold">Kesimpulan • Slide Terakhir</div>
+        <h2>Kesimpulan</h2>
+        <p class="lead">Pancasila bukan sekadar hafalan, melainkan pedoman sikap dan tindakan nyata dalam menjaga keutuhan bersama.</p>
+        <div class="cards">
+          <div class="info-card">
+            <h3><span class="num-badge">1</span> Benteng Ideologi Bangsa</h3>
+            <p>Pancasila menjadi filter utama menangkal radikalisme dan intoleransi.</p>
+          </div>
+          <div class="info-card">
+            <h3><span class="num-badge">2</span> Nalar Kritis Mahasiswa</h3>
+            <p>Kemampuan berargumentasi membantu menilai situasi riil secara objektif.</p>
+          </div>
+          <div class="info-card">
+            <h3><span class="num-badge">3</span> Penjaga Persatuan</h3>
+            <p>Penghayatan Pancasila mencegah perpecahan di kampus dan masyarakat.</p>
+          </div>
+        </div>
+        <div class="closing-banner">
+          <strong>Terima Kasih</strong>
+          <p class="lead" style="margin-bottom:0;font-size:0.88rem;">Kelompok 1 Mata Kuliah Pancasila — Mari rawat persatuan dan keberagaman bersama.</p>
+        </div>
+      </div>
+      <div class="visual-box">
+        <svg viewBox="0 0 360 300" xmlns="http://www.w3.org/2000/svg" aria-label="Ilustrasi Kesimpulan Nilai Pancasila Terjaga">
+          <circle cx="180" cy="144" r="104" fill="rgba(20,184,166,0.1)" stroke="rgba(94,234,212,0.3)" stroke-width="2" />
+          <path d="M180 46 L230 68 L222 134 C218 164 200 184 180 198 C160 184 142 164 138 134 L130 68 Z" fill="#132242" stroke="#f59e0b" stroke-width="3" />
+          <polyline points="158,122 174,138 204,104" fill="none" stroke="#5eead4" stroke-width="6" stroke-linecap="round" stroke-linejoin="round" />
+          <polygon points="180,26 184,34 193,35 186,41 188,50 180,45 172,50 174,41 167,35 176,34" fill="#fbbf24" />
+          <rect x="64" y="216" width="232" height="34" rx="17" fill="#14b8a6" />
+          <text x="180" y="238" text-anchor="middle" fill="#042f2e" font-size="11.5" font-weight="900" letter-spacing="0.6">PANCASILA TERJAGA &bull; PERSATUAN KUAT</text>
+        </svg>
+        <div class="visual-caption">Sinergi nalar kritis dan nilai Pancasila sebagai benteng persatuan</div>
+      </div>
+    </section>
+  </main>
+
+  <div class="nav-zone" id="navZone">
+    <nav class="nav-bar" aria-label="Navigasi Slide">
+      <button class="nav-btn" id="prevBtn" type="button">Prev</button>
+      <span class="slide-counter" id="slideCounter">1 / 12</span>
+      <button class="nav-btn" id="nextBtn" type="button">Next</button>
+      <button class="nav-btn" id="fsBtn" type="button">Layar Penuh</button>
+    </nav>
+  </div>
+
+  <script>
+    const slides = [...document.querySelectorAll('.slide')];
+    const progressBar = document.getElementById('progressBar');
+    const slideCounter = document.getElementById('slideCounter');
+    const prevBtn = document.getElementById('prevBtn');
+    const nextBtn = document.getElementById('nextBtn');
+    const fsBtn = document.getElementById('fsBtn');
+    const navZone = document.getElementById('navZone');
+
+    let current = 0;
+    let hideTimer = null;
+
+    function showSlide(index) {
+      current = (index + slides.length) % slides.length;
+      slides.forEach((s, i) => {
+        s.classList.toggle('active', i === current);
+      });
+      slideCounter.textContent = `${current + 1} / ${slides.length}`;
+      progressBar.style.width = `${((current + 1) / slides.length) * 100}%`;
+    }
+
+    function flashNav() {
+      navZone.classList.add('visible');
+      clearTimeout(hideTimer);
+      hideTimer = setTimeout(() => {
+        navZone.classList.remove('visible');
+      }, 1800);
+    }
+
+    prevBtn.addEventListener('click', () => {
+      showSlide(current - 1);
+      flashNav();
+    });
+
+    nextBtn.addEventListener('click', () => {
+      showSlide(current + 1);
+      flashNav();
+    });
+
+    fsBtn.addEventListener('click', () => {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen?.().catch(() => {});
+      } else {
+        document.exitFullscreen?.().catch(() => {});
+      }
+      flashNav();
+    });
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'PageDown') {
+        showSlide(current + 1);
+        flashNav();
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        showSlide(current - 1);
+        flashNav();
+      }
+    });
+
+    let touchStartX = 0;
+    document.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    document.addEventListener('touchend', (e) => {
+      const dx = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(dx) > 45) {
+        if (dx < 0) showSlide(current + 1);
+        else showSlide(current - 1);
+        flashNav();
+      }
+    }, { passive: true });
+
+    showSlide(0);
+  </script>
+</body>
+</html>
