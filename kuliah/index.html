@@ -260,6 +260,29 @@
 
     let folders = [];
 
+    function getCacheKey(owner, repo, dirPath) {
+      return `dir_cache_v1:${owner}/${repo}/${dirPath || '(root)'}`;
+    }
+
+    function readCache(owner, repo, dirPath) {
+      try {
+        const raw = localStorage.getItem(getCacheKey(owner, repo, dirPath));
+        if (!raw) return null;
+        const parsed = JSON.parse(raw);
+        if (Array.isArray(parsed.folders)) return parsed.folders;
+      } catch (_) {}
+      return null;
+    }
+
+    function writeCache(owner, repo, dirPath, list) {
+      try {
+        localStorage.setItem(
+          getCacheKey(owner, repo, dirPath),
+          JSON.stringify({ updatedAt: Date.now(), folders: list })
+        );
+      } catch (_) {}
+    }
+
     function getCandidateRepos() {
       const host = window.location.hostname;
       const parts = window.location.pathname.split('/').filter(Boolean);
@@ -274,7 +297,6 @@
           cleanParts = cleanParts.slice(0, -1);
         }
 
-        // Kasus A: URL = https://<owner>.github.io/<repo>/<folder...>/
         if (cleanParts.length >= 1) {
           candidates.push({
             owner,
@@ -284,7 +306,6 @@
           });
         }
 
-        // Kasus B: URL = https://<owner>.github.io/<folder...>/ di dalam repo <owner>.github.io
         candidates.push({
           owner,
           repo: userSiteRepo,
@@ -304,14 +325,14 @@
         .replace(/"/g, '&quot;');
     }
 
-    function renderFolders() {
+    function renderFolders(extraNotice = '') {
       const q = search.value.trim().toLowerCase();
       const filtered = folders.filter((f) => f.name.toLowerCase().includes(q));
 
       countText.textContent = `${filtered.length} folder`;
 
       if (filtered.length === 0) {
-        grid.innerHTML = `<div class="empty">Tidak ada subfolder yang ditemukan di lokasi ini.</div>`;
+        grid.innerHTML = `<div class="empty">Tidak ada subfolder yang ditemukan di lokasi ini.${extraNotice ? `<br><small>${escapeHtml(extraNotice)}</small>` : ''}</div>`;
         return;
       }
 
@@ -331,23 +352,49 @@
         .join('');
     }
 
-    async function tryFetchGitHubDir(candidate) {
-      const encodedPath = candidate.dirPath
-        ? candidate.dirPath.split('/').filter(Boolean).map(encodeURIComponent).join('/')
-        : '';
-      const apiUrl = `https://api.github.com/repos/${encodeURIComponent(candidate.owner)}/${encodeURIComponent(candidate.repo)}/contents/${encodedPath}`;
+    async function fetchGitTreeFolders(candidate) {
+      // Menggunakan Git Trees API (lebih hemat kuota rate-limit daripada Contents API)
+      const branches = ['main', 'master'];
+      let lastErr = null;
 
-      const res = await fetch(apiUrl, { cache: 'no-store' });
-      if (!res.ok) {
-        throw new Error(`HTTP ${res.status}`);
+      for (const branch of branches) {
+        const treeUrl = `https://api.github.com/repos/${encodeURIComponent(candidate.owner)}/${encodeURIComponent(candidate.repo)}/git/trees/${encodeURIComponent(branch)}?recursive=1`;
+        try {
+          const res = await fetch(treeUrl, { cache: 'no-store' });
+          if (!res.ok) {
+            throw new Error(`HTTP ${res.status}`);
+          }
+          const data = await res.json();
+          if (!data || !Array.isArray(data.tree)) {
+            throw new Error('Struktur git tree tidak valid');
+          }
+
+          const prefix = candidate.dirPath
+            ? candidate.dirPath.split('/').filter(Boolean).join('/') + '/'
+            : '';
+
+          const found = new Map();
+          for (const entry of data.tree) {
+            if (entry.type !== 'tree' || !entry.path) continue;
+            if (!prefix) {
+              if (!entry.path.includes('/')) {
+                found.set(entry.path, { name: entry.path, path: entry.path });
+              }
+            } else if (entry.path.startsWith(prefix)) {
+              const remainder = entry.path.slice(prefix.length);
+              if (remainder && !remainder.includes('/')) {
+                found.set(remainder, { name: remainder, path: entry.path });
+              }
+            }
+          }
+
+          return [...found.values()];
+        } catch (err) {
+          lastErr = err;
+        }
       }
-      const data = await res.json();
-      if (!Array.isArray(data)) {
-        throw new Error('Respons bukan daftar isi direktori');
-      }
-      return data
-        .filter((item) => item.type === 'dir')
-        .map((item) => ({ name: item.name, path: item.path }));
+
+      throw lastErr || new Error('Gagal membaca tree repository');
     }
 
     async function fetchFromWebDirectoryListing() {
@@ -397,9 +444,10 @@
         let lastErr = null;
         for (const cand of candidates) {
           try {
-            const rawFolders = await tryFetchGitHubDir(cand);
+            const rawFolders = await fetchGitTreeFolders(cand);
             statusText.textContent = `Repo: ${cand.owner}/${cand.repo} • Path: ${cand.dirPath || '(root)'}`;
             folders = rawFolders.sort((a, b) => a.name.localeCompare(b.name, 'id'));
+            writeCache(cand.owner, cand.repo, cand.dirPath, folders);
             renderFolders();
             return;
           } catch (err) {
@@ -407,11 +455,22 @@
           }
         }
 
+        // Jika kena limit/error API (misal HTTP 403 rate limit), coba pakai cache lokal browser bila ada
+        for (const cand of candidates) {
+          const cached = readCache(cand.owner, cand.repo, cand.dirPath);
+          if (cached && cached.length > 0) {
+            statusText.textContent = `Repo: ${cand.owner}/${cand.repo} • Cache lokal (${lastErr ? lastErr.message : 'offline'})`;
+            folders = cached;
+            renderFolders('Menampilkan data tersimpan terakhir karena batas API GitHub tercapai.');
+            return;
+          }
+        }
+
         statusText.textContent = `Repo: ${primary.owner}/${primary.repo} • Path: ${primary.dirPath || '(root)'}`;
         grid.innerHTML = `
           <div class="error-box">
-            Gagal membaca daftar folder otomatis (${escapeHtml(lastErr ? lastErr.message : '404')}).<br />
-            Cek apakah repository <code>${escapeHtml(primary.owner)}/${escapeHtml(primary.repo)}</code> ada, bersifat <strong>public</strong>, dan sudah ter-publish di GitHub.
+            Gagal membaca daftar folder otomatis (${escapeHtml(lastErr ? lastErr.message : '403')}).<br />
+            Jika muncul <strong>HTTP 403</strong>, batas permintaan GitHub API untuk IP ini sedang habis—tunggu sebentar lalu klik <strong>Muat Ulang</strong>, atau pastikan repo bersifat <strong>public</strong>.
           </div>
         `;
         return;
@@ -431,7 +490,7 @@
       }
     }
 
-    search.addEventListener('input', renderFolders);
+    search.addEventListener('input', () => renderFolders());
     btnRefresh.addEventListener('click', loadFoldersAuto);
     loadFoldersAuto();
   </script>
