@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Indeks Folder Otomatis</title>
+  <title>Kuliah — Daftar Folder</title>
   <style>
     :root {
       --bg: #070d19;
@@ -222,15 +222,15 @@
   <div class="container">
     <div class="topbar">
       <div>
-        <div class="badge">Otomatis Sesuai Lokasi Folder</div>
-        <h1 id="page-title">Daftar Folder</h1>
-        <p class="subtitle" id="page-subtitle">Menampilkan subfolder yang ada di direktori aktif secara otomatis</p>
+        <div class="badge">Direktori /kuliah/</div>
+        <h1 id="page-title">Folder Kuliah</h1>
+        <p class="subtitle">Menampilkan folder yang ada di dalam <code>/kuliah/</code> secara otomatis</p>
       </div>
       <button class="refresh-btn" id="btn-refresh" type="button">Muat Ulang</button>
     </div>
 
     <div class="status-bar">
-      <div class="status-pill" id="status-text">Mendeteksi direktori saat ini...</div>
+      <div class="status-pill" id="status-text">Memeriksa folder /kuliah/...</div>
       <div class="status-pill" id="count-text">0 folder</div>
     </div>
 
@@ -239,7 +239,7 @@
         type="text"
         id="search"
         class="search-input"
-        placeholder="Cari nama folder..."
+        placeholder="Cari folder di dalam /kuliah/..."
         autocomplete="off"
       />
     </div>
@@ -250,23 +250,30 @@
   </div>
 
   <script>
+    // Konfigurasi target folder /kuliah/ — ubah bagian ini jika folder /kuliah/ dipindah ke lokasi baru
+    const TARGET_CONFIG = {
+      owner: 'figuringexistence',
+      repo: 'figuringexistence.github.io',
+      dirPath: 'kuliah',
+      baseHref: 'https://figuringexistence.github.io/kuliah/'
+    };
+
     const grid = document.getElementById('grid');
     const search = document.getElementById('search');
     const statusText = document.getElementById('status-text');
     const countText = document.getElementById('count-text');
     const pageTitle = document.getElementById('page-title');
-    const pageSubtitle = document.getElementById('page-subtitle');
     const btnRefresh = document.getElementById('btn-refresh');
 
     let folders = [];
 
-    function getCacheKey(owner, repo, dirPath) {
-      return `dir_cache_v1:${owner}/${repo}/${dirPath || '(root)'}`;
+    function getCacheKey() {
+      return `kuliah_folders_v1:${TARGET_CONFIG.owner}/${TARGET_CONFIG.repo}/${TARGET_CONFIG.dirPath}`;
     }
 
-    function readCache(owner, repo, dirPath) {
+    function readCache() {
       try {
-        const raw = localStorage.getItem(getCacheKey(owner, repo, dirPath));
+        const raw = localStorage.getItem(getCacheKey());
         if (!raw) return null;
         const parsed = JSON.parse(raw);
         if (Array.isArray(parsed.folders)) return parsed.folders;
@@ -274,47 +281,13 @@
       return null;
     }
 
-    function writeCache(owner, repo, dirPath, list) {
+    function writeCache(list) {
       try {
         localStorage.setItem(
-          getCacheKey(owner, repo, dirPath),
+          getCacheKey(),
           JSON.stringify({ updatedAt: Date.now(), folders: list })
         );
       } catch (_) {}
-    }
-
-    function getCandidateRepos() {
-      const host = window.location.hostname;
-      const parts = window.location.pathname.split('/').filter(Boolean);
-      const candidates = [];
-
-      if (host.endsWith('.github.io')) {
-        const owner = host.replace('.github.io', '');
-        const userSiteRepo = `${owner}.github.io`;
-
-        let cleanParts = [...parts];
-        if (cleanParts.length > 0 && cleanParts[cleanParts.length - 1].endsWith('.html')) {
-          cleanParts = cleanParts.slice(0, -1);
-        }
-
-        if (cleanParts.length >= 1) {
-          candidates.push({
-            owner,
-            repo: cleanParts[0],
-            dirPath: cleanParts.slice(1).join('/'),
-            currentFolderName: cleanParts[cleanParts.length - 1]
-          });
-        }
-
-        candidates.push({
-          owner,
-          repo: userSiteRepo,
-          dirPath: cleanParts.join('/'),
-          currentFolderName: cleanParts.length > 0 ? cleanParts[cleanParts.length - 1] : userSiteRepo
-        });
-      }
-
-      return candidates;
     }
 
     function escapeHtml(str) {
@@ -332,35 +305,39 @@
       countText.textContent = `${filtered.length} folder`;
 
       if (filtered.length === 0) {
-        grid.innerHTML = `<div class="empty">Tidak ada subfolder yang ditemukan di lokasi ini.${extraNotice ? `<br><small>${escapeHtml(extraNotice)}</small>` : ''}</div>`;
+        grid.innerHTML = `<div class="empty">Belum ada folder di dalam <code>/${escapeHtml(TARGET_CONFIG.dirPath)}/</code>.${extraNotice ? `<br><small>${escapeHtml(extraNotice)}</small>` : ''}</div>`;
         return;
       }
 
+      const normalizedBase = TARGET_CONFIG.baseHref.endsWith('/')
+        ? TARGET_CONFIG.baseHref
+        : TARGET_CONFIG.baseHref + '/';
+
       grid.innerHTML = filtered
-        .map(
-          (folder) => `
-          <a class="folder-card" href="./${encodeURIComponent(folder.name)}/">
-            <div class="folder-head">
-              <div class="folder-icon">📁</div>
-              <div class="folder-title">${escapeHtml(folder.name)}</div>
-            </div>
-            <div class="folder-sub">Buka folder ${escapeHtml(folder.path || folder.name)}</div>
-            <div class="folder-link">./${escapeHtml(folder.name)}/</div>
-          </a>
-        `
-        )
+        .map((folder) => {
+          const href = `${normalizedBase}${encodeURIComponent(folder.name)}/`;
+          return `
+            <a class="folder-card" href="${escapeHtml(href)}">
+              <div class="folder-head">
+                <div class="folder-icon">📁</div>
+                <div class="folder-title">${escapeHtml(folder.name)}</div>
+              </div>
+              <div class="folder-sub">Buka /${escapeHtml(TARGET_CONFIG.dirPath)}/${escapeHtml(folder.name)}/</div>
+              <div class="folder-link">${escapeHtml(href)}</div>
+            </a>
+          `;
+        })
         .join('');
     }
 
-    async function fetchGitTreeFolders(candidate) {
-      // Menggunakan Git Trees API (lebih hemat kuota rate-limit daripada Contents API)
+    async function fetchFoldersFromTree() {
       const branches = ['main', 'master'];
       let lastErr = null;
 
       for (const branch of branches) {
-        const treeUrl = `https://api.github.com/repos/${encodeURIComponent(candidate.owner)}/${encodeURIComponent(candidate.repo)}/git/trees/${encodeURIComponent(branch)}?recursive=1`;
+        const url = `https://api.github.com/repos/${encodeURIComponent(TARGET_CONFIG.owner)}/${encodeURIComponent(TARGET_CONFIG.repo)}/git/trees/${encodeURIComponent(branch)}?recursive=1`;
         try {
-          const res = await fetch(treeUrl, { cache: 'no-store' });
+          const res = await fetch(url, { cache: 'no-store' });
           if (!res.ok) {
             throw new Error(`HTTP ${res.status}`);
           }
@@ -369,21 +346,14 @@
             throw new Error('Struktur git tree tidak valid');
           }
 
-          const prefix = candidate.dirPath
-            ? candidate.dirPath.split('/').filter(Boolean).join('/') + '/'
-            : '';
-
+          const prefix = `${TARGET_CONFIG.dirPath.replace(/^\/+|\/+$/g, '')}/`;
           const found = new Map();
+
           for (const entry of data.tree) {
-            if (entry.type !== 'tree' || !entry.path) continue;
-            if (!prefix) {
-              if (!entry.path.includes('/')) {
-                found.set(entry.path, { name: entry.path, path: entry.path });
-              }
-            } else if (entry.path.startsWith(prefix)) {
-              const remainder = entry.path.slice(prefix.length);
-              if (remainder && !remainder.includes('/')) {
-                found.set(remainder, { name: remainder, path: entry.path });
+            if (entry.type === 'tree' && entry.path && entry.path.startsWith(prefix)) {
+              const rest = entry.path.slice(prefix.length);
+              if (rest && !rest.includes('/')) {
+                found.set(rest, { name: rest, path: entry.path });
               }
             }
           }
@@ -394,105 +364,43 @@
         }
       }
 
-      throw lastErr || new Error('Gagal membaca tree repository');
+      throw lastErr || new Error('Gagal membaca git tree');
     }
 
-    async function fetchFromWebDirectoryListing() {
-      const res = await fetch('./', { cache: 'no-store' });
-      if (!res.ok) {
-        throw new Error(`HTTP ${res.status}`);
-      }
-      const htmlText = await res.text();
-      const doc = new DOMParser().parseFromString(htmlText, 'text/html');
-      const anchors = [...doc.querySelectorAll('a')];
-      const names = new Set();
+    async function loadFolders() {
+      const label = TARGET_CONFIG.dirPath.split('/').filter(Boolean).pop() || 'Kuliah';
+      const niceTitle = `Folder ${label.replace(/[-_]+/g, ' ')}`;
+      document.title = niceTitle;
+      pageTitle.textContent = niceTitle;
+      statusText.textContent = `${TARGET_CONFIG.owner}/${TARGET_CONFIG.repo} • /${TARGET_CONFIG.dirPath}/`;
+      grid.innerHTML = `<div class="empty">Memuat folder di dalam /${escapeHtml(TARGET_CONFIG.dirPath)}/...</div>`;
 
-      for (const a of anchors) {
-        const href = (a.getAttribute('href') || '').trim();
-        if (!href || href.startsWith('?') || href.startsWith('#') || href.startsWith('http')) continue;
-        if (href === '../' || href === './') continue;
-        if (href.endsWith('/')) {
-          const clean = decodeURIComponent(href.replace(/\/+$/, ''));
-          if (clean && !clean.includes('/')) {
-            names.add(clean);
-          }
-        }
-      }
-
-      return [...names].map((name) => ({ name, path: name }));
-    }
-
-    async function loadFoldersAuto() {
-      const candidates = getCandidateRepos();
-      const primary = candidates[0] || {
-        owner: '',
-        repo: '',
-        dirPath: window.location.pathname.replace(/\/[^/]*$/, '').replace(/^\/|\/$/g, ''),
-        currentFolderName: 'Folder'
-      };
-
-      const labelFolder = (primary.currentFolderName || 'Folder').replace(/[-_]+/g, ' ');
-      document.title = `Folder ${labelFolder}`;
-      pageTitle.textContent = `Folder ${labelFolder}`;
-      pageSubtitle.innerHTML = primary.dirPath
-        ? `Subfolder otomatis di dalam <code>/${escapeHtml(primary.dirPath)}</code>`
-        : `Subfolder otomatis di root <code>/${escapeHtml(primary.currentFolderName || '')}</code>`;
-
-      grid.innerHTML = `<div class="empty">Memindai subfolder otomatis...</div>`;
-
-      if (candidates.length > 0) {
-        let lastErr = null;
-        for (const cand of candidates) {
-          try {
-            const rawFolders = await fetchGitTreeFolders(cand);
-            statusText.textContent = `Repo: ${cand.owner}/${cand.repo} • Path: ${cand.dirPath || '(root)'}`;
-            folders = rawFolders.sort((a, b) => a.name.localeCompare(b.name, 'id'));
-            writeCache(cand.owner, cand.repo, cand.dirPath, folders);
-            renderFolders();
-            return;
-          } catch (err) {
-            lastErr = err;
-          }
-        }
-
-        // Jika kena limit/error API (misal HTTP 403 rate limit), coba pakai cache lokal browser bila ada
-        for (const cand of candidates) {
-          const cached = readCache(cand.owner, cand.repo, cand.dirPath);
-          if (cached && cached.length > 0) {
-            statusText.textContent = `Repo: ${cand.owner}/${cand.repo} • Cache lokal (${lastErr ? lastErr.message : 'offline'})`;
-            folders = cached;
-            renderFolders('Menampilkan data tersimpan terakhir karena batas API GitHub tercapai.');
-            return;
-          }
-        }
-
-        statusText.textContent = `Repo: ${primary.owner}/${primary.repo} • Path: ${primary.dirPath || '(root)'}`;
-        grid.innerHTML = `
-          <div class="error-box">
-            Gagal membaca daftar folder otomatis (${escapeHtml(lastErr ? lastErr.message : '403')}).<br />
-            Jika muncul <strong>HTTP 403</strong>, batas permintaan GitHub API untuk IP ini sedang habis—tunggu sebentar lalu klik <strong>Muat Ulang</strong>, atau pastikan repo bersifat <strong>public</strong>.
-          </div>
-        `;
-        return;
-      }
-
-      statusText.textContent = `Path: /${primary.dirPath || ''}`;
       try {
-        const rawFolders = await fetchFromWebDirectoryListing();
-        folders = rawFolders.sort((a, b) => a.name.localeCompare(b.name, 'id'));
+        const raw = await fetchFoldersFromTree();
+        folders = raw.sort((a, b) => a.name.localeCompare(b.name, 'id'));
+        writeCache(folders);
         renderFolders();
       } catch (err) {
+        const cached = readCache();
+        if (cached && cached.length > 0) {
+          folders = cached;
+          statusText.textContent = `${TARGET_CONFIG.owner}/${TARGET_CONFIG.repo} • Cache lokal (${err.message})`;
+          renderFolders('Menampilkan daftar tersimpan terakhir karena batas permintaan API GitHub tercapai.');
+          return;
+        }
+
         grid.innerHTML = `
           <div class="error-box">
-            Gagal membaca daftar folder otomatis (${escapeHtml(err.message)}).
+            Gagal membaca daftar folder otomatis (${escapeHtml(err.message)}).<br />
+            Pastikan repository bersifat <strong>public</strong> dan jika muncul <strong>HTTP 403</strong> (rate limit API), tunggu sebentar lalu klik <strong>Muat Ulang</strong>.
           </div>
         `;
       }
     }
 
     search.addEventListener('input', () => renderFolders());
-    btnRefresh.addEventListener('click', loadFoldersAuto);
-    loadFoldersAuto();
+    btnRefresh.addEventListener('click', loadFolders);
+    loadFolders();
   </script>
 </body>
 </html>
