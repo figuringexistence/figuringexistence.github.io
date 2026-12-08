@@ -1,0 +1,1259 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Presentasi Kelompok 15 — Mata Kuliah Agama</title>
+  <style>
+    :root {
+      --bg-outer: #070d19;
+      --bg-slide: #ffffff;
+      --primary: #0f766e;
+      --primary-dark: #115e59;
+      --primary-light: #e6f4f1;
+      --accent: #d97706;
+      --accent-light: #fef3c7;
+      --danger: #b91c1c;
+      --danger-light: #fef2f2;
+      --text: #1e293b;
+      --muted: #475569;
+      --border: #e2e8f0;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+      font-family: 'Segoe UI', system-ui, -apple-system, BlinkMacSystemFont, Roboto, sans-serif;
+      background: var(--bg-outer);
+      color: var(--text);
+      user-select: none;
+    }
+
+    .deck {
+      display: flex;
+      flex-direction: column;
+      width: 100%;
+      height: 100%;
+      height: 100dvh;
+      overflow: hidden;
+    }
+
+    /* Progress Bar */
+    .progress-track {
+      width: 100%;
+      height: 5px;
+      background: rgba(255, 255, 255, 0.12);
+      flex-shrink: 0;
+    }
+
+    .progress-fill {
+      height: 100%;
+      width: 10%;
+      background: linear-gradient(90deg, #14b8a6, #f59e0b);
+      transition: width 0.35s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    /* Stage */
+    .stage {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: clamp(8px, 1.8vh, 20px) clamp(8px, 2.2vw, 28px);
+      overflow: hidden;
+      perspective: 1400px;
+    }
+
+    .slide {
+      display: none;
+      width: 100%;
+      max-width: 1220px;
+      height: 100%;
+      background: var(--bg-slide);
+      border-radius: clamp(12px, 1.8vw, 22px);
+      padding: clamp(14px, 2.5vh, 28px) clamp(16px, 2.8vw, 38px);
+      box-shadow: 0 28px 65px rgba(0, 0, 0, 0.6);
+      border-top: clamp(4px, 0.8vh, 7px) solid var(--primary);
+      flex-direction: column;
+      justify-content: space-between;
+      overflow: hidden;
+      position: relative;
+    }
+
+    .slide.active {
+      display: flex;
+    }
+
+    /* VARIASI EFEK PERPINDAHAN SLIDE */
+    .fx-slide-right { animation: fxSlideRight 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .fx-slide-left  { animation: fxSlideLeft 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .fx-zoom-in     { animation: fxZoomIn 0.55s cubic-bezier(0.16, 1, 0.3, 1) both; }
+    .fx-flip-y      { animation: fxFlipY 0.65s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .fx-rise-up     { animation: fxRiseUp 0.55s cubic-bezier(0.22, 1, 0.36, 1) both; }
+    .fx-curtain     { animation: fxCurtain 0.6s cubic-bezier(0.22, 1, 0.36, 1) both; }
+
+    @keyframes fxSlideRight {
+      from { opacity: 0; transform: translateX(70px) scale(0.97); }
+      to   { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    @keyframes fxSlideLeft {
+      from { opacity: 0; transform: translateX(-70px) scale(0.97); }
+      to   { opacity: 1; transform: translateX(0) scale(1); }
+    }
+    @keyframes fxZoomIn {
+      from { opacity: 0; transform: scale(0.86); filter: blur(4px); }
+      to   { opacity: 1; transform: scale(1); filter: blur(0); }
+    }
+    @keyframes fxFlipY {
+      from { opacity: 0; transform: rotateY(-24deg) scale(0.94); }
+      to   { opacity: 1; transform: rotateY(0deg) scale(1); }
+    }
+    @keyframes fxRiseUp {
+      from { opacity: 0; transform: translateY(55px) scale(0.97); }
+      to   { opacity: 1; transform: translateY(0) scale(1); }
+    }
+    @keyframes fxCurtain {
+      from { opacity: 0; clip-path: inset(0 50% 0 50%); transform: scale(0.98); }
+      to   { opacity: 1; clip-path: inset(0 0% 0 0%); transform: scale(1); }
+    }
+
+    /* Animasi Stagger Isi Kartu */
+    .slide.active .anim-item {
+      animation: itemPop 0.5s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+    .slide.active .anim-item:nth-child(1) { animation-delay: 0.08s; }
+    .slide.active .anim-item:nth-child(2) { animation-delay: 0.16s; }
+    .slide.active .anim-item:nth-child(3) { animation-delay: 0.24s; }
+    .slide.active .anim-item:nth-child(4) { animation-delay: 0.32s; }
+
+    @keyframes itemPop {
+      from { opacity: 0; transform: translateY(20px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    /* Cover & Hero Slides */
+    .slide.hero-slide {
+      background: radial-gradient(circle at 85% 22%, rgba(20, 184, 166, 0.32), transparent 48%),
+                  linear-gradient(135deg, #093b37 0%, #0f766e 58%, #115e59 100%);
+      color: #ffffff;
+      border-top: clamp(4px, 0.8vh, 7px) solid #f59e0b;
+      justify-content: center;
+    }
+
+    .hero-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      align-items: center;
+      gap: clamp(14px, 2.8vw, 34px);
+      width: 100%;
+      height: 100%;
+    }
+
+    @media (max-width: 780px) {
+      .hero-grid { grid-template-columns: 1fr; gap: 12px; }
+      .hero-illus-wrap { display: none; }
+    }
+
+    .hero-illus-wrap {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      max-height: 360px;
+    }
+
+    .hero-illus-wrap svg {
+      width: 100%;
+      height: 100%;
+      max-height: 330px;
+      filter: drop-shadow(0 18px 30px rgba(0, 0, 0, 0.28));
+    }
+
+    .slide-header {
+      flex-shrink: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding-bottom: clamp(6px, 1vh, 10px);
+      border-bottom: 2px solid var(--border);
+    }
+
+    .header-left { min-width: 0; }
+
+    .badge {
+      display: inline-block;
+      background: var(--primary-light);
+      color: var(--primary-dark);
+      font-size: clamp(0.62rem, 1.25vh, 0.75rem);
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      padding: clamp(3px, 0.5vh, 5px) clamp(8px, 1.2vw, 12px);
+      border-radius: 999px;
+      margin-bottom: clamp(3px, 0.6vh, 6px);
+    }
+
+    .hero-slide .badge { background: #d97706; color: #ffffff; }
+
+    h1 {
+      font-size: clamp(1.25rem, 3.6vh, 2.2rem);
+      font-weight: 800;
+      line-height: 1.15;
+      margin-bottom: clamp(6px, 1.1vh, 10px);
+    }
+
+    h2 {
+      font-size: clamp(1.02rem, 2.6vh, 1.58rem);
+      font-weight: 800;
+      color: var(--primary-dark);
+      line-height: 1.2;
+    }
+
+    .hero-sub {
+      font-size: clamp(0.8rem, 1.8vh, 1.02rem);
+      color: #ccfbf1;
+      margin-bottom: clamp(10px, 1.6vh, 14px);
+      line-height: 1.38;
+    }
+
+    /* Slide Body */
+    .slide-body {
+      flex: 1;
+      min-height: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      padding: clamp(8px, 1.4vh, 14px) 0;
+      overflow: hidden;
+    }
+
+    /* Members Box */
+    .members-wrap {
+      background: rgba(255, 255, 255, 0.12);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      border-radius: 14px;
+      padding: clamp(10px, 1.4vh, 14px) clamp(12px, 1.6vw, 16px);
+      width: 100%;
+    }
+
+    .members-title {
+      font-size: clamp(0.7rem, 1.4vh, 0.8rem);
+      font-weight: 800;
+      color: #fde68a;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      margin-bottom: clamp(6px, 0.8vh, 8px);
+    }
+
+    .members-list {
+      display: grid;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: clamp(6px, 0.85vh, 8px) clamp(8px, 1.2vw, 12px);
+    }
+
+    @media (max-width: 460px) {
+      .members-list { grid-template-columns: 1fr; }
+    }
+
+    .member-pill {
+      background: #ffffff;
+      color: var(--primary-dark);
+      font-weight: 700;
+      font-size: clamp(0.72rem, 1.5vh, 0.85rem);
+      padding: clamp(5px, 0.7vh, 7px) 12px;
+      border-radius: 999px;
+      text-align: left;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.14);
+    }
+
+    /* Grids */
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: clamp(12px, 2.2vh, 24px);
+      height: 100%;
+      max-height: 100%;
+    }
+
+    .grid-3 {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: clamp(10px, 1.8vw, 20px);
+      height: 100%;
+      max-height: 100%;
+    }
+
+    .grid-4 {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: clamp(8px, 1.5vw, 16px);
+      height: 100%;
+      max-height: 100%;
+    }
+
+    @media (max-width: 720px) {
+      .grid-2 { grid-template-columns: 1fr; grid-template-rows: repeat(2, minmax(0, 1fr)); }
+      .grid-3 { grid-template-columns: 1fr; grid-template-rows: repeat(3, minmax(0, 1fr)); }
+      .grid-4 { grid-template-columns: repeat(2, 1fr); grid-template-rows: repeat(2, minmax(0, 1fr)); }
+    }
+
+    /* Cards */
+    .card {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: clamp(10px, 1.6vh, 18px) clamp(12px, 1.8vw, 20px);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      min-height: 0;
+      overflow: hidden;
+      box-shadow: 0 4px 14px rgba(15, 23, 42, 0.04);
+    }
+
+    .card.accent {
+      background: linear-gradient(180deg, #fffbeb 0%, #fef3c7 100%);
+      border-color: #fde68a;
+      border-top: 4px solid var(--accent);
+    }
+
+    .card.danger {
+      background: linear-gradient(180deg, #fef2f2 0%, #fee2e2 100%);
+      border-color: #fecaca;
+      border-top: 4px solid var(--danger);
+    }
+
+    .card.primary-top {
+      background: linear-gradient(180deg, #ffffff 0%, #f1f5f9 100%);
+      border-top: 4px solid var(--primary);
+    }
+
+    /* Area Ilustrasi Scene */
+    .scene-box {
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: rgba(255, 255, 255, 0.72);
+      border-radius: 12px;
+      padding: clamp(4px, 0.8vh, 10px);
+      margin-bottom: clamp(8px, 1.2vh, 12px);
+      border: 1px dashed rgba(148, 163, 184, 0.35);
+      overflow: hidden;
+    }
+
+    .scene-box svg {
+      width: 100%;
+      height: 100%;
+      max-height: 100%;
+      object-fit: contain;
+    }
+
+    .card-text {
+      flex-shrink: 0;
+    }
+
+    .card-kicker {
+      font-size: clamp(0.62rem, 1.2vh, 0.74rem);
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--primary);
+      margin-bottom: 2px;
+    }
+
+    .card.accent .card-kicker { color: #b45309; }
+    .card.danger .card-kicker { color: var(--danger); }
+
+    .card h3 {
+      font-size: clamp(0.86rem, 2vh, 1.15rem);
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: clamp(3px, 0.5vh, 6px);
+      line-height: 1.2;
+    }
+
+    .card p {
+      font-size: clamp(0.73rem, 1.65vh, 0.92rem);
+      color: var(--muted);
+      line-height: 1.35;
+    }
+
+    /* Split Layouts */
+    .split-layout {
+      display: grid;
+      grid-template-columns: 1.35fr 0.85fr;
+      gap: clamp(12px, 2vw, 22px);
+      height: 100%;
+      min-height: 0;
+      align-items: stretch;
+    }
+
+    @media (max-width: 780px) {
+      .split-layout { grid-template-columns: 1fr; }
+      .side-visual-panel { display: none; }
+    }
+
+    .side-visual-panel {
+      background: linear-gradient(160deg, #e6f4f1 0%, #fef3c7 100%);
+      border: 1px solid #cbd5e1;
+      border-radius: 16px;
+      padding: 16px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      text-align: center;
+    }
+
+    .side-visual-panel svg {
+      width: 100%;
+      max-height: 210px;
+      margin-bottom: 12px;
+    }
+
+    .side-visual-panel p {
+      font-size: clamp(0.76rem, 1.55vh, 0.9rem);
+      font-weight: 700;
+      color: var(--primary-dark);
+      line-height: 1.35;
+    }
+
+    .info-stack {
+      display: flex;
+      flex-direction: column;
+      gap: clamp(8px, 1.2vh, 12px);
+      height: 100%;
+      justify-content: center;
+    }
+
+    .point-row {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-left: 4px solid var(--primary);
+      border-radius: 12px;
+      padding: clamp(8px, 1.2vh, 12px) clamp(12px, 1.5vw, 16px);
+      display: flex;
+      align-items: flex-start;
+      gap: 12px;
+    }
+
+    .point-row.accent-row {
+      background: #fffbeb;
+      border-color: #fde68a;
+      border-left: 4px solid var(--accent);
+    }
+
+    .point-num {
+      flex-shrink: 0;
+      width: 26px;
+      height: 26px;
+      border-radius: 999px;
+      background: var(--primary);
+      color: #ffffff;
+      font-size: 0.78rem;
+      font-weight: 800;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin-top: 1px;
+    }
+
+    .point-row.accent-row .point-num {
+      background: var(--accent);
+    }
+
+    .point-row h4 {
+      font-size: clamp(0.84rem, 1.8vh, 1.02rem);
+      font-weight: 800;
+      color: var(--text);
+      margin-bottom: 2px;
+    }
+
+    .point-row p {
+      font-size: clamp(0.73rem, 1.6vh, 0.88rem);
+      color: var(--muted);
+      line-height: 1.32;
+    }
+
+    .quote-banner {
+      background: var(--primary-light);
+      border: 1px solid #99f6e4;
+      border-left: 5px solid var(--primary);
+      border-radius: 14px;
+      padding: clamp(10px, 1.5vh, 16px) clamp(14px, 2vw, 20px);
+      margin-bottom: clamp(10px, 1.4vh, 14px);
+    }
+
+    .quote-banner blockquote {
+      font-size: clamp(0.84rem, 1.9vh, 1.06rem);
+      font-weight: 700;
+      color: var(--primary-dark);
+      font-style: italic;
+      line-height: 1.35;
+    }
+
+    .quote-banner .quote-src {
+      font-size: clamp(0.7rem, 1.4vh, 0.82rem);
+      color: var(--muted);
+      font-weight: 700;
+      margin-top: 4px;
+    }
+
+    /* Slide Footer Note */
+    .slide-foot {
+      flex-shrink: 0;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: clamp(0.64rem, 1.25vh, 0.76rem);
+      color: #64748b;
+      padding-top: clamp(4px, 0.7vh, 7px);
+      border-top: 1px solid #f1f5f9;
+    }
+
+    .fx-tag {
+      background: #f1f5f9;
+      color: #475569;
+      padding: 2px 8px;
+      border-radius: 6px;
+      font-weight: 700;
+    }
+
+    /* Controls Bar */
+    .controls {
+      flex-shrink: 0;
+      background: #1e293b;
+      border-top: 1px solid #334155;
+      padding: clamp(8px, 1.4vh, 12px) clamp(12px, 2.5vw, 24px);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .btn-group { display: flex; gap: 8px; }
+
+    .nav-btn {
+      background: var(--primary);
+      color: #ffffff;
+      border: none;
+      border-radius: 8px;
+      padding: clamp(7px, 1.2vh, 10px) clamp(12px, 2vw, 18px);
+      font-size: clamp(0.76rem, 1.6vh, 0.9rem);
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease, transform 0.1s ease;
+    }
+
+    .nav-btn:hover:not(:disabled) { background: #14b8a6; }
+    .nav-btn:active:not(:disabled) { transform: scale(0.96); }
+    .nav-btn:disabled { background: #334155; color: #64748b; cursor: not-allowed; }
+
+    .counter {
+      color: #e2e8f0;
+      font-size: clamp(0.78rem, 1.7vh, 0.92rem);
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .fullscreen-btn {
+      background: #334155;
+      color: #e2e8f0;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: clamp(7px, 1.2vh, 10px) clamp(10px, 1.6vw, 14px);
+      font-size: clamp(0.74rem, 1.5vh, 0.85rem);
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .fullscreen-btn:hover { background: #475569; }
+
+    @media (max-width: 480px) {
+      .fullscreen-btn span.label-text { display: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="deck">
+    <div class="progress-track">
+      <div class="progress-fill" id="progress-fill"></div>
+    </div>
+
+    <main class="stage" id="stage">
+
+      <!-- SLIDE 1: COVER -->
+      <section class="slide hero-slide active" data-fx="fx-zoom-in" data-fx-name="Zoom In">
+        <div class="hero-grid">
+          <div class="anim-item">
+            <div class="badge">Mata Kuliah Agama • Kelompok 15</div>
+            <h1>Kemuliaan Bekerja, Melayani Konsumen, &amp; Membantu Sesama</h1>
+            <p class="hero-sub">Konsep inti, dampak sosial, dan penerapan nyata di kalangan umum serta profesi.<br><strong>Dosen Pengampu:</strong> Tian Khusni Akbar</p>
+            <div class="members-wrap">
+              <div class="members-title">Anggota Kelompok 15</div>
+              <div class="members-list">
+                <span class="member-pill">1. Salsabila Azzahra (202611021)</span>
+                <span class="member-pill">2. Zaenal Arifin (202608027)</span>
+                <span class="member-pill">3. Nayla Salsabila (202608012)</span>
+                <span class="member-pill">4. Yudi (202614013)</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="hero-illus-wrap anim-item" aria-hidden="true">
+            <svg viewBox="0 0 360 320" fill="none">
+              <circle cx="180" cy="160" r="132" fill="#ffffff" fill-opacity="0.08"/>
+              <circle cx="180" cy="160" r="96" fill="#14b8a6" fill-opacity="0.18"/>
+              <!-- Kubah & Bintang Sabit Nuansa Islami -->
+              <path d="M95 190C95 132 132 94 180 94C228 94 265 132 265 190V235H95V190Z" fill="#0d4f4a" stroke="#5eead4" stroke-width="3"/>
+              <path d="M180 54C167 54 157 64 157 77C157 89 167 99 180 99C173 95 169 87 169 77C169 67 173 59 180 54Z" fill="#fbbf24"/>
+              <!-- Tiga Pilar Nilai -->
+              <rect x="115" y="138" width="130" height="26" rx="13" fill="#f59e0b"/>
+              <text x="180" y="155" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800" font-family="Segoe UI, sans-serif">BEKERJA &bull; MELAYANI</text>
+              <rect x="126" y="174" width="108" height="26" rx="13" fill="#ffffff"/>
+              <text x="180" y="191" text-anchor="middle" fill="#0f766e" font-size="11" font-weight="800" font-family="Segoe UI, sans-serif">MENOLONG SESAMA</text>
+              <rect x="142" y="210" width="76" height="16" rx="8" fill="#5eead4" fill-opacity="0.35"/>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+      <!-- SLIDE 2: PETA MATERI & TUJUAN PEMBELAJARAN -->
+      <section class="slide" data-fx="fx-slide-right" data-fx-name="Slide Right">
+        <div class="slide-header">
+          <div class="header-left">
+            <div class="badge">Peta Materi</div>
+            <h2>Tujuan Pembelajaran</h2>
+          </div>
+        </div>
+        <div class="slide-body">
+          <div class="grid-3">
+            <div class="card primary-top anim-item">
+              <div class="scene-box">
+                <svg viewBox="0 0 220 140" fill="none">
+                  <rect x="64" y="42" width="92" height="64" rx="10" fill="#e6f4f1" stroke="#0f766e" stroke-width="3"/>
+                  <path d="M92 42V32C92 27.5 95.5 24 100 24H120C124.5 24 128 27.5 128 32V42" stroke="#0f766e" stroke-width="3"/>
+                  <path d="M64 70H156" stroke="#0f766e" stroke-width="3"/>
+                  <rect x="98" y="62" width="24" height="16" rx="4" fill="#f59e0b"/>
+                </svg>
+              </div>
+              <div class="card-text">
+                <div class="card-kicker">Tujuan 01</div>
+                <h3>Memahami Etos Kerja</h3>
+                <p>Menyadari bekerja sebagai ibadah dan mencegah dampak buruk menganggur.</p>
+              </div>
+            </div>
+
+            <div class="card accent anim-item">
+              <div class="scene-box">
+                <svg viewBox="0 0 220 140" fill="none">
+                  <circle cx="110" cy="68" r="42" fill="#fef3c7" stroke="#d97706" stroke-width="3"/>
+                  <path d="M110 46V90M88 68H132" stroke="#d97706" stroke-width="6" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div class="card-text">
+                <div class="card-kicker">Tujuan 02</div>
+                <h3>Menerapkan Pelayanan Prima</h3>
+                <p>Melayani pasien atau konsumen secara profesional dan penuh empati.</p>
+              </div>
+            </div>
+
+            <div class="card primary-top anim-item">
+              <div class="scene-box">
+                <svg viewBox="0 0 220 140" fill="none">
+                  <path d="M48 76L84 56L114 72L80 94L48 76Z" fill="#0f766e"/>
+                  <path d="M172 76L136 56L106 72L140 94L172 76Z" fill="#14b8a6"/>
+                  <circle cx="110" cy="40" r="14" fill="#f59e0b"/>
+                </svg>
+              </div>
+              <div class="card-text">
+                <div class="card-kicker">Tujuan 03</div>
+                <h3>Menumbuhkan Kepedulian</h3>
+                <p>Menjadikan sikap menolong sesama sebagai budaya sehari-hari.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>Kelompok 15 — Mata Kuliah Agama (Dosen: Tian Khusni Akbar)</span>
+          <span class="fx-tag">Efek: Slide Right</span>
+          <span>Slide 2 / 10</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 3: BAGIAN 01 KEMULIAAN BEKERJA DALAM ISLAM -->
+      <section class="slide" data-fx="fx-rise-up" data-fx-name="Rise Up">
+        <div class="slide-header">
+          <div class="header-left">
+            <div class="badge">Bagian 01 • Etos Kerja</div>
+            <h2>Kemuliaan Bekerja dalam Islam</h2>
+          </div>
+        </div>
+        <div class="slide-body">
+          <div class="split-layout">
+            <div class="info-stack anim-item">
+              <div class="point-row">
+                <div class="point-num">1</div>
+                <div>
+                  <h4>Bernilai Ibadah</h4>
+                  <p>Niat tulus dan cara halal mendatangkan pahala.</p>
+                </div>
+              </div>
+              <div class="point-row">
+                <div class="point-num">2</div>
+                <div>
+                  <h4>Rezeki Terbaik</h4>
+                  <p>Hasil jerih payah sendiri (HR. Bukhari).</p>
+                </div>
+              </div>
+              <div class="point-row">
+                <div class="point-num">3</div>
+                <div>
+                  <h4>Menjaga Martabat</h4>
+                  <p>Melindungi diri dari kehinaan meminta-minta.</p>
+                </div>
+              </div>
+              <div class="point-row accent-row">
+                <div class="point-num">4</div>
+                <div>
+                  <h4>Sumber Kebaikan</h4>
+                  <p>Membuka jalan untuk bersedekah dan menafkahi.</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="side-visual-panel anim-item">
+              <svg viewBox="0 0 260 200" fill="none">
+                <rect x="24" y="24" width="212" height="152" rx="14" fill="#ffffff" stroke="#0f766e" stroke-width="2.5"/>
+                <rect x="42" y="42" width="82" height="24" rx="12" fill="#0f766e"/>
+                <text x="83" y="58" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="800" font-family="Segoe UI, sans-serif">CONTOH MAHASISWA</text>
+                <!-- Ilustrasi Kreativitas & Usaha Halal -->
+                <rect x="44" y="82" width="76" height="72" rx="10" fill="#e6f4f1"/>
+                <path d="M62 132L76 98L90 124L100 110L110 132" stroke="#0f766e" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/>
+                <circle cx="96" cy="96" r="8" fill="#f59e0b"/>
+                <rect x="134" y="82" width="84" height="72" rx="10" fill="#fef3c7"/>
+                <ellipse cx="176" cy="118" rx="28" ry="18" fill="#d97706"/>
+                <circle cx="166" cy="114" r="3" fill="#ffffff"/>
+                <path d="M196 106L210 98M198 124L212 130" stroke="#b45309" stroke-width="3" stroke-linecap="round"/>
+              </svg>
+              <p>Kerja paruh waktu, membuka jasa desain, atau berjualan pecel lele halal tanpa melalaikan kuliah.</p>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>Kelompok 15 — Mata Kuliah Agama (Dosen: Tian Khusni Akbar)</span>
+          <span class="fx-tag">Efek: Rise Up</span>
+          <span>Slide 3 / 10</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 4: BAGIAN 02 KERUGIAN TIDAK BEKERJA TANPA UZUR -->
+      <section class="slide" data-fx="fx-flip-y" data-fx-name="3D Flip">
+        <div class="slide-header">
+          <div class="header-left">
+            <div class="badge">Bagian 02 • Dampak Menganggur</div>
+            <h2>Kerugian Tidak Bekerja Tanpa Uzur</h2>
+          </div>
+        </div>
+        <div class="slide-body">
+          <div class="quote-banner anim-item" style="background: var(--danger-light); border-color: #fecaca; border-left-color: var(--danger);">
+            <blockquote style="color: var(--danger); font-style: normal;">
+              Contoh: Lulusan sehat yang menolak kerja karena gengsi memilih posisi awal.
+            </blockquote>
+          </div>
+          <div class="grid-4" style="flex: 1; min-height: 0;">
+            <div class="card danger anim-item">
+              <div class="scene-box">
+                <svg viewBox="0 0 180 110" fill="none">
+                  <circle cx="72" cy="56" r="26" stroke="#b91c1c" stroke-width="5" fill="none"/>
+                  <circle cx="108" cy="56" r="26" stroke="#ef4444" stroke-width="5" fill="none"/>
+                </svg>
+              </div>
+              <div class="card-text">
+                <div class="card-kicker">Dampak 01</div>
+                <h3>Hilang Kemandirian</h3>
+                <p>Bergantung terus pada orang tua.</p>
+              </div>
+            </div>
+
+            <div class="card danger anim-item">
+              <div class="scene-box">
+                <svg viewBox="0 0 180 110" fill="none">
+                  <rect x="46" y="28" width="88" height="56" rx="10" fill="#b91c1c"/>
+                  <rect x="104" y="46" width="30" height="20" rx="5" fill="#fecaca"/>
+                  <circle cx="114" cy="56" r="4" fill="#b91c1c"/>
+                </svg>
+              </div>
+              <div class="card-text">
+                <div class="card-kicker">Dampak 02</div>
+                <h3>Rentan Ekonomi</h3>
+                <p>Kesulitan memenuhi kebutuhan pokok.</p>
+              </div>
+            </div>
+
+            <div class="card danger anim-item">
+              <div class="scene-box">
+                <svg viewBox="0 0 180 110" fill="none">
+                  <path d="M62 24H118L90 55L118 86H62L90 55L62 24Z" stroke="#b91c1c" stroke-width="4" fill="#fee2e2" stroke-linejoin="round"/>
+                </svg>
+              </div>
+              <div class="card-text">
+                <div class="card-kicker">Dampak 03</div>
+                <h3>Potensi Tumpul</h3>
+                <p>Waktu terbuang dan keterampilan menurun.</p>
+              </div>
+            </div>
+
+            <div class="card danger anim-item">
+              <div class="scene-box">
+                <svg viewBox="0 0 180 110" fill="none">
+                  <circle cx="70" cy="42" r="12" fill="#b91c1c"/>
+                  <path d="M50 86C50 70 59 62 70 62C81 62 90 70 90 86" fill="#ef4444"/>
+                  <circle cx="116" cy="42" r="12" fill="#b91c1c"/>
+                  <path d="M96 86C96 70 105 62 116 62C127 62 136 70 136 86" fill="#ef4444"/>
+                  <path d="M46 24L134 90" stroke="#7f1d1d" stroke-width="4" stroke-linecap="round"/>
+                </svg>
+              </div>
+              <div class="card-text">
+                <div class="card-kicker">Dampak 04</div>
+                <h3>Beban Sosial</h3>
+                <p>Minim kontribusi bagi lingkungan.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>Kelompok 15 — Mata Kuliah Agama (Dosen: Tian Khusni Akbar)</span>
+          <span class="fx-tag">Efek: 3D Flip</span>
+          <span>Slide 4 / 10</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 5: BAGIAN 03 KEUTAMAAN MELAYANI PASIEN & KONSUMEN -->
+      <section class="slide" data-fx="fx-curtain" data-fx-name="Curtain Reveal">
+        <div class="slide-header">
+          <div class="header-left">
+            <div class="badge">Bagian 03 • Pelayanan Prima</div>
+            <h2>Keutamaan Melayani Pasien &amp; Konsumen</h2>
+          </div>
+        </div>
+        <div class="slide-body">
+          <div class="quote-banner anim-item">
+            <blockquote>
+              Contoh: Mahasiswa klinik atau apotek menjelaskan aturan obat dengan sabar kepada lansia.
+            </blockquote>
+          </div>
+          <div class="grid-3" style="flex: 1; min-height: 0;">
+            <div class="card primary-top anim-item">
+              <div class="scene-box">
+                <svg viewBox="0 0 220 120" fill="none">
+                  <circle cx="110" cy="60" r="38" fill="#e6f4f1" stroke="#0f766e" stroke-width="3"/>
+                  <text x="110" y="68" text-anchor="middle" fill="#0f766e" font-size="24" font-weight="900" font-family="Segoe UI, sans-serif">1</text>
+                </svg>
+              </div>
+              <div class="card-text">
+                <div class="card-kicker">Nilai 01</div>
+                <h3>Empati &amp; Ramah</h3>
+                <p>Meringankan kecemasan pasien dengan senyum dan sapaan hangat.</p>
+              </div>
+            </div>
+
+            <div class="card accent anim-item">
+              <div class="scene-box">
+                <svg viewBox="0 0 220 120" fill="none">
+                  <circle cx="110" cy="60" r="38" fill="#fef3c7" stroke="#d97706" stroke-width="3"/>
+                  <text x="110" y="68" text-anchor="middle" fill="#b45309" font-size="24" font-weight="900" font-family="Segoe UI, sans-serif">2</text>
+                </svg>
+              </div>
+              <div class="card-text">
+                <div class="card-kicker">Nilai 02</div>
+                <h3>Jujur &amp; Amanah</h3>
+                <p>Menjelaskan kondisi produk atau tindakan medis secara transparan.</p>
+              </div>
+            </div>
+
+            <div class="card primary-top anim-item">
+              <div class="scene-box">
+                <svg viewBox="0 0 220 120" fill="none">
+                  <circle cx="110" cy="60" r="38" fill="#e6f4f1" stroke="#0f766e" stroke-width="3"/>
+                  <text x="110" y="68" text-anchor="middle" fill="#0f766e" font-size="24" font-weight="900" font-family="Segoe UI, sans-serif">3</text>
+                </svg>
+              </div>
+              <div class="card-text">
+                <div class="card-kicker">Nilai 03</div>
+                <h3>Keberkahan &amp; Pahala</h3>
+                <p>Pelayanan tulus bernilai amal saleh sekaligus membangun kepercayaan.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>Kelompok 15 — Mata Kuliah Agama (Dosen: Tian Khusni Akbar)</span>
+          <span class="fx-tag">Efek: Curtain Reveal</span>
+          <span>Slide 5 / 10</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 6: BAGIAN 04 KEMULIAAN MEMBANTU ORANG LAIN (TA'AWUN) -->
+      <section class="slide" data-fx="fx-slide-left" data-fx-name="Slide Left">
+        <div class="slide-header">
+          <div class="header-left">
+            <div class="badge">Bagian 04 • Ta'awun</div>
+            <h2>Kemuliaan Membantu Orang Lain (Ta&rsquo;awun)</h2>
+          </div>
+        </div>
+        <div class="slide-body">
+          <div class="quote-banner anim-item">
+            <blockquote>
+              &ldquo;Sebaik-baik manusia adalah yang paling bermanfaat bagi manusia lainnya.&rdquo;
+            </blockquote>
+            <div class="quote-src">&mdash; HR. Ahmad &amp; ath-Thabrani</div>
+          </div>
+          <div class="grid-2" style="flex: 1; min-height: 0;">
+            <div class="card accent anim-item">
+              <div class="scene-box">
+                <svg viewBox="0 0 340 130" fill="none">
+                  <circle cx="170" cy="65" r="46" fill="#fef3c7" stroke="#d97706" stroke-width="3"/>
+                  <path d="M170 36L177 56L198 56L181 68L187 89L170 76L153 89L159 68L142 56L163 56L170 36Z" fill="#f59e0b"/>
+                </svg>
+              </div>
+              <div class="card-text">
+                <div class="card-kicker">Jaminan Keutamaan</div>
+                <h3>Pertolongan Allah &#65019;</h3>
+                <p>Allah menolong hamba-Nya selama ia menolong saudaranya (HR. Muslim).</p>
+              </div>
+            </div>
+
+            <div class="card primary-top anim-item">
+              <div class="scene-box">
+                <svg viewBox="0 0 340 130" fill="none">
+                  <rect x="92" y="24" width="72" height="84" rx="8" fill="#e6f4f1" stroke="#0f766e" stroke-width="2.5"/>
+                  <line x1="106" y1="46" x2="150" y2="46" stroke="#0f766e" stroke-width="3"/>
+                  <line x1="106" y1="64" x2="144" y2="64" stroke="#14b8a6" stroke-width="3"/>
+                  <line x1="106" y1="82" x2="136" y2="82" stroke="#d97706" stroke-width="3"/>
+                  <circle cx="212" cy="52" r="18" fill="#0f766e"/>
+                  <path d="M184 108C184 86 196 76 212 76C228 76 240 86 240 108" fill="#14b8a6"/>
+                </svg>
+              </div>
+              <div class="card-text">
+                <div class="card-kicker">Penerapan Nyata</div>
+                <h3>Contoh di Kampus</h3>
+                <p>Berbagi catatan kuliah atau mengajari teman yang kesulitan belajar.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>Kelompok 15 — Mata Kuliah Agama (Dosen: Tian Khusni Akbar)</span>
+          <span class="fx-tag">Efek: Slide Left</span>
+          <span>Slide 6 / 10</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 7: KESIMPULAN — RINGKASAN 4 PILAR UTAMA -->
+      <section class="slide" data-fx="fx-zoom-in" data-fx-name="Zoom In">
+        <div class="slide-header">
+          <div class="header-left">
+            <div class="badge">Kesimpulan</div>
+            <h2>Ringkasan 4 Pilar Utama</h2>
+          </div>
+        </div>
+        <div class="slide-body">
+          <div class="grid-4">
+            <div class="card primary-top anim-item">
+              <div class="scene-box">
+                <svg viewBox="0 0 180 120" fill="none">
+                  <circle cx="90" cy="60" r="36" fill="#0f766e"/>
+                  <text x="90" y="68" text-anchor="middle" fill="#ffffff" font-size="22" font-weight="900" font-family="Segoe UI, sans-serif">01</text>
+                </svg>
+              </div>
+              <div class="card-text">
+                <div class="card-kicker">Pilar 01</div>
+                <h3>Bekerja</h3>
+                <p>Ibadah mulia penjaga kehormatan.</p>
+              </div>
+            </div>
+
+            <div class="card danger anim-item">
+              <div class="scene-box">
+                <svg viewBox="0 0 180 120" fill="none">
+                  <circle cx="90" cy="60" r="36" fill="#b91c1c"/>
+                  <text x="90" y="68" text-anchor="middle" fill="#ffffff" font-size="22" font-weight="900" font-family="Segoe UI, sans-serif">02</text>
+                </svg>
+              </div>
+              <div class="card-text">
+                <div class="card-kicker">Pilar 02</div>
+                <h3>Hindari Malas</h3>
+                <p>Cegah ketergantungan dan kerugian sosial.</p>
+              </div>
+            </div>
+
+            <div class="card accent anim-item">
+              <div class="scene-box">
+                <svg viewBox="0 0 180 120" fill="none">
+                  <circle cx="90" cy="60" r="36" fill="#d97706"/>
+                  <text x="90" y="68" text-anchor="middle" fill="#ffffff" font-size="22" font-weight="900" font-family="Segoe UI, sans-serif">03</text>
+                </svg>
+              </div>
+              <div class="card-text">
+                <div class="card-kicker">Pilar 03</div>
+                <h3>Melayani</h3>
+                <p>Amanah profesi penuh empati.</p>
+              </div>
+            </div>
+
+            <div class="card primary-top anim-item">
+              <div class="scene-box">
+                <svg viewBox="0 0 180 120" fill="none">
+                  <circle cx="90" cy="60" r="36" fill="#0f766e"/>
+                  <text x="90" y="68" text-anchor="middle" fill="#ffffff" font-size="22" font-weight="900" font-family="Segoe UI, sans-serif">04</text>
+                </svg>
+              </div>
+              <div class="card-text">
+                <div class="card-kicker">Pilar 04</div>
+                <h3>Menolong</h3>
+                <p>Tolok ukur manusia paling bermanfaat.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>Kelompok 15 — Mata Kuliah Agama (Dosen: Tian Khusni Akbar)</span>
+          <span class="fx-tag">Efek: Zoom In</span>
+          <span>Slide 7 / 10</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 8: SESI INTERAKTIF — PERTANYAAN DISKUSI & KUIS KELAS -->
+      <section class="slide" data-fx="fx-rise-up" data-fx-name="Rise Up">
+        <div class="slide-header">
+          <div class="header-left">
+            <div class="badge">Sesi Interaktif</div>
+            <h2>Pertanyaan Diskusi &amp; Kuis Kelas</h2>
+          </div>
+        </div>
+        <div class="slide-body">
+          <div class="split-layout">
+            <div class="info-stack anim-item">
+              <div class="point-row">
+                <div class="point-num">1</div>
+                <div>
+                  <h4>Belajar atau Magang Bernilai Ibadah</h4>
+                  <p>Bagaimana mengubah aktivitas belajar atau magang agar bernilai ibadah?</p>
+                </div>
+              </div>
+              <div class="point-row accent-row">
+                <div class="point-num">2</div>
+                <div>
+                  <h4>Menghadapi Pasien atau Konsumen Marah</h4>
+                  <p>Apa sikap terbaik saat menghadapi pasien atau konsumen yang sedang marah?</p>
+                </div>
+              </div>
+              <div class="point-row">
+                <div class="point-num">3</div>
+                <div>
+                  <h4>Menolong Teman &amp; Kejujuran Akademik</h4>
+                  <p>Bagaimana batas antara menolong teman dan menjaga kejujuran akademik?</p>
+                </div>
+              </div>
+            </div>
+
+            <div class="side-visual-panel anim-item">
+              <svg viewBox="0 0 260 190" fill="none">
+                <circle cx="130" cy="86" r="64" fill="#0f766e"/>
+                <circle cx="130" cy="86" r="52" fill="#14b8a6" fill-opacity="0.35"/>
+                <text x="130" y="78" text-anchor="middle" fill="#fde68a" font-size="24" font-weight="900" font-family="Segoe UI, sans-serif">6</text>
+                <text x="130" y="102" text-anchor="middle" fill="#ffffff" font-size="11" font-weight="800" font-family="Segoe UI, sans-serif">PERTANYAAN</text>
+                <rect x="44" y="158" width="172" height="24" rx="12" fill="#d97706"/>
+                <text x="130" y="174" text-anchor="middle" fill="#ffffff" font-size="10" font-weight="800" font-family="Segoe UI, sans-serif">KAMI MEMBUKA 6 PERTANYAAN</text>
+              </svg>
+              <p>Ayo berdiskusi bersama dan bagikan pandangan terbaik kalian di kelas!</p>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>Kelompok 15 — Mata Kuliah Agama (Dosen: Tian Khusni Akbar)</span>
+          <span class="fx-tag">Efek: Rise Up</span>
+          <span>Slide 8 / 10</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 9: PENUTUP — KESIMPULAN & SESI TANYA JAWAB -->
+      <section class="slide" data-fx="fx-flip-y" data-fx-name="3D Flip">
+        <div class="slide-header">
+          <div class="header-left">
+            <div class="badge">Penutup</div>
+            <h2>Kesimpulan &amp; Sesi Tanya Jawab</h2>
+          </div>
+        </div>
+        <div class="slide-body">
+          <div class="grid-2">
+            <div class="card primary-top anim-item">
+              <div class="scene-box">
+                <svg viewBox="0 0 340 135" fill="none">
+                  <rect x="48" y="20" width="244" height="96" rx="14" fill="#e6f4f1" stroke="#0f766e" stroke-width="2.5"/>
+                  <circle cx="92" cy="68" r="24" fill="#0f766e"/>
+                  <path d="M82 68L89 75L103 60" stroke="#ffffff" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
+                  <rect x="130" y="42" width="140" height="10" rx="5" fill="#0f766e"/>
+                  <rect x="130" y="62" width="116" height="8" rx="4" fill="#14b8a6"/>
+                  <rect x="130" y="78" width="128" height="8" rx="4" fill="#d97706"/>
+                </svg>
+              </div>
+              <div class="card-text">
+                <div class="card-kicker">Kesimpulan Utama</div>
+                <h3>Wujud Nyata Kebermanfaatan</h3>
+                <p>Bekerja halal menjaga martabat dan mencegah ketergantungan, sedangkan pelayanan tulus serta saling menolong menjadi wujud nyata kebermanfaatan seorang Muslim.</p>
+              </div>
+            </div>
+
+            <div class="card accent anim-item">
+              <div class="scene-box">
+                <svg viewBox="0 0 340 135" fill="none">
+                  <rect x="44" y="20" width="252" height="96" rx="14" fill="#ffffff" stroke="#d97706" stroke-width="2.5"/>
+                  <circle cx="96" cy="68" r="26" fill="#fef3c7" stroke="#d97706" stroke-width="3"/>
+                  <text x="96" y="77" text-anchor="middle" fill="#b45309" font-size="22" font-weight="900" font-family="Segoe UI, sans-serif">?</text>
+                  <text x="136" y="60" fill="#1e293b" font-size="14" font-weight="800" font-family="Segoe UI, sans-serif">Sesi Tanya Jawab</text>
+                  <text x="136" y="82" fill="#475569" font-size="11" font-weight="600" font-family="Segoe UI, sans-serif">Terima kasih! Silakan bagi teman-teman</text>
+                  <text x="136" y="97" fill="#475569" font-size="11" font-weight="600" font-family="Segoe UI, sans-serif">yang ingin berpendapat.</text>
+                </svg>
+              </div>
+              <div class="card-text">
+                <div class="card-kicker">Sesi Tanya Jawab</div>
+                <h3>Terima Kasih</h3>
+                <p>Terima kasih! Silakan bagi teman-teman yang ingin berpendapat.</p>
+              </div>
+            </div>
+          </div>
+        </div>
+        <div class="slide-foot">
+          <span>Kelompok 15 — Mata Kuliah Agama (Dosen: Tian Khusni Akbar)</span>
+          <span class="fx-tag">Efek: 3D Flip</span>
+          <span>Slide 9 / 10</span>
+        </div>
+      </section>
+
+      <!-- SLIDE 10: PENUTUP & APRESIASI KELOMPOK 15 -->
+      <section class="slide hero-slide" data-fx="fx-zoom-in" data-fx-name="Zoom In">
+        <div class="hero-grid">
+          <div class="anim-item">
+            <div class="badge">Kelompok 15 • Penutup</div>
+            <h1>Bekerja Halal, Melayani Tulus, Menolong Sesama</h1>
+            <p class="hero-sub">Terima kasih atas perhatian dan diskusi bersama di kelas Mata Kuliah Agama.</p>
+            <div class="members-wrap">
+              <div class="members-title">Kelompok 15 &bull; Dosen Pengampu: Tian Khusni Akbar</div>
+              <div class="members-list">
+                <span class="member-pill">Salsabila Azzahra (202611021)</span>
+                <span class="member-pill">Zaenal Arifin (202608027)</span>
+                <span class="member-pill">Nayla Salsabila (202608012)</span>
+                <span class="member-pill">Yudi (202614013)</span>
+              </div>
+            </div>
+          </div>
+          <div class="hero-illus-wrap anim-item" aria-hidden="true">
+            <svg viewBox="0 0 320 280" fill="none">
+              <circle cx="160" cy="140" r="112" fill="#ffffff" fill-opacity="0.08"/>
+              <circle cx="160" cy="140" r="76" fill="#14b8a6" fill-opacity="0.22"/>
+              <path d="M126 142L149 165L196 116" stroke="#fde68a" stroke-width="10" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+          </div>
+        </div>
+      </section>
+
+    </main>
+
+    <!-- Bottom Controls -->
+    <footer class="controls">
+      <div class="btn-group">
+        <button class="nav-btn" id="btn-prev" onclick="moveSlide(-1)">&larr; Prev</button>
+        <button class="nav-btn" id="btn-next" onclick="moveSlide(1)">Next &rarr;</button>
+      </div>
+      <div class="counter" id="counter">1 / 10</div>
+      <button class="fullscreen-btn" onclick="toggleFullscreen()" title="Layar Penuh">&#x26F6; <span class="label-text">Layar Penuh</span></button>
+    </footer>
+  </div>
+
+  <script>
+    const slides = document.querySelectorAll('.slide');
+    const counter = document.getElementById('counter');
+    const progressFill = document.getElementById('progress-fill');
+    const btnPrev = document.getElementById('btn-prev');
+    const btnNext = document.getElementById('btn-next');
+    const fxClasses = ['fx-slide-right', 'fx-slide-left', 'fx-zoom-in', 'fx-flip-y', 'fx-rise-up', 'fx-curtain'];
+    let current = 0;
+
+    function updateSlide(index) {
+      if (index < 0) index = 0;
+      if (index >= slides.length) index = slides.length - 1;
+      current = index;
+
+      slides.forEach((s, i) => {
+        s.classList.remove('active', ...fxClasses);
+        if (i === current) {
+          void s.offsetWidth;
+          const fx = s.getAttribute('data-fx') || 'fx-slide-right';
+          s.classList.add('active', fx);
+        }
+      });
+
+      counter.textContent = `${current + 1} / ${slides.length}`;
+      progressFill.style.width = `${((current + 1) / slides.length) * 100}%`;
+      btnPrev.disabled = current === 0;
+      btnNext.disabled = current === slides.length - 1;
+    }
+
+    function moveSlide(step) {
+      updateSlide(current + step);
+    }
+
+    function toggleFullscreen() {
+      if (!document.fullscreenElement) {
+        document.documentElement.requestFullscreen().catch(() => {});
+      } else {
+        document.exitFullscreen().catch(() => {});
+      }
+    }
+
+    document.addEventListener('keydown', (e) => {
+      if (e.key === 'ArrowRight' || e.key === 'PageDown' || e.key === ' ') {
+        e.preventDefault();
+        moveSlide(1);
+      } else if (e.key === 'ArrowLeft' || e.key === 'PageUp') {
+        e.preventDefault();
+        moveSlide(-1);
+      } else if (e.key === 'f' || e.key === 'F') {
+        toggleFullscreen();
+      }
+    });
+
+    let touchStartX = 0;
+    const stage = document.getElementById('stage');
+    stage.addEventListener('touchstart', (e) => {
+      touchStartX = e.changedTouches[0].screenX;
+    }, { passive: true });
+
+    stage.addEventListener('touchend', (e) => {
+      const diff = e.changedTouches[0].screenX - touchStartX;
+      if (Math.abs(diff) > 45) {
+        moveSlide(diff < 0 ? 1 : -1);
+      }
+    }, { passive: true });
+
+    updateSlide(0);
+  </script>
+</body>
+</html>
