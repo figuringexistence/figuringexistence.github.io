@@ -260,46 +260,40 @@
 
     let folders = [];
 
-    function detectLocationContext() {
+    function getCandidateRepos() {
       const host = window.location.hostname;
       const parts = window.location.pathname.split('/').filter(Boolean);
+      const candidates = [];
 
-      // Pada GitHub Pages project site (https://<owner>.github.io/<repo>/<folder...>/):
-      // segmen pertama (parts[0]) selalu merupakan nama repository GitHub,
-      // dan segmen setelahnya (parts[1..]) adalah path di dalam repository tersebut.
-      if (host.endsWith('.github.io') && parts.length >= 1) {
+      if (host.endsWith('.github.io')) {
         const owner = host.replace('.github.io', '');
-        const isUserSiteRepo = parts[0] === `${owner}.github.io`;
-        const repo = isUserSiteRepo ? `${owner}.github.io` : parts[0];
-        let subParts = isUserSiteRepo ? parts.slice(1) : parts.slice(1);
+        const userSiteRepo = `${owner}.github.io`;
 
-        if (subParts.length > 0 && subParts[subParts.length - 1].endsWith('.html')) {
-          subParts = subParts.slice(0, -1);
+        let cleanParts = [...parts];
+        if (cleanParts.length > 0 && cleanParts[cleanParts.length - 1].endsWith('.html')) {
+          cleanParts = cleanParts.slice(0, -1);
         }
 
-        const currentFolderName =
-          subParts.length > 0 ? subParts[subParts.length - 1] : repo;
+        // Kasus A: URL = https://<owner>.github.io/<repo>/<folder...>/
+        if (cleanParts.length >= 1) {
+          candidates.push({
+            owner,
+            repo: cleanParts[0],
+            dirPath: cleanParts.slice(1).join('/'),
+            currentFolderName: cleanParts[cleanParts.length - 1]
+          });
+        }
 
-        return {
-          mode: 'github',
+        // Kasus B: URL = https://<owner>.github.io/<folder...>/ di dalam repo <owner>.github.io
+        candidates.push({
           owner,
-          repo,
-          dirPath: subParts.join('/'),
-          currentFolderName
-        };
+          repo: userSiteRepo,
+          dirPath: cleanParts.join('/'),
+          currentFolderName: cleanParts.length > 0 ? cleanParts[cleanParts.length - 1] : userSiteRepo
+        });
       }
 
-      let cleanParts = [...parts];
-      if (cleanParts.length > 0 && cleanParts[cleanParts.length - 1].endsWith('.html')) {
-        cleanParts = cleanParts.slice(0, -1);
-      }
-      const currentFolderName = cleanParts.length > 0 ? cleanParts[cleanParts.length - 1] : 'Root';
-
-      return {
-        mode: 'web',
-        dirPath: cleanParts.join('/'),
-        currentFolderName
-      };
+      return candidates;
     }
 
     function escapeHtml(str) {
@@ -337,11 +331,11 @@
         .join('');
     }
 
-    async function fetchFromGitHub(ctx) {
-      const encodedPath = ctx.dirPath
-        ? ctx.dirPath.split('/').filter(Boolean).map(encodeURIComponent).join('/')
+    async function tryFetchGitHubDir(candidate) {
+      const encodedPath = candidate.dirPath
+        ? candidate.dirPath.split('/').filter(Boolean).map(encodeURIComponent).join('/')
         : '';
-      const apiUrl = `https://api.github.com/repos/${encodeURIComponent(ctx.owner)}/${encodeURIComponent(ctx.repo)}/contents/${encodedPath}`;
+      const apiUrl = `https://api.github.com/repos/${encodeURIComponent(candidate.owner)}/${encodeURIComponent(candidate.repo)}/contents/${encodedPath}`;
 
       const res = await fetch(apiUrl, { cache: 'no-store' });
       if (!res.ok) {
@@ -382,33 +376,56 @@
     }
 
     async function loadFoldersAuto() {
-      const ctx = detectLocationContext();
-      const labelFolder = ctx.currentFolderName.replace(/[-_]+/g, ' ');
+      const candidates = getCandidateRepos();
+      const primary = candidates[0] || {
+        owner: '',
+        repo: '',
+        dirPath: window.location.pathname.replace(/\/[^/]*$/, '').replace(/^\/|\/$/g, ''),
+        currentFolderName: 'Folder'
+      };
+
+      const labelFolder = (primary.currentFolderName || 'Folder').replace(/[-_]+/g, ' ');
       document.title = `Folder ${labelFolder}`;
       pageTitle.textContent = `Folder ${labelFolder}`;
-      pageSubtitle.innerHTML = ctx.dirPath
-        ? `Subfolder otomatis di dalam <code>/${escapeHtml(ctx.dirPath)}</code>`
-        : `Subfolder otomatis di root repository <code>${escapeHtml(ctx.repo || '')}</code>`;
-      statusText.textContent =
-        ctx.mode === 'github'
-          ? `Repo: ${ctx.owner}/${ctx.repo} • Path: ${ctx.dirPath || '(root)'}`
-          : `Path: /${ctx.dirPath || ''}`;
+      pageSubtitle.innerHTML = primary.dirPath
+        ? `Subfolder otomatis di dalam <code>/${escapeHtml(primary.dirPath)}</code>`
+        : `Subfolder otomatis di root <code>/${escapeHtml(primary.currentFolderName || '')}</code>`;
 
       grid.innerHTML = `<div class="empty">Memindai subfolder otomatis...</div>`;
 
-      try {
-        const rawFolders =
-          ctx.mode === 'github'
-            ? await fetchFromGitHub(ctx)
-            : await fetchFromWebDirectoryListing();
+      if (candidates.length > 0) {
+        let lastErr = null;
+        for (const cand of candidates) {
+          try {
+            const rawFolders = await tryFetchGitHubDir(cand);
+            statusText.textContent = `Repo: ${cand.owner}/${cand.repo} • Path: ${cand.dirPath || '(root)'}`;
+            folders = rawFolders.sort((a, b) => a.name.localeCompare(b.name, 'id'));
+            renderFolders();
+            return;
+          } catch (err) {
+            lastErr = err;
+          }
+        }
 
+        statusText.textContent = `Repo: ${primary.owner}/${primary.repo} • Path: ${primary.dirPath || '(root)'}`;
+        grid.innerHTML = `
+          <div class="error-box">
+            Gagal membaca daftar folder otomatis (${escapeHtml(lastErr ? lastErr.message : '404')}).<br />
+            Cek apakah repository <code>${escapeHtml(primary.owner)}/${escapeHtml(primary.repo)}</code> ada, bersifat <strong>public</strong>, dan sudah ter-publish di GitHub.
+          </div>
+        `;
+        return;
+      }
+
+      statusText.textContent = `Path: /${primary.dirPath || ''}`;
+      try {
+        const rawFolders = await fetchFromWebDirectoryListing();
         folders = rawFolders.sort((a, b) => a.name.localeCompare(b.name, 'id'));
         renderFolders();
       } catch (err) {
         grid.innerHTML = `
           <div class="error-box">
-            Gagal membaca daftar folder otomatis (${escapeHtml(err.message)}).<br />
-            Pastikan repository bersifat <strong>public</strong> (untuk GitHub Pages) atau server mengizinkan akses direktori.
+            Gagal membaca daftar folder otomatis (${escapeHtml(err.message)}).
           </div>
         `;
       }
