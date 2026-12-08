@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Kuliah — Daftar Mata Kuliah</title>
+  <title>Indeks Folder Otomatis</title>
   <style>
     :root {
       --bg: #070d19;
@@ -12,7 +12,6 @@
       --border: rgba(148, 163, 184, 0.22);
       --text: #f8fafc;
       --muted: #94a3b8;
-      --primary: #0f766e;
       --accent: #14b8a6;
       --accent-soft: rgba(20, 184, 166, 0.15);
       --amber: #f59e0b;
@@ -69,6 +68,7 @@
       font-size: clamp(1.5rem, 3vw, 2.1rem);
       font-weight: 800;
       letter-spacing: -0.02em;
+      text-transform: capitalize;
     }
 
     .subtitle {
@@ -77,14 +77,40 @@
       margin-top: 6px;
     }
 
-    .path-pill {
+    .status-bar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      margin-bottom: 18px;
+    }
+
+    .status-pill {
       font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       color: #fde68a;
       background: rgba(245, 158, 11, 0.12);
       border: 1px solid rgba(245, 158, 11, 0.3);
       padding: 7px 12px;
       border-radius: 10px;
+    }
+
+    .refresh-btn {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px 14px;
+      font-size: 0.85rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: 0.15s ease;
+    }
+
+    .refresh-btn:hover {
+      background: var(--surface-hover);
+      border-color: var(--accent);
     }
 
     .search-box {
@@ -154,6 +180,7 @@
     .folder-title {
       font-size: 1.08rem;
       font-weight: 700;
+      text-transform: capitalize;
     }
 
     .folder-sub {
@@ -174,29 +201,20 @@
       text-overflow: ellipsis;
     }
 
-    .empty {
+    .empty, .error-box {
       grid-column: 1 / -1;
       text-align: center;
-      padding: 40px 20px;
+      padding: 36px 20px;
       background: var(--surface);
       border: 1px dashed var(--border);
       border-radius: 16px;
       color: var(--muted);
-    }
-
-    .footer-note {
-      margin-top: 24px;
-      padding: 14px 16px;
-      border-radius: 12px;
-      background: rgba(17, 28, 51, 0.75);
-      border: 1px solid var(--border);
-      color: var(--muted);
-      font-size: 0.84rem;
       line-height: 1.5;
     }
 
-    .footer-note code {
-      color: #5eead4;
+    .error-box {
+      border-color: rgba(245, 158, 11, 0.4);
+      color: #fde68a;
     }
   </style>
 </head>
@@ -204,11 +222,16 @@
   <div class="container">
     <div class="topbar">
       <div>
-        <div class="badge">Direktori Perkuliahan</div>
-        <h1>Folder Mata Kuliah</h1>
-        <p class="subtitle">Pilih folder mata kuliah di dalam <code>/kuliah/</code> untuk membuka materinya</p>
+        <div class="badge">Otomatis Sesuai Lokasi Folder</div>
+        <h1 id="page-title">Daftar Folder</h1>
+        <p class="subtitle" id="page-subtitle">Menampilkan subfolder yang ada di direktori aktif secara otomatis</p>
       </div>
-      <div class="path-pill">figuringexistence.github.io/kuliah/</div>
+      <button class="refresh-btn" id="btn-refresh" type="button">Muat Ulang</button>
+    </div>
+
+    <div class="status-bar">
+      <div class="status-pill" id="status-text">Mendeteksi direktori saat ini...</div>
+      <div class="status-pill" id="count-text">0 folder</div>
     </div>
 
     <div class="search-box">
@@ -216,40 +239,81 @@
         type="text"
         id="search"
         class="search-input"
-        placeholder="Cari folder mata kuliah (misal: agama)..."
+        placeholder="Cari nama folder..."
         autocomplete="off"
       />
     </div>
 
-    <div class="grid" id="grid"></div>
-
-    <div class="footer-note">
-      File ini diletakkan di <code>/kuliah/index.html</code>. Saat menambah folder baru di dalam <code>/kuliah/</code>
-      (misalnya <code>/kuliah/algoritma/</code>), cukup tambahkan objek baru ke array <code>KULIAH_FOLDERS</code>
-      di dalam <code>&lt;script&gt;</code>.
+    <div class="grid" id="grid">
+      <div class="empty">Memuat daftar folder...</div>
     </div>
   </div>
 
   <script>
-    // Daftar folder yang berada di dalam folder /kuliah/
-    const KULIAH_FOLDERS = [
-      {
-        folder: 'agama',
-        title: 'Agama',
-        desc: 'Buka folder /kuliah/agama/',
-        href: './agama/'
-      }
-      // Contoh menambah folder mata kuliah lain di dalam /kuliah/:
-      // {
-      //   folder: 'pancasila',
-      //   title: 'Pancasila',
-      //   desc: 'Buka folder /kuliah/pancasila/',
-      //   href: './pancasila/'
-      // }
-    ];
-
     const grid = document.getElementById('grid');
     const search = document.getElementById('search');
+    const statusText = document.getElementById('status-text');
+    const countText = document.getElementById('count-text');
+    const pageTitle = document.getElementById('page-title');
+    const pageSubtitle = document.getElementById('page-subtitle');
+    const btnRefresh = document.getElementById('btn-refresh');
+
+    let folders = [];
+
+    function detectLocationContext() {
+      const host = window.location.hostname;
+      const parts = window.location.pathname.split('/').filter(Boolean);
+
+      // Deteksi otomatis untuk GitHub Pages:
+      // 1) Project site: https://<owner>.github.io/<repo>/<folder...>/index.html
+      // 2) User/org site: https://<owner>.github.io/<folder...>/index.html
+      if (host.endsWith('.github.io') && parts.length >= 1) {
+        const owner = host.replace('.github.io', '');
+        const firstSeg = parts[0];
+        const restAfterFirst = parts.slice(1);
+
+        // Jika segmen pertama adalah repo berbeda dari <owner>.github.io
+        // dan ada path lanjutan (atau di-root repo), anggap parts[0] sebagai repo
+        let repo = firstSeg;
+        let subParts = restAfterFirst;
+
+        // Jika dibuka langsung di root <owner>.github.io/folder/index.html (repo bernama <owner>.github.io)
+        if (firstSeg !== owner && restAfterFirst.length === 0) {
+          // Bisa saja repo bernama `firstSeg` di root folder-nya
+          repo = firstSeg;
+          subParts = [];
+        } else if (firstSeg === owner) {
+          repo = `${owner}.github.io`;
+          subParts = restAfterFirst;
+        }
+
+        if (subParts.length > 0 && subParts[subParts.length - 1].endsWith('.html')) {
+          subParts = subParts.slice(0, -1);
+        }
+
+        const currentFolderName = subParts.length > 0 ? subParts[subParts.length - 1] : repo;
+        return {
+          mode: 'github',
+          owner,
+          repo,
+          dirPath: subParts.join('/'),
+          currentFolderName
+        };
+      }
+
+      // Jika dijalankan lewat server lokal/web lain, ambil path direktori saat ini
+      let cleanParts = [...parts];
+      if (cleanParts.length > 0 && cleanParts[cleanParts.length - 1].endsWith('.html')) {
+        cleanParts = cleanParts.slice(0, -1);
+      }
+      const currentFolderName = cleanParts.length > 0 ? cleanParts[cleanParts.length - 1] : 'Root';
+
+      return {
+        mode: 'web',
+        dirPath: cleanParts.join('/'),
+        currentFolderName
+      };
+    }
 
     function escapeHtml(str) {
       return String(str)
@@ -259,38 +323,111 @@
         .replace(/"/g, '&quot;');
     }
 
-    function render() {
+    function renderFolders() {
       const q = search.value.trim().toLowerCase();
-      const list = KULIAH_FOLDERS.filter(
-        (item) =>
-          item.folder.toLowerCase().includes(q) ||
-          item.title.toLowerCase().includes(q) ||
-          (item.desc && item.desc.toLowerCase().includes(q))
-      );
+      const filtered = folders.filter((f) => f.name.toLowerCase().includes(q));
 
-      if (list.length === 0) {
-        grid.innerHTML = `<div class="empty">Folder tidak ditemukan.</div>`;
+      countText.textContent = `${filtered.length} folder`;
+
+      if (filtered.length === 0) {
+        grid.innerHTML = `<div class="empty">Tidak ada subfolder yang ditemukan di lokasi ini.</div>`;
         return;
       }
 
-      grid.innerHTML = list
+      grid.innerHTML = filtered
         .map(
-          (item) => `
-          <a class="folder-card" href="${escapeHtml(item.href)}">
+          (folder) => `
+          <a class="folder-card" href="./${encodeURIComponent(folder.name)}/">
             <div class="folder-head">
               <div class="folder-icon">📁</div>
-              <div class="folder-title">${escapeHtml(item.title)}</div>
+              <div class="folder-title">${escapeHtml(folder.name)}</div>
             </div>
-            <div class="folder-sub">${escapeHtml(item.desc || 'Buka folder')}</div>
-            <div class="folder-link">./${escapeHtml(item.folder)}/</div>
+            <div class="folder-sub">Buka folder ${escapeHtml(folder.path || folder.name)}</div>
+            <div class="folder-link">./${escapeHtml(folder.name)}/</div>
           </a>
         `
         )
         .join('');
     }
 
-    search.addEventListener('input', render);
-    render();
+    async function fetchFromGitHub(ctx) {
+      const encodedPath = ctx.dirPath
+        ? ctx.dirPath.split('/').filter(Boolean).map(encodeURIComponent).join('/')
+        : '';
+      const apiUrl = `https://api.github.com/repos/${encodeURIComponent(ctx.owner)}/${encodeURIComponent(ctx.repo)}/contents/${encodedPath}`;
+
+      const res = await fetch(apiUrl, { cache: 'no-store' });
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      const data = await res.json();
+      if (!Array.isArray(data)) {
+        throw new Error('Respons bukan daftar isi direktori');
+      }
+      return data
+        .filter((item) => item.type === 'dir')
+        .map((item) => ({ name: item.name, path: item.path }));
+    }
+
+    async function fetchFromWebDirectoryListing() {
+      const res = await fetch('./', { cache: 'no-store' });
+      if (!res.ok) {
+        throw new Error(`HTTP ${res.status}`);
+      }
+      const htmlText = await res.text();
+      const doc = new DOMParser().parseFromString(htmlText, 'text/html');
+      const anchors = [...doc.querySelectorAll('a')];
+      const names = new Set();
+
+      for (const a of anchors) {
+        const href = (a.getAttribute('href') || '').trim();
+        if (!href || href.startsWith('?') || href.startsWith('#') || href.startsWith('http')) continue;
+        if (href === '../' || href === './') continue;
+        if (href.endsWith('/')) {
+          const clean = decodeURIComponent(href.replace(/\/+$/, ''));
+          if (clean && !clean.includes('/')) {
+            names.add(clean);
+          }
+        }
+      }
+
+      return [...names].map((name) => ({ name, path: name }));
+    }
+
+    async function loadFoldersAuto() {
+      const ctx = detectLocationContext();
+      const labelFolder = ctx.currentFolderName.replace(/[-_]+/g, ' ');
+      document.title = `Folder ${labelFolder}`;
+      pageTitle.textContent = `Folder ${labelFolder}`;
+      pageSubtitle.innerHTML = `Subfolder otomatis di dalam <code>/${escapeHtml(ctx.dirPath || '')}</code>`.replace('//', '/');
+      statusText.textContent =
+        ctx.mode === 'github'
+          ? `Repo: ${ctx.owner}/${ctx.repo} • Path: ${ctx.dirPath || '(root)'}`
+          : `Path: /${ctx.dirPath || ''}`;
+
+      grid.innerHTML = `<div class="empty">Memindai subfolder otomatis...</div>`;
+
+      try {
+        const rawFolders =
+          ctx.mode === 'github'
+            ? await fetchFromGitHub(ctx)
+            : await fetchFromWebDirectoryListing();
+
+        folders = rawFolders.sort((a, b) => a.name.localeCompare(b.name, 'id'));
+        renderFolders();
+      } catch (err) {
+        grid.innerHTML = `
+          <div class="error-box">
+            Gagal membaca daftar folder otomatis (${escapeHtml(err.message)}).<br />
+            Pastikan repository bersifat <strong>public</strong> (untuk GitHub Pages) atau server mengizinkan akses direktori.
+          </div>
+        `;
+      }
+    }
+
+    search.addEventListener('input', renderFolders);
+    btnRefresh.addEventListener('click', loadFoldersAuto);
+    loadFoldersAuto();
   </script>
 </body>
 </html>
