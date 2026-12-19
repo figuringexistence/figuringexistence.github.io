@@ -1,116 +1,201 @@
 <!DOCTYPE html>
-<html lang="id">
+<html lang="id" class="scroll-smooth">
 <head>
-<meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="theme-color" content="#f97316">
-<link rel="icon" href="data:,">
-<title>Makalah Editor</title>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#0f172a">
+  <link rel="icon" href="data:,">
+  <title>Makalah Editor</title>
 
-<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
-<link rel="stylesheet" href="css/app.css">
-<link rel="stylesheet" href="css/print.css">
+  <!-- Tailwind CSS CDN -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Font Awesome -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+  <!-- Stylesheets aplikasi & cetak -->
+  <link rel="stylesheet" href="css/app.css">
+  <link rel="stylesheet" href="css/print.css">
+
+  <style>
+    @import url('https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap');
+    body { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .font-mono-code { font-family: 'JetBrains Mono', monospace; }
+
+    .bg-grid-pattern {
+      background-image: linear-gradient(to right, rgba(99, 102, 241, 0.05) 1px, transparent 1px),
+                        linear-gradient(to bottom, rgba(99, 102, 241, 0.05) 1px, transparent 1px);
+      background-size: 36px 36px;
+    }
+
+    /* Sinkronisasi utilitas tersembunyi dengan JS lama */
+    .is-hidden { display: none !important; }
+    .is-offpane { opacity: 0; pointer-events: none; position: absolute; inset: 0; }
+  </style>
 </head>
-<body>
+<body class="bg-slate-950 text-slate-100 min-h-screen selection:bg-indigo-500 selection:text-white relative overflow-x-hidden">
 
-<!-- ============================ DASHBOARD ============================ -->
-<section id="viewDash">
-  <header class="appbar">
-    <div class="wrap wrap-dash appbar-inner">
-      <p class="app-title">Makalah Editor</p>
-      <p class="app-sub">Susun makalah SMA &amp; kuliah dengan format standar kampus, langsung dari HP.</p>
-    </div>
-  </header>
+  <!-- Ambient Glow Background -->
+  <div class="pointer-events-none fixed inset-0 bg-grid-pattern z-0"></div>
+  <div class="pointer-events-none fixed -top-28 left-1/2 -translate-x-1/2 w-[650px] h-[380px] bg-indigo-600/20 blur-[130px] rounded-full z-0"></div>
+  <div class="pointer-events-none fixed top-60 -right-24 w-[350px] h-[350px] bg-cyan-500/10 blur-[120px] rounded-full z-0"></div>
 
-  <main class="wrap wrap-dash dash-main">
-    <section class="card card-lg">
-      <div class="specs-row">
-        <div class="specs-text">
-          <h2 class="card-title">Template Standar Makalah</h2>
-          <dl class="specs-grid">
-            <div><dt>Kertas</dt><dd>A4 (21 &times; 29,7 cm)</dd></div>
-            <div><dt>Huruf</dt><dd>Times New Roman 12 pt</dd></div>
-            <div><dt>Spasi</dt><dd>1,5 baris</dd></div>
-            <div><dt>Margin</dt><dd>4 / 3 / 3 / 3 cm</dd></div>
-          </dl>
+  <!-- ============================ DASHBOARD ============================ -->
+  <section id="viewDash" class="relative z-10 min-h-screen">
+    <header class="sticky top-0 z-40 bg-slate-950/80 backdrop-blur-xl border-b border-slate-800/70">
+      <div class="wrap wrap-dash appbar-inner max-w-5xl mx-auto px-4 sm:px-6 py-4 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-2">
+        <div>
+          <p class="app-title text-lg font-extrabold tracking-wider flex items-center gap-2.5">
+            <span class="w-2.5 h-2.5 rounded-sm bg-indigo-500"></span>
+            <span class="bg-gradient-to-r from-indigo-400 via-purple-400 to-cyan-400 bg-clip-text text-transparent">
+              MAKALAH EDITOR
+            </span>
+          </p>
+          <p class="app-sub text-xs sm:text-sm text-slate-400 mt-0.5">
+            Susun makalah SMA &amp; kuliah dengan format standar kampus, langsung dari HP.
+          </p>
         </div>
-        <div class="specs-actions">
-          <a href="#/d/new/sma" class="btn-primary shrink-0">Makalah SMA</a>
-          <a href="#/d/new/kampus" class="btn-ghost shrink-0">Makalah Kuliah</a>
+        <span class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-indigo-500/10 border border-indigo-500/25 text-indigo-300 text-xs font-mono-code w-fit">
+          <span class="w-2 h-2 rounded-full bg-emerald-400"></span> Auto-Save Lokal
+        </span>
+      </div>
+    </header>
+
+    <main class="wrap wrap-dash dash-main max-w-5xl mx-auto px-4 sm:px-6 py-8 space-y-8">
+      <section class="card card-lg bg-slate-900/60 backdrop-blur-sm border border-slate-800/80 rounded-3xl p-6 sm:p-8 shadow-xl">
+        <div class="specs-row flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+          <div class="specs-text space-y-4 flex-1">
+            <h2 class="card-title text-xl font-bold text-white flex items-center gap-2.5">
+              <span class="w-8 h-8 rounded-xl bg-indigo-500/10 border border-indigo-500/20 flex items-center justify-center text-indigo-400 text-sm">
+                <i class="fa-solid fa-sliders"></i>
+              </span>
+              Template Standar Makalah
+            </h2>
+            <dl class="specs-grid grid grid-cols-2 sm:grid-cols-4 gap-3">
+              <div class="bg-slate-950/70 border border-slate-800/80 rounded-2xl p-3.5">
+                <dt class="text-[11px] font-mono-code uppercase tracking-wider text-slate-500">Kertas</dt>
+                <dd class="text-sm font-semibold text-slate-100 mt-1">A4 (21 &times; 29,7 cm)</dd>
+              </div>
+              <div class="bg-slate-950/70 border border-slate-800/80 rounded-2xl p-3.5">
+                <dt class="text-[11px] font-mono-code uppercase tracking-wider text-slate-500">Huruf</dt>
+                <dd class="text-sm font-semibold text-slate-100 mt-1">Times New Roman 12 pt</dd>
+              </div>
+              <div class="bg-slate-950/70 border border-slate-800/80 rounded-2xl p-3.5">
+                <dt class="text-[11px] font-mono-code uppercase tracking-wider text-slate-500">Spasi</dt>
+                <dd class="text-sm font-semibold text-slate-100 mt-1">1,5 baris</dd>
+              </div>
+              <div class="bg-slate-950/70 border border-slate-800/80 rounded-2xl p-3.5">
+                <dt class="text-[11px] font-mono-code uppercase tracking-wider text-slate-500">Margin</dt>
+                <dd class="text-sm font-semibold text-slate-100 mt-1 font-mono-code">4 / 3 / 3 / 3 cm</dd>
+              </div>
+            </dl>
+          </div>
+
+          <div class="specs-actions flex flex-wrap sm:flex-nowrap lg:flex-col gap-3 shrink-0">
+            <a href="#/d/new/sma" class="btn-primary shrink-0 bg-indigo-600 hover:bg-indigo-500 text-white text-sm font-semibold px-5 py-3 rounded-xl transition shadow-lg shadow-indigo-600/25 flex items-center justify-center gap-2">
+              <i class="fa-solid fa-plus"></i> Makalah SMA
+            </a>
+            <a href="#/d/new/kampus" class="btn-ghost shrink-0 bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-200 text-sm font-semibold px-5 py-3 rounded-xl transition flex items-center justify-center gap-2">
+              <i class="fa-solid fa-graduation-cap text-cyan-400"></i> Makalah Kuliah
+            </a>
+          </div>
+        </div>
+      </section>
+
+      <section class="space-y-4">
+        <h2 class="section-head text-lg font-bold text-white flex items-center justify-between">
+          <span class="flex items-center gap-2.5">
+            <span class="w-8 h-8 rounded-xl bg-cyan-500/10 border border-cyan-500/20 flex items-center justify-center text-cyan-400 text-sm">
+              <i class="fa-solid fa-folder-open"></i>
+            </span>
+            Draf Tersimpan
+          </span>
+          <span id="draftCount" class="section-count text-xs font-mono-code px-3 py-1 rounded-full bg-slate-900 border border-slate-800 text-slate-300"></span>
+        </h2>
+
+        <ul id="draftList" class="draft-list grid grid-cols-1 md:grid-cols-2 gap-4"></ul>
+
+        <p id="draftEmpty" class="is-hidden card empty-note bg-slate-900/50 border border-dashed border-slate-800 rounded-2xl p-6 text-center text-sm text-slate-400">
+          Belum ada draf. Tekan <strong class="text-indigo-300">Makalah SMA</strong> atau <strong class="text-cyan-300">Makalah Kuliah</strong> untuk mulai. Setiap ketikan tersimpan otomatis di HP ini.
+        </p>
+      </section>
+    </main>
+  </section>
+
+  <!-- ============================== EDITOR ============================= -->
+  <section id="viewEditor" class="is-hidden relative z-10 min-h-screen flex flex-col">
+    <header class="appbar sticky top-0 z-40 bg-slate-950/85 backdrop-blur-xl border-b border-slate-800/70">
+      <div class="wrap wrap-editor editor-appbar-inner max-w-6xl mx-auto px-3 sm:px-6 py-3 flex flex-wrap items-center gap-3">
+        <a href="#/" class="btn-ghost editor-back bg-slate-900 hover:bg-slate-800 border border-slate-800 text-slate-200 text-xs sm:text-sm font-medium px-3.5 py-2 rounded-xl transition flex items-center gap-2" title="Beranda">
+          <i class="fa-solid fa-arrow-left" aria-hidden="true"></i>
+          <span class="btn-label hidden sm:inline">Beranda</span>
+        </a>
+
+        <div class="editor-meta min-w-0 flex-1">
+          <p id="docTitle" class="editor-title text-sm sm:text-base font-bold text-white truncate"></p>
+          <p id="saveStatus" class="editor-status text-[11px] font-mono-code text-emerald-400" role="status" aria-live="polite"></p>
+        </div>
+
+        <div class="editor-actions flex items-center gap-2">
+          <button type="button" id="btnDocx" class="btn-ghost editor-print bg-slate-900 hover:bg-slate-800 border border-slate-700/80 text-slate-200 text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl transition flex items-center gap-1.5" title="Unduh DOCX">
+            <i class="fa-solid fa-file-word text-indigo-400" aria-hidden="true"></i>
+            <span class="btn-label">DOCX</span>
+          </button>
+          <button type="button" id="btnPrint" class="btn-primary editor-print bg-indigo-600 hover:bg-indigo-500 text-white text-xs sm:text-sm font-semibold px-3.5 py-2 rounded-xl transition shadow-lg shadow-indigo-600/25 flex items-center gap-1.5" title="Unduh PDF">
+            <i class="fa-solid fa-file-pdf" aria-hidden="true"></i>
+            <span class="btn-label">PDF</span>
+          </button>
+        </div>
+
+        <label for="tplPick" class="sr-only">Template</label>
+        <select id="tplPick" class="tpl-pick bg-slate-900 border border-slate-700/80 focus:border-indigo-500 focus:outline-none text-slate-200 text-xs sm:text-sm rounded-xl px-3 py-2" title="Ganti template dokumen">
+          <option value="sma">Template SMA</option>
+          <option value="kampus">Template Kuliah</option>
+        </select>
+      </div>
+    </header>
+
+    <div id="tabs" class="tabbar bg-slate-950/60 border-b border-slate-800/70">
+      <div class="wrap wrap-editor tabbar-inner max-w-6xl mx-auto px-3 sm:px-6 flex gap-2 py-2" role="tablist" aria-label="Tampilan editor">
+        <button type="button" role="tab" id="tabForm" aria-selected="true" aria-controls="paneForm" class="tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-indigo-500/15 text-indigo-300 border border-indigo-500/30 transition">
+          Form Input
+        </button>
+        <button type="button" role="tab" id="tabPaper" aria-selected="false" aria-controls="panePaper" class="tab px-4 py-2 rounded-xl text-xs sm:text-sm font-semibold text-slate-400 hover:text-slate-200 border border-transparent transition">
+          Pratinjau PDF
+        </button>
+      </div>
+    </div>
+
+    <main class="wrap wrap-editor editor-main max-w-6xl w-full mx-auto px-3 sm:px-6 py-6 flex-1 relative">
+      <div id="paneForm" role="tabpanel" aria-labelledby="tabForm" class="form-pane space-y-5">
+        <div id="checklist" class="card checklist bg-slate-900/60 border border-slate-800/80 rounded-2xl p-5"></div>
+        <div id="form" class="space-y-4"></div>
+        <p class="form-note text-xs text-slate-500 font-mono-code">
+          Draf disimpan di penyimpanan lokal browser ini. Menghapus data situs akan menghapus draf.
+        </p>
+      </div>
+
+      <div id="panePaper" role="tabpanel" aria-labelledby="tabPaper" class="paper-pane is-offpane space-y-4" aria-hidden="true">
+        <div class="zoombar bg-slate-900/80 backdrop-blur-md border border-slate-800 rounded-2xl px-4 py-3 flex flex-wrap items-center gap-3">
+          <label for="zoom" class="zoom-label text-xs font-mono-code text-slate-400">Zoom</label>
+          <input type="range" id="zoom" min="0.3" max="1.6" step="0.02" value="0.5" class="accent-indigo-500 flex-1 max-w-[200px]">
+          <button type="button" id="btnFit" class="btn-ghost btn-fit bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 text-xs font-semibold px-3 py-1.5 rounded-lg transition">
+            Pas layar
+          </button>
+          <span id="paperStatus" class="paper-status text-xs font-mono-code text-cyan-300 ml-auto" role="status" aria-live="polite"></span>
+        </div>
+
+        <div id="paperWrap" class="paper-bg bg-slate-900/50 border border-slate-800/80 rounded-3xl p-4 sm:p-8 overflow-auto">
+          <div id="sheets" class="sheets flex flex-col items-center gap-6"></div>
         </div>
       </div>
-    </section>
+    </main>
+  </section>
 
-    <section>
-      <h2 class="section-head">
-        <span>Draf Tersimpan</span>
-        <span id="draftCount" class="section-count"></span>
-      </h2>
-      <ul id="draftList" class="draft-list"></ul>
-      <p id="draftEmpty" class="is-hidden card empty-note">
-        Belum ada draf. Tekan <strong>Makalah SMA</strong> atau <strong>Makalah Kuliah</strong> untuk mulai. Setiap ketikan tersimpan otomatis di HP ini.
-      </p>
-    </section>
-  </main>
-</section>
+  <div id="toast" class="toast is-hidden fixed bottom-5 right-5 z-50 bg-slate-900/95 border border-indigo-500/40 text-slate-100 text-xs sm:text-sm font-medium px-4 py-3 rounded-2xl shadow-2xl backdrop-blur-md" role="status" aria-live="polite"></div>
 
-<!-- ============================== EDITOR ============================= -->
-<section id="viewEditor" class="is-hidden">
-  <header class="appbar">
-    <div class="wrap wrap-editor editor-appbar-inner">
-      <a href="#/" class="btn-ghost editor-back" title="Beranda"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span class="btn-label"> Beranda</span></a>
-      <div class="editor-meta">
-        <p id="docTitle" class="editor-title"></p>
-        <p id="saveStatus" class="editor-status" role="status" aria-live="polite"></p>
-      </div>
-      <div class="editor-actions">
-        <button type="button" id="btnDocx" class="btn-ghost editor-print" title="Unduh DOCX"><i class="fa-solid fa-file-word" aria-hidden="true"></i><span class="btn-label"> DOCX</span></button>
-        <button type="button" id="btnPrint" class="btn-primary editor-print" title="Unduh PDF"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i><span class="btn-label"> PDF</span></button>
-      </div>
-      <label for="tplPick" class="sr-only">Template</label>
-      <select id="tplPick" class="tpl-pick" title="Ganti template dokumen">
-        <option value="sma">Template SMA</option>
-        <option value="kampus">Template Kuliah</option>
-      </select>
-    </div>
-  </header>
-
-  <div id="tabs" class="tabbar">
-    <div class="wrap wrap-editor tabbar-inner" role="tablist" aria-label="Tampilan editor">
-      <button type="button" role="tab" id="tabForm" aria-selected="true" aria-controls="paneForm" class="tab">Form Input</button>
-      <button type="button" role="tab" id="tabPaper" aria-selected="false" aria-controls="panePaper" class="tab">Pratinjau PDF</button>
-    </div>
-  </div>
-
-  <main class="wrap wrap-editor editor-main">
-    <div id="paneForm" role="tabpanel" aria-labelledby="tabForm" class="form-pane">
-      <div id="checklist" class="card checklist"></div>
-      <div id="form"></div>
-      <p class="form-note">
-        Draf disimpan di penyimpanan lokal browser ini. Menghapus data situs akan menghapus draf.
-      </p>
-    </div>
-
-    <div id="panePaper" role="tabpanel" aria-labelledby="tabPaper" class="paper-pane is-offpane" aria-hidden="true">
-      <div class="zoombar">
-        <label for="zoom" class="zoom-label">Zoom</label>
-        <input type="range" id="zoom" min="0.3" max="1.6" step="0.02" value="0.5">
-        <button type="button" id="btnFit" class="btn-ghost btn-fit">Pas layar</button>
-        <span id="paperStatus" class="paper-status" role="status" aria-live="polite"></span>
-      </div>
-      <div id="paperWrap" class="paper-bg">
-        <div id="sheets" class="sheets"></div>
-      </div>
-    </div>
-  </main>
-</section>
-
-<div id="toast" class="toast is-hidden" role="status" aria-live="polite"></div>
-
-<script src="js/store.js"></script>
-<script src="js/doc.js"></script>
-<script src="js/pager.js"></script>
-<script src="js/app.js"></script>
-<script src="js/ai.js"></script>
+  <script src="js/store.js"></script>
+  <script src="js/doc.js"></script>
+  <script src="js/pager.js"></script>
+  <script src="js/app.js"></script>
+  <script src="js/ai.js"></script>
 </body>
 </html>
