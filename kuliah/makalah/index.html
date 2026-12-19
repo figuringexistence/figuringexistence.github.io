@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#f97316">
+<link rel="icon" href="data:,">
+<title>Makalah Editor</title>
+
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css" crossorigin="anonymous" referrerpolicy="no-referrer">
+<link rel="stylesheet" href="css/app.css">
+<link rel="stylesheet" href="css/print.css">
+</head>
+<body>
+
+<!-- ============================ DASHBOARD ============================ -->
+<section id="viewDash">
+  <header class="appbar">
+    <div class="wrap wrap-dash appbar-inner">
+      <p class="app-title">Makalah Editor</p>
+      <p class="app-sub">Susun makalah SMA &amp; kuliah dengan format standar kampus, langsung dari HP.</p>
+    </div>
+  </header>
+
+  <main class="wrap wrap-dash dash-main">
+    <section class="card card-lg">
+      <div class="specs-row">
+        <div class="specs-text">
+          <h2 class="card-title">Template Standar Makalah</h2>
+          <dl class="specs-grid">
+            <div><dt>Kertas</dt><dd>A4 (21 &times; 29,7 cm)</dd></div>
+            <div><dt>Huruf</dt><dd>Times New Roman 12 pt</dd></div>
+            <div><dt>Spasi</dt><dd>1,5 baris</dd></div>
+            <div><dt>Margin</dt><dd>4 / 3 / 3 / 3 cm</dd></div>
+          </dl>
+        </div>
+        <div class="specs-actions">
+          <a href="#/d/new/sma" class="btn-primary shrink-0">Makalah SMA</a>
+          <a href="#/d/new/kampus" class="btn-ghost shrink-0">Makalah Kuliah</a>
+        </div>
+      </div>
+    </section>
+
+    <section>
+      <h2 class="section-head">
+        <span>Draf Tersimpan</span>
+        <span id="draftCount" class="section-count"></span>
+      </h2>
+      <ul id="draftList" class="draft-list"></ul>
+      <p id="draftEmpty" class="is-hidden card empty-note">
+        Belum ada draf. Tekan <strong>Makalah SMA</strong> atau <strong>Makalah Kuliah</strong> untuk mulai. Setiap ketikan tersimpan otomatis di HP ini.
+      </p>
+    </section>
+  </main>
+</section>
+
+<!-- ============================== EDITOR ============================= -->
+<section id="viewEditor" class="is-hidden">
+  <header class="appbar">
+    <div class="wrap wrap-editor editor-appbar-inner">
+      <a href="#/" class="btn-ghost editor-back" title="Beranda"><i class="fa-solid fa-arrow-left" aria-hidden="true"></i><span class="btn-label"> Beranda</span></a>
+      <div class="editor-meta">
+        <p id="docTitle" class="editor-title"></p>
+        <p id="saveStatus" class="editor-status" role="status" aria-live="polite"></p>
+      </div>
+      <div class="editor-actions">
+        <button type="button" id="btnDocx" class="btn-ghost editor-print" title="Unduh DOCX"><i class="fa-solid fa-file-word" aria-hidden="true"></i><span class="btn-label"> DOCX</span></button>
+        <button type="button" id="btnPrint" class="btn-primary editor-print" title="Unduh PDF"><i class="fa-solid fa-file-pdf" aria-hidden="true"></i><span class="btn-label"> PDF</span></button>
+      </div>
+      <label for="tplPick" class="sr-only">Template</label>
+      <select id="tplPick" class="tpl-pick" title="Ganti template dokumen">
+        <option value="sma">Template SMA</option>
+        <option value="kampus">Template Kuliah</option>
+      </select>
+    </div>
+  </header>
+
+  <div id="tabs" class="tabbar">
+    <div class="wrap wrap-editor tabbar-inner" role="tablist" aria-label="Tampilan editor">
+      <button type="button" role="tab" id="tabForm" aria-selected="true" aria-controls="paneForm" class="tab">Form Input</button>
+      <button type="button" role="tab" id="tabPaper" aria-selected="false" aria-controls="panePaper" class="tab">Pratinjau PDF</button>
+    </div>
+  </div>
+
+  <main class="wrap wrap-editor editor-main">
+    <div id="paneForm" role="tabpanel" aria-labelledby="tabForm" class="form-pane">
+      <div id="checklist" class="card checklist"></div>
+      <div id="form"></div>
+      <p class="form-note">
+        Draf disimpan di penyimpanan lokal browser ini. Menghapus data situs akan menghapus draf.
+      </p>
+    </div>
+
+    <div id="panePaper" role="tabpanel" aria-labelledby="tabPaper" class="paper-pane is-offpane" aria-hidden="true">
+      <div class="zoombar">
+        <label for="zoom" class="zoom-label">Zoom</label>
+        <input type="range" id="zoom" min="0.3" max="1.6" step="0.02" value="0.5">
+        <button type="button" id="btnFit" class="btn-ghost btn-fit">Pas layar</button>
+        <span id="paperStatus" class="paper-status" role="status" aria-live="polite"></span>
+      </div>
+      <div id="paperWrap" class="paper-bg">
+        <div id="sheets" class="sheets"></div>
+      </div>
+    </div>
+  </main>
+</section>
+
+<div id="toast" class="toast is-hidden" role="status" aria-live="polite"></div>
+
+<script src="js/store.js"></script>
+<script src="js/doc.js"></script>
+<script src="js/pager.js"></script>
+<script src="js/app.js"></script>
+<script src="js/ai.js"></script>
+</body>
+</html>
