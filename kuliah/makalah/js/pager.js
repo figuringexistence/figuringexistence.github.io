@@ -1,0 +1,190 @@
+/* pager.js: mesin pagination client-side.
+   Mengukur tinggi tiap blok terhadap tinggi area isi (23,7 cm), lalu memecah
+   paragraf yang terlalu panjang pada batas kata. */
+
+const PAGE = { w: 21, h: 29.7, top: 3, right: 3, bottom: 3, left: 4 };
+const BODY_CM = PAGE.h - PAGE.top - PAGE.bottom; /* 23,7 cm */
+
+let _cmPx = null;
+function cmPx() {
+  if (_cmPx == null) {
+    const probe = el('div');
+    probe.style.cssText = 'position:absolute;left:-9999px;top:0;width:10cm;height:0';
+    document.body.appendChild(probe);
+    _cmPx = probe.getBoundingClientRect().width / 10;
+    probe.remove();
+  }
+  return _cmPx;
+}
+const BODY_PX = () => BODY_CM * cmPx();
+
+function romanize(n) {
+  const map = [[1000, 'm'], [900, 'cm'], [500, 'd'], [400, 'cd'], [100, 'c'], [90, 'xc'], [50, 'l'], [40, 'xl'], [10, 'x'], [9, 'ix'], [5, 'v'], [4, 'iv'], [1, 'i']];
+  let out = '';
+  for (const [v, s] of map) while (n >= v) { out += s; n -= v; }
+  return out;
+}
+
+const Pager = {
+  build(host, sections) {
+    const px = BODY_PX();
+    host.innerHTML = '';
+    host.classList.add('building');
+    const out = [];
+
+    for (const sec of sections) {
+      const blocks = typeof sec.blocks === 'function' ? sec.blocks(out) : sec.blocks;
+      const base = typeof sec.base === 'function' ? sec.base(out) : (sec.base || 1);
+      const ctx = { px, sec, sheets: [], host };
+      ctx.mk = () => {
+        const sh = el('div', 'sheet' + (sec.id === 'cover' ? ' cover ' + (sec.templateClass || '') : ''));
+        const body = el('div', 'pg-body');
+        sh.appendChild(body);
+        host.appendChild(sh);
+        const rec = { sheet: sh, body, chapterStart: false };
+        ctx.sheets.push(rec);
+        return rec;
+      };
+      ctx.cur = ctx.mk();
+
+      for (const unit of groupUnits(blocks || [])) {
+        if (unit.brk && ctx.cur.body.children.length) ctx.cur = ctx.mk();
+        if (unit.brk) ctx.cur.chapterStart = true;
+        let placed = false;
+        while (!placed) {
+          if (fits(ctx.cur.body, unit.nodes, px)) {
+            placed = true;
+            continue;
+          }
+          if (ctx.cur.body.children.length === 0) {
+            /* Halaman kosong: taruh sebanyak mungkin, pecah paragraf bila perlu.
+               PENTING: JANGAN buka halaman baru di sini — itu sumber blank page. */
+            let k = 0;
+            while (k < unit.nodes.length && fitsOne(ctx.cur.body, unit.nodes[k], px)) k++;
+            const rest = unit.nodes.slice(k);
+            if (rest.length && canSplit(rest[0])) {
+              splitUnit(rest[0], ctx);
+              rest.slice(1).forEach(n => {
+                if (!fitsOne(ctx.cur.body, n, px) && ctx.cur.body.children.length) ctx.cur = ctx.mk();
+                ctx.cur.body.appendChild(n);
+              });
+            } else {
+              unit.nodes.forEach(n => ctx.cur.body.appendChild(n));
+            }
+            placed = true;
+            continue;
+          }
+          /* Halaman sudah ada isinya tapi unit tidak muat → halaman baru. */
+          ctx.cur = ctx.mk();
+        }
+      }
+
+      /* Buang SEMUA sheet kosong (awal/tengah/akhir). */
+      const used = [];
+      ctx.sheets.forEach(s => {
+        if (s.body && s.body.children && s.body.children.length > 0) used.push(s);
+        else if (s.sheet && s.sheet.parentNode) s.sheet.remove();
+      });
+      ctx.sheets = used;
+
+      /* Cover selalu 1 halaman. */
+      if (sec.id === 'cover' && used.length > 1) {
+        const first = used[0];
+        used.slice(1).forEach(s => {
+          while (s.body.firstChild) first.body.appendChild(s.body.firstChild);
+          if (s.sheet.parentNode) s.sheet.remove();
+        });
+        ctx.sheets = [first];
+      }
+
+      const labels = ctx.sheets.map((s, i) => labelFor(sec, base, i));
+      ctx.sheets.forEach((s, i) => {
+        if (sec.scheme === 'none') return;
+        s.sheet.appendChild(el('span', 'pgnum bottom', labels[i]));
+      });
+      out.push({ id: sec.id, sheets: ctx.sheets.map(s => s.sheet), labels });
+    }
+
+    /* Sapu bersih: hapus sisa sheet kosong di host (jaga-jaga). */
+    Array.from(host.querySelectorAll('.sheet')).forEach(sh => {
+      const body = sh.querySelector('.pg-body');
+      if (!body || !body.children.length) sh.remove();
+    });
+
+    host.classList.remove('building');
+    return out;
+  },
+
+  mapHeads(heads, sheets) {
+    sheets.forEach((sheet, i) => {
+      heads.forEach(h => { if (h.page == null && sheet.contains(h.node)) h.page = i + 1; });
+    });
+  }
+};
+
+function groupUnits(blocks) {
+  const units = [];
+  for (let i = 0; i < blocks.length;) {
+    const b = blocks[i];
+    if (b.keep && blocks[i + 1]) {
+      units.push({ nodes: [b.node, blocks[i + 1].node], brk: !!b.brk });
+      i += 2;
+    } else {
+      units.push({ nodes: [b.node], brk: !!b.brk });
+      i += 1;
+    }
+  }
+  return units;
+}
+
+function fits(body, nodes, px) {
+  nodes.forEach(n => body.appendChild(n));
+  const limit = body.clientHeight || px;
+  const ok = body.scrollHeight <= limit + 1;
+  if (!ok) nodes.forEach(n => body.removeChild(n));
+  return ok;
+}
+
+const fitsOne = (body, node, px) => fits(body, [node], px);
+
+function measure(body, node, px) {
+  body.appendChild(node);
+  const limit = body.clientHeight || px;
+  const ok = body.scrollHeight <= limit + 1;
+  body.removeChild(node);
+  return ok;
+}
+
+function canSplit(node) {
+  return node && !node.children.length && node.textContent.trim().split(/\s+/).length > 3;
+}
+
+function splitUnit(node, ctx) {
+  let rest = node.textContent.trim().split(/\s+/);
+  while (rest.length) {
+    let lo = 1, hi = rest.length, best = 0;
+    while (lo <= hi) {
+      const mid = (lo + hi) >> 1;
+      if (measure(ctx.cur.body, cloneText(node, rest.slice(0, mid)), ctx.px)) { best = mid; lo = mid + 1; }
+      else hi = mid - 1;
+    }
+    if (best === 0) {
+      if (ctx.cur.body.children.length) { ctx.cur = ctx.mk(); continue; }
+      best = 1;
+    }
+    ctx.cur.body.appendChild(cloneText(node, rest.slice(0, best)));
+    rest = rest.slice(best);
+    if (rest.length) ctx.cur = ctx.mk();
+  }
+}
+
+function cloneText(node, words) {
+  const c = node.cloneNode(false);
+  c.textContent = words.join(' ');
+  return c;
+}
+
+const labelFor = (sec, base, i) => {
+  const n = (base || 1) + i;
+  return sec.scheme === 'roman' ? romanize(n) : String(n);
+};
