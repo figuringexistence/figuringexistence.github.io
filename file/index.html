@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Teldra Web Viewer</title>
+  <title>file Web Viewer</title>
   <style>
     :root {
       --bg: #0f131d;
@@ -15,7 +15,6 @@
       --accent: #2563eb;
       --accent-2: #3b82f6;
       --folder: #eab308;
-      --danger: #ef4444;
     }
     * { box-sizing: border-box; }
     body {
@@ -63,7 +62,7 @@
     .btn {
       border: 1px solid var(--border); background: var(--panel-2); color: var(--text);
       padding: 8px 12px; border-radius: 8px; cursor: pointer; font-size: 13px;
-      display: inline-flex; align-items: center; gap: 6px;
+      display: inline-flex; align-items: center; gap: 6px; text-decoration: none;
     }
     .btn:hover { border-color: #3f5173; }
     .btn-primary { background: var(--accent); border-color: var(--accent-2); font-weight: 600; }
@@ -108,7 +107,7 @@
       display: flex; align-items: center; gap: 8px; padding: 10px 14px;
       border-bottom: 1px solid var(--border); background: var(--panel); flex-wrap: wrap;
     }
-    .search-wrap { flex: 1; min-width: 220px; position: relative; }
+    .search-wrap { flex: 1; min-width: 220px; }
     .search-wrap input {
       width: 100%; padding: 8px 12px; border-radius: 999px;
       border: 1px solid var(--border); background: var(--bg); color: var(--text); font-size: 13px;
@@ -137,7 +136,7 @@
       display: inline-block; flex-shrink: 0;
     }
     .card-title { font-weight: 600; font-size: 14px; }
-    .card-meta { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; }
+    .card-meta { font-size: 12px; color: var(--muted); display: flex; justify-content: space-between; gap: 10px; }
     .card-actions { display: flex; gap: 6px; }
     .readonly-note {
       font-size: 12px; color: #93c5fd; background: rgba(37,99,235,.15);
@@ -205,7 +204,7 @@
         <div class="search-wrap">
           <input id="searchInput" type="search" placeholder="Cari di seluruh Drive (pintasan: /)..." />
         </div>
-        <span class="readonly-note">Penyimpanan (T:) · Viewer saja</span>
+        <span class="readonly-note" id="sourceStatus">Penyimpanan (T:) · Viewer saja</span>
       </div>
       <div class="subbar">
         <div class="chips" id="chips">
@@ -225,16 +224,15 @@
   </div>
 
   <script>
-    // Ganti dengan SHA-256 hex dari password kamu (default di bawah = "kuliah2026")
-    const PASSWORD_SHA256 = "617908f90f546055e13430b58d9102f8b0b25461b50d49450d99f189f48a0482";
+    // SHA-256 dari "gadipassworditu"
+    const PASSWORD_SHA256 = "57c5bcaa08a61f8953cef5c47e18b64b8c8d8159a0dc65acef2ada3c87ec03b6";
 
-    // Data indeks tampilan saja (bisa diganti fetch('manifest.json') hasil export dari Teldra)
-    const ITEMS = [
-      { id: "kuliah", name: "kuliah", type: "folder", parent: null, date: "23/12/2026", starred: true, url: "#" },
-      { id: "so-modul", name: "Sistem Operasi - Modul.pdf", type: "doc", parent: "kuliah", date: "23/12/2026", starred: false, url: "#" },
-      { id: "slide-pancasila", name: "Deck Pancasila.html", type: "doc", parent: "kuliah", date: "22/12/2026", starred: true, url: "#" }
+    const FALLBACK_ITEMS = [
+      { id: "kuliah", name: "kuliah", type: "folder", parent: null, date: "23/12/2026", url: "" },
+      { id: "so-modul", name: "Sistem Operasi - Modul.pdf", type: "doc", parent: "kuliah", date: "23/12/2026", url: "" }
     ];
 
+    let ITEMS = FALLBACK_ITEMS;
     let currentFolder = null;
     let currentType = "all";
     let isList = false;
@@ -244,8 +242,28 @@
       return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, "0")).join("");
     }
 
+    async function loadManifest() {
+      const status = document.getElementById("sourceStatus");
+      try {
+        const res = await fetch("./manifest.json", { cache: "no-store" });
+        if (!res.ok) throw new Error("no manifest");
+        const data = await res.json();
+        if (Array.isArray(data)) {
+          ITEMS = data;
+          status.textContent = "Penyimpanan (T:) · manifest.json";
+        }
+      } catch {
+        ITEMS = FALLBACK_ITEMS;
+        status.textContent = "Penyimpanan (T:) · Demo lokal";
+      }
+      render();
+    }
+
     const gate = document.getElementById("gate");
-    if (sessionStorage.getItem("teldra_auth") === "1") gate.classList.add("hidden");
+    if (sessionStorage.getItem("teldra_auth") === "1") {
+      gate.classList.add("hidden");
+      loadManifest();
+    }
 
     document.getElementById("loginForm").addEventListener("submit", async (e) => {
       e.preventDefault();
@@ -254,6 +272,7 @@
         sessionStorage.setItem("teldra_auth", "1");
         gate.classList.add("hidden");
         document.getElementById("gateErr").textContent = "";
+        loadManifest();
       } else {
         document.getElementById("gateErr").textContent = "Password salah.";
       }
@@ -285,13 +304,15 @@
             <span class="folder-ico" style="${it.type !== 'folder' ? 'background:#3b82f6' : ''}"></span>
             <div>
               <div class="card-title">${it.name}</div>
-              <div class="card-meta"><span>${it.type.toUpperCase()}</span><span>${it.date}</span></div>
+              <div class="card-meta"><span>${String(it.type || "").toUpperCase()}</span><span>${it.date || "-"}</span></div>
             </div>
           </div>
           <div class="card-actions">
             ${it.type === "folder"
               ? `<button class="btn btn-primary" onclick="openFolder('${it.id}')">Buka</button>`
-              : `<a class="btn" href="${it.url}" target="_blank" rel="noopener">Lihat</a>`}
+              : it.url
+                ? `<a class="btn" href="${it.url}" target="_blank" rel="noopener">Lihat</a>`
+                : `<span class="btn" style="opacity:.6;cursor:default">Di Teldra</span>`}
           </div>
         </div>
       `).join("") || `<div style="color:var(--muted)">Tidak ada item.</div>`;
