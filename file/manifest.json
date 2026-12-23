@@ -1,0 +1,31 @@
+import json, os
+
+ROOT = r"T:\kuliah"  # sesuaikan dengan path Teldra/drive kamu
+EXT_MAP = {
+    ".mp4": "video", ".mkv": "video", ".mov": "video",
+    ".mp3": "audio", ".wav": "audio",
+    ".jpg": "image", ".jpeg": "image", ".png": "image", ".webp": "image",
+    ".pdf": "doc", ".docx": "doc", ".pptx": "doc", ".html": "doc", ".txt": "doc",
+}
+
+items = [{"id": "kuliah", "name": "kuliah", "type": "folder", "parent": None, "date": "23/12/2026", "url": ""}]
+
+for base, dirs, files in os.walk(ROOT):
+    rel_base = os.path.relpath(base, ROOT)
+    parent_id = "kuliah" if rel_base == "." else rel_base.replace("\\", "/")
+    for d in dirs:
+        did = f"{parent_id}/{d}" if parent_id != "kuliah" else f"kuliah/{d}"
+        items.append({"id": did, "name": d, "type": "folder", "parent": parent_id, "date": "", "url": ""})
+    for f in files:
+        ext = os.path.splitext(f)[1].lower()
+        items.append({
+            "id": f"{parent_id}/{f}",
+            "name": f,
+            "type": EXT_MAP.get(ext, "doc"),
+            "parent": parent_id,
+            "date": "",
+            "url": ""
+        })
+
+with open("manifest.json", "w", encoding="utf-8") as out:
+    json.dump(items, out, ensure_ascii=False, indent=2)
